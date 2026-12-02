@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#123a7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="YACINE LDF PRO - خدمات صيانة الأجهزة المنزلية والتبريد والتكييف والكهرباء والسباكة في تندوف، الجزائر. خدمتكم هي سر تميزنا.">
+<title>YACINE LDF PRO | تندوف</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"></noscript>
+<style>
+:root{
+  --primary:#123a7a;
+  --primary-dark:#0b2450;
+  --primary-light:#1e52a8;
+  --gold:#d4af37;
+  --gold-light:#f5d76e;
+  --bg:#eef2f9;
+  --surface:#ffffff;
+  --surface-2:#f6f8fc;
+  --text:#0f1d36;
+  --text-muted:#5a6b88;
+  --border:#dce4f2;
+  --danger:#d92d20;
+  --danger-bg:#fef3f2;
+  --success:#12b76a;
+  --success-bg:#ecfdf3;
+  --warning:#f79009;
+  --warning-bg:#fffaeb;
+  --info:#0ba5ec;
+  --shadow:0 8px 24px rgba(11,36,80,.08);
+  --shadow-lg:0 16px 38px rgba(11,36,80,.14);
+  --radius-sm:14px;
+  --radius-md:18px;
+  --radius-lg:22px;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+[data-theme="dark"]{
+  --bg:#070c17;
+  --surface:#0f182a;
+  --surface-2:#162238;
+  --text:#f0f4fc;
+  --text-muted:#94a6c4;
+  --border:#1e2e4a;
+  --danger-bg:#2c1215;
+  --success-bg:#0d291e;
+  --warning-bg:#2a1f0a;
+  --shadow:0 10px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 18px 42px rgba(0,0,0,.6);
+}
+[data-accent="green"]{--primary:#0f5c3a;--primary-dark:#083a24;--primary-light:#178052;}
+[data-accent="purple"]{--primary:#4a1d7a;--primary-dark:#2f1050;--primary-light:#6b2eb0;}
+[data-accent="red"]{--primary:#8c1d24;--primary-dark:#590e13;--primary-light:#b32831;}
+[data-accent="teal"]{--primary:#0c5c63;--primary-dark:#06393e;--primary-light:#13818b;}
+[data-accent="black"]{--primary:#181d27;--primary-dark:#0b0e14;--primary-light:#2d3646;}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;font-family:'Tajawal',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;scroll-behavior:smooth;}
+body{display:flex;justify-content:center;background:radial-gradient(circle at top,rgba(18,58,122,.12),transparent 60%),var(--bg);}
+.app-shell{width:100%;max-width:560px;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 50px rgba(0,0,0,.12);padding-bottom:calc(88px + var(--safe-bottom));overflow-x:hidden;}
+button,input,select,textarea{font-family:inherit;outline:none;}
+button{cursor:pointer;border:none;background:none;color:inherit;}
+img{display:block;max-width:100%;}
+
+/* Keyframes */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.88);}to{opacity:1;transform:scale(1);}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.65);}60%{opacity:1;transform:scale(1.06);}100%{transform:scale(1);}}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,175,55,.45);}50%{transform:scale(1.04);box-shadow:0 0 0 12px rgba(212,175,55,0);}}
+@keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes spinRev{to{transform:rotate(-360deg);}}
+@keyframes zoomSlow{0%{transform:scale(1);}100%{transform:scale(1.09);}}
+@keyframes dotBounce{0%,80%,100%{transform:scale(.6);opacity:.4;}40%{transform:scale(1.1);opacity:1;}}
+.anim-fade{animation:fadeUp .45s var(--ease) both;}
+.anim-scale{animation:scaleIn .35s var(--ease) both;}
+.anim-bounce{animation:bounceIn .5s var(--ease) both;}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+}
+
+/* Ripple */
+.ripple{position:relative;overflow:hidden;}
+.ripple-ink{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.35);pointer-events:none;animation:rippleAnim .55s ease-out;}
+@keyframes rippleAnim{to{transform:scale(3.5);opacity:0;}}
+
+/* Splash Screen */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(155deg,var(--primary-dark),var(--primary) 55%,#0e2d63);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;transition:opacity .45s ease,visibility .45s ease;}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.splash-logo-wrap{position:relative;width:194px;height:194px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.splash-ring{position:absolute;inset:0;border-radius:50%;border:2.5px dashed rgba(245,215,110,.6);animation:spin 10s linear infinite;}
+.splash-ring-2{position:absolute;inset:8px;border-radius:50%;border:2px solid transparent;border-top-color:var(--gold-light);border-bottom-color:var(--gold);animation:spinRev 3.2s linear infinite;}
+.splash-logo{width:158px;height:158px;border-radius:50%;box-shadow:0 0 36px rgba(212,175,55,.55);animation:pulse 2s infinite;object-fit:cover;background:#05091a;border:2px solid var(--gold);}
+.splash-brand-row{display:flex;align-items:center;gap:10px;margin-bottom:2px;}
+.splash-ico-mini{width:38px;height:38px;border-radius:11px;border:1.5px solid var(--gold);object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+.splash-title{font-size:26px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,var(--gold-light),#fff);-webkit-background-clip:text;color:transparent;margin:0;}
+.splash-sub{font-size:14px;color:rgba(255,255,255,.85);margin-top:6px;}
+.splash-dots{display:flex;gap:8px;margin-top:18px;}
+.splash-dots span{width:9px;height:9px;border-radius:50%;background:var(--gold-light);animation:dotBounce 1.2s infinite ease-in-out;}
+.splash-dots span:nth-child(2){animation-delay:.2s;}
+.splash-dots span:nth-child(3){animation-delay:.4s;}
+.splash-bar{width:200px;height:6px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:18px;}
+.splash-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-light));border-radius:99px;transition:width 2.2s ease;}
+
+/* Intro Onboarding */
+#intro{position:fixed;inset:0;z-index:9500;background:var(--bg);display:none;flex-direction:column;justify-content:space-between;max-width:560px;margin:0 auto;padding:calc(18px + var(--safe-top)) 20px calc(22px + var(--safe-bottom));}
+#intro.show{display:flex;}
+.intro-top{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.intro-progress{flex:1;height:6px;border-radius:99px;background:var(--border);overflow:hidden;}
+.intro-progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--gold));border-radius:99px;transition:width .35s var(--ease);}
+.intro-skip{padding:8px 14px;border-radius:12px;font-weight:700;color:var(--text-muted);font-size:14px;}
+.intro-slide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 8px;animation:fadeUp .4s var(--ease);}
+.intro-img{width:170px;height:170px;border-radius:26px;box-shadow:var(--shadow-lg);margin-bottom:22px;object-fit:cover;animation:float 3.6s ease-in-out infinite;border:3px solid var(--gold);}
+.intro-icon-badge{width:128px;height:128px;border-radius:32px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:var(--shadow-lg);margin-bottom:22px;animation:float 3.4s ease-in-out infinite;}
+.intro-quote{background:var(--surface);border-inline-start:4px solid var(--gold);padding:10px 14px;border-radius:14px;font-weight:700;color:var(--primary);margin-top:12px;box-shadow:var(--shadow);font-size:14px;}
+[data-theme="dark"] .intro-quote{color:var(--gold-light);}
+.intro-dots{display:flex;justify-content:center;gap:8px;margin-bottom:16px;}
+.intro-dots span{width:8px;height:8px;border-radius:99px;background:var(--border);transition:all .3s var(--ease);}
+.intro-dots span.active{width:24px;background:var(--primary);}
+[data-theme="dark"] .intro-dots span.active{background:var(--gold);}
+.intro-actions{display:flex;gap:10px;}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:13px 18px;border-radius:16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(18,58,122,.28);transition:transform .2s var(--ease);}
+.btn-primary:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#b88d1a);color:#0b1a36;padding:13px 18px;border-radius:16px;font-weight:900;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(212,175,55,.32);}
+.btn-outline{background:var(--surface);border:1.5px solid var(--border);color:var(--text);padding:12px 16px;border-radius:16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-danger{background:var(--danger);color:#fff;padding:11px 16px;border-radius:14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-sm{padding:8px 12px;border-radius:12px;font-size:13px;}
+
+/* Header */
+.app-header{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;padding:calc(10px + var(--safe-top)) 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(11,36,80,.22);border-bottom:2px solid rgba(212,175,55,.4);}
+.brand-box{display:flex;align-items:center;gap:10px;user-select:none;}
+.brand-logo{width:42px;height:42px;border-radius:13px;border:2px solid var(--gold);object-fit:cover;background:#103875;}
+.brand-title{font-size:16px;font-weight:900;line-height:1.15;letter-spacing:.4px;}
+.brand-sub{font-size:11px;color:var(--gold-light);font-weight:700;}
+.header-actions{display:flex;align-items:center;gap:8px;}
+.icon-btn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.13);color:#fff;display:flex;align-items:center;justify-content:center;position:relative;font-size:17px;transition:transform .2s var(--ease);}
+.icon-btn:active{transform:scale(.92);}
+.badge-dot{position:absolute;top:4px;inset-inline-end:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--danger);color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid var(--primary);}
+
+/* Offline & Pull-to-Refresh */
+#offline-bar{display:none;background:#b42318;color:#fff;text-align:center;padding:8px 14px;font-size:13px;font-weight:700;gap:8px;align-items:center;justify-content:center;}
+#offline-bar.show{display:flex;}
+#ptr-indicator{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:13px;font-weight:700;gap:8px;transition:height .25s ease;}
+[data-theme="dark"] #ptr-indicator{color:var(--gold-light);}
+
+/* Cards & Common */
+.page{display:none;padding:14px 14px 20px;}
+.page.active{display:block;animation:fadeUp .35s var(--ease);}
+.card{background:var(--surface);border-radius:var(--radius-lg);padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:14px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px;}
+.section-title{font-size:17px;font-weight:900;display:flex;align-items:center;gap:8px;margin:0;}
+.section-title i{color:var(--gold);}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--surface-2);border:1px solid var(--border);}
+.chip.gold{background:rgba(212,175,55,.15);color:#8a6800;border-color:rgba(212,175,55,.4);}
+[data-theme="dark"] .chip.gold{color:var(--gold-light);}
+
+/* Emergency Banner */
+.emergency-banner{background:linear-gradient(135deg,#b42318,#e11d48);color:#fff;border-radius:var(--radius-md);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;box-shadow:0 10px 24px rgba(217,45,32,.28);cursor:pointer;}
+.emergency-banner .em-icon{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;animation:pulse 1.8s infinite;}
+
+/* Hero Slider */
+.hero-slider{position:relative;border-radius:var(--radius-lg);overflow:hidden;height:196px;box-shadow:var(--shadow-lg);margin-bottom:14px;background:var(--primary-dark);}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity .7s ease;pointer-events:none;}
+.hero-slide.active{opacity:1;pointer-events:auto;}
+.hero-slide img{width:100%;height:100%;object-fit:cover;animation:zoomSlow 6s ease-out infinite alternate;}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(7,12,23,.88) 8%,rgba(7,12,23,.25) 65%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;color:#fff;}
+.hero-overlay h3{margin:0 0 4px;font-size:18px;font-weight:900;color:var(--gold-light);}
+.hero-overlay p{margin:0;font-size:13px;opacity:.92;}
+.hero-dots{position:absolute;top:12px;inset-inline-end:12px;display:flex;gap:6px;z-index:2;}
+.hero-dots span{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.45);transition:all .3s;}
+.hero-dots span.active{width:22px;background:var(--gold-light);}
+
+/* Live Hours + Weather + Prayer */
+.status-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--border);margin-bottom:12px;box-shadow:var(--shadow);}
+.status-dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.status-dot.open{background:var(--success);box-shadow:0 0 0 4px rgba(18,183,106,.22);}
+.status-dot.closed{background:var(--danger);box-shadow:0 0 0 4px rgba(217,45,32,.22);}
+.widgets-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.widget-card{background:linear-gradient(145deg,var(--primary),var(--primary-dark));color:#fff;border-radius:var(--radius-md);padding:13px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.widget-card.gold-edge{border-top:3px solid var(--gold);}
+.prayer-list{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;text-align:center;}
+.prayer-item{padding:6px 2px;border-radius:10px;background:rgba(255,255,255,.1);font-size:10px;}
+.prayer-item.next{background:var(--gold);color:#0b1a36;font-weight:900;transform:scale(1.04);}
+
+/* Tip & Quick Tools */
+.tip-box{background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(18,58,122,.08));border:1px solid rgba(212,175,55,.42);border-radius:var(--radius-md);padding:13px 14px;margin-bottom:14px;display:flex;align-items:flex-start;gap:11px;}
+.quick-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px;}
+.tool-btn{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:var(--shadow);transition:transform .2s var(--ease);}
+.tool-btn:active{transform:scale(.94);}
+.tool-btn .ti{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:17px;}
+.tool-btn span{font-size:11.5px;font-weight:700;}
+
+/* Search & Services Grid */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:6px 10px;box-shadow:var(--shadow);margin-bottom:12px;}
+.search-bar input{flex:1;border:none;background:transparent;color:var(--text);font-size:14px;padding:6px;}
+.mic-btn{width:38px;height:38px;border-radius:12px;background:var(--surface-2);color:var(--primary);display:flex;align-items:center;justify-content:center;}
+.mic-btn.listening{background:var(--danger);color:#fff;animation:pulse 1s infinite;}
+[data-theme="dark"] .mic-btn{color:var(--gold-light);}
+.services-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:16px;}
+.srv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 12px;position:relative;box-shadow:var(--shadow);transition:transform .25s var(--ease);cursor:pointer;}
+.srv-card:active{transform:scale(.97);}
+.srv-fav{position:absolute;top:10px;inset-inline-end:10px;width:32px;height:32px;border-radius:10px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--text-muted);z-index:2;}
+.srv-fav.active{color:#e11d48;background:var(--danger-bg);}
+.srv-icon{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:21px;margin-bottom:10px;}
+.srv-name{font-size:15px;font-weight:900;margin:0 0 4px;}
+.srv-sub{font-size:12px;color:var(--text-muted);}
+
+/* Before / After Slider */
+.ba-wrap{position:relative;height:210px;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-lg);user-select:none;touch-action:none;margin-bottom:16px;background:#0b1a36;}
+.ba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.ba-after{clip-path:inset(0 50% 0 0);}
+.ba-handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold-light);transform:translateX(-50%);cursor:ew-resize;z-index:4;}
+.ba-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:var(--gold);color:#0b1a36;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.4);border:2.5px solid #fff;}
+.ba-tag{position:absolute;bottom:10px;padding:4px 10px;border-radius:10px;background:rgba(7,12,23,.75);color:#fff;font-size:12px;font-weight:700;z-index:3;}
+.ba-tag.before{right:10px;}
+.ba-tag.after{left:10px;background:rgba(18,183,106,.85);}
+
+/* Gallery Lazy Load */
+.gallery-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.gallery-item{border-radius:var(--radius-md);overflow:hidden;position:relative;height:142px;background:linear-gradient(90deg,var(--surface-2) 25%,var(--border) 50%,var(--surface-2) 75%);background-size:200% 100%;animation:shimmer 1.6s infinite;border:1px solid var(--border);}
+.gallery-item.loaded{animation:none;background:var(--surface);}
+.gallery-item img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s ease;}
+.gallery-item.loaded img{opacity:1;}
+.gallery-cap{position:absolute;inset-inline:0;bottom:0;padding:7px 9px;background:linear-gradient(to top,rgba(0,0,0,.8),transparent);color:#fff;font-size:11.5px;font-weight:700;}
+
+/* Reviews Mini Slider */
+.rev-slider{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;}
+.rev-slider::-webkit-scrollbar{display:none;}
+.rev-slide-card{min-width:82%;scroll-snap-align:start;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px;box-shadow:var(--shadow);}
+
+/* Bottom Navigation & Floating Buttons */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;z-index:200;background:var(--surface);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(8px + var(--safe-bottom));box-shadow:0 -8px 28px rgba(11,36,80,.1);}
+.nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border-radius:14px;color:var(--text-muted);font-size:11px;font-weight:700;transition:all .25s var(--ease);}
+.nav-item i{font-size:18px;}
+.nav-item.active{color:var(--primary);background:rgba(18,58,122,.08);}
+[data-theme="dark"] .nav-item.active{color:var(--gold-light);background:rgba(212,175,55,.12);}
+
+.fab-stack{position:fixed;bottom:calc(82px + var(--safe-bottom));inset-inline-end:max(14px,calc(50vw - 266px));display:flex;flex-direction:column;gap:10px;z-index:190;}
+.fab-btn{width:50px;height:50px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;box-shadow:0 10px 22px rgba(0,0,0,.25);transition:transform .2s var(--ease);}
+.fab-btn:active{transform:scale(.9);}
+.fab-wa{background:linear-gradient(135deg,#25d366,#128c7e);}
+.fab-call{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border:2px solid var(--gold);}
+
+/* Bottom Sheet / Modal */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(7,12,23,.62);backdrop-filter:blur(4px);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+.sheet-backdrop.open{display:flex;animation:fadeInBg .25s ease;}
+@keyframes fadeInBg{from{opacity:0;}to{opacity:1;}}
+.sheet{width:100%;max-width:560px;max-height:92vh;background:var(--surface);border-radius:26px 26px 0 0;padding:14px 16px calc(22px + var(--safe-bottom));overflow-y:auto;box-shadow:0 -14px 40px rgba(0,0,0,.3);animation:slideUpSheet .35s var(--ease);}
+@keyframes slideUpSheet{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.sheet-drag{width:46px;height:5px;border-radius:99px;background:var(--border);margin:0 auto 12px;}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.form-group{margin-bottom:12px;}
+.form-label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;color:var(--text);}
+.form-control{width:100%;padding:11px 13px;border-radius:14px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;transition:border-color .2s;}
+.form-control:focus{border-color:var(--primary);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* Orders & Timeline & Calendar */
+.tabs-row{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px;scrollbar-width:none;}
+.tabs-row::-webkit-scrollbar{display:none;}
+.tab-pill{padding:8px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:700;white-space:nowrap;}
+.tab-pill.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.order-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:15px;margin-bottom:14px;box-shadow:var(--shadow);}
+.status-badge{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:900;display:inline-flex;align-items:center;gap:5px;}
+.st-pending{background:var(--warning-bg);color:#b54708;}
+.st-accepted{background:rgba(11,165,236,.15);color:#026aa2;}
+.st-onway{background:rgba(18,58,122,.14);color:var(--primary);}
+[data-theme="dark"] .st-onway{color:var(--gold-light);}
+.st-done{background:var(--success-bg);color:#027a48;}
+.st-cancelled{background:var(--danger-bg);color:#b42318;}
+.progress-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;}
+.step-item{text-align:center;font-size:10.5px;color:var(--text-muted);font-weight:700;}
+.step-bar{height:6px;border-radius:99px;background:var(--border);margin-bottom:5px;transition:background .3s;}
+.step-item.done .step-bar{background:linear-gradient(90deg,var(--primary),var(--gold));}
+.step-item.done{color:var(--text);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;}
+.cal-cell{padding:9px 4px;border-radius:12px;background:var(--surface-2);font-size:13px;font-weight:700;position:relative;cursor:pointer;}
+.cal-cell.has-order{background:rgba(18,58,122,.15);border:1.5px solid var(--primary);color:var(--primary);}
+[data-theme="dark"] .cal-cell.has-order{color:var(--gold-light);border-color:var(--gold);}
+.cal-cell.selected{background:var(--primary);color:#fff;}
+
+/* Sub-pages & Accordion & Bar Chart */
+.accordion-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);margin-bottom:10px;overflow:hidden;}
+.accordion-q{width:100%;padding:14px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;text-align:start;}
+.accordion-a{max-height:0;overflow:hidden;padding:0 14px;font-size:13.5px;color:var(--text-muted);transition:max-height .3s ease,padding .3s ease;}
+.accordion-item.open .accordion-a{max-height:260px;padding:0 14px 14px;}
+.bar-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:120px;padding-top:14px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end;}
+.bar-fill{width:100%;max-width:26px;border-radius:8px 8px 3px 3px;background:linear-gradient(to top,var(--primary),var(--gold));min-height:6px;transition:height .5s var(--ease);}
+.donut-chart{width:136px;height:136px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;margin:0 auto;}
+.donut-hole{width:84px;height:84px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;}
+
+/* Toast & Confetti */
+#toast{position:fixed;bottom:calc(88px + var(--safe-bottom));left:50%;transform:translate(-50%,24px);background:#0f1d36;color:#fff;padding:11px 18px;border-radius:16px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow-lg);z-index:9990;opacity:0;pointer-events:none;transition:all .3s var(--ease);border:1px solid rgba(212,175,55,.45);max-width:90%;text-align:center;}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+#confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:9995;}
+
+/* Color Swatches */
+.swatch-row{display:flex;gap:10px;flex-wrap:wrap;}
+.swatch{width:36px;height:36px;border-radius:12px;border:3px solid transparent;cursor:pointer;transition:transform .2s;}
+.swatch.active{border-color:var(--gold);transform:scale(1.12);}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo-wrap">
+    <div class="splash-ring"></div>
+    <div class="splash-ring-2"></div>
+    <img id="splash-logo-img" class="splash-logo" alt="YACINE LDF PRO">
+  </div>
+  <div class="splash-brand-row">
+    <img id="splash-ico-mini" class="splash-ico-mini" alt="Y LDF PRO">
+    <h1 class="splash-title">YACINE LDF PRO</h1>
+  </div>
+  <p class="splash-sub" data-i18n="slogan">خدمتكم هي سر تميزنا</p>
+  <div class="splash-dots"><span></span><span></span><span></span></div>
+  <div class="splash-bar"><div class="splash-bar-fill" id="splash-fill"></div></div>
+</div>
+
+<!-- INTRO ONBOARDING -->
+<div id="intro">
+  <div class="intro-top">
+    <div class="intro-progress"><div class="intro-progress-fill" id="intro-prog"></div></div>
+    <button class="intro-skip ripple" onclick="finishIntro()" data-i18n="skip">تخطي</button>
+  </div>
+  <div class="intro-slide" id="intro-slide"></div>
+  <div>
+    <div class="intro-dots" id="intro-dots"></div>
+    <div class="intro-actions">
+      <button class="btn-outline ripple" id="intro-prev" onclick="moveIntro(-1)" style="flex:1" data-i18n="prev">السابق</button>
+      <button class="btn-primary ripple" id="intro-next" onclick="moveIntro(1)" style="flex:2" data-i18n="next">التالي</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand-box" id="header-logo-tap">
+      <img id="header-logo-img" class="brand-logo" alt="YACINE LDF PRO">
+      <div>
+        <div class="brand-title">YACINE LDF PRO</div>
+        <div class="brand-sub" data-i18n="header_sub">تندوف • خدمتكم هي سر تميزنا</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn ripple" onclick="openNotifications()" aria-label="الإشعارات">
+        <i class="fa-solid fa-bell"></i>
+        <span class="badge-dot" id="notif-badge" style="display:none">0</span>
+      </button>
+      <button class="icon-btn ripple" onclick="toggleTheme()" id="theme-toggle-btn" aria-label="الوضع الليلي">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+    </div>
+  </header>
+
+  <div id="offline-bar"><i class="fa-solid fa-wifi"></i> <span data-i18n="offline">غير متصل بالإنترنت — وضع التصفح المحلي نشط</span></div>
+  <div id="ptr-indicator"><i class="fa-solid fa-rotate fa-spin"></i> <span data-i18n="refreshing">جاري التحديث...</span></div>
+
+  <!-- PAGE: HOME -->
+  <main id="page-home" class="page active">
+    <!-- Emergency Banner -->
+    <div class="emergency-banner ripple" onclick="triggerEmergency()">
+      <div class="em-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:14.5px" data-i18n="emergency_title">طوارئ منزلية فورية (24/7)</div>
+        <div style="font-size:12px;opacity:.92" data-i18n="emergency_sub">تسرب غاز • ماس كهربائي • تسرب ماء — تدخل سريع</div>
+      </div>
+      <i class="fa-brands fa-whatsapp" style="font-size:24px"></i>
+    </div>
+
+    <!-- Owner Notice Banner -->
+    <div id="owner-notice-box" class="card" style="display:none;background:linear-gradient(135deg,rgba(212,175,55,.2),rgba(18,58,122,.08));border-color:var(--gold);padding:12px 14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-bullhorn" style="color:var(--gold);font-size:18px"></i>
+        <div id="owner-notice-text" style="font-size:13.5px;font-weight:700;flex:1"></div>
+      </div>
+    </div>
+
+    <!-- Hero Slider -->
+    <div class="hero-slider" id="hero-slider">
+      <div class="hero-dots" id="hero-dots"></div>
+    </div>
+
+    <!-- Live Working Hours -->
+    <div class="status-row">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="status-dot" id="work-dot"></span>
+        <div>
+          <div style="font-weight:900;font-size:13.5px" id="work-status-label">مفتوح الآن</div>
+          <div style="font-size:11.5px;color:var(--text-muted)" data-i18n="work_hours">السبت – الخميس: 8:00 – 19:00 | الجمعة: مغلق</div>
+        </div>
+      </div>
+      <span class="chip gold"><i class="fa-solid fa-location-dot"></i> <span data-i18n="tindouf">تندوف</span></span>
+    </div>
+
+    <!-- Weather & Prayer Widgets -->
+    <div class="widgets-grid">
+      <div class="widget-card gold-edge" id="weather-widget">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;opacity:.9">
+          <span><i class="fa-solid fa-sun"></i> طقس تندوف</span>
+          <span id="weather-code-icon"><i class="fa-solid fa-cloud-sun"></i></span>
+        </div>
+        <div style="font-size:26px;font-weight:900;margin:6px 0 2px" id="weather-temp">--°C</div>
+        <div style="font-size:11.5px;opacity:.9" id="weather-desc">جاري التحميل...</div>
+        <div style="font-size:10.5px;opacity:.75;margin-top:4px" id="weather-extra">--</div>
+      </div>
+      <div class="widget-card gold-edge" id="prayer-widget">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;opacity:.9">
+          <span><i class="fa-solid fa-mosque"></i> مواقيت تندوف</span>
+          <span id="next-prayer-name" style="color:var(--gold-light);font-weight:900">--</span>
+        </div>
+        <div class="prayer-list" id="prayer-list"></div>
+      </div>
+    </div>
+
+    <!-- PWA Install Card -->
+    <div class="card" id="pwa-install-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--gold-light);display:flex;align-items:center;justify-content:center;font-size:18px"><i class="fa-solid fa-mobile-screen-button"></i></div>
+        <div>
+          <div style="font-weight:900;font-size:13.5px" data-i18n="install_title">ثبّت التطبيق على هاتفك</div>
+          <div style="font-size:11.5px;color:var(--text-muted)" data-i18n="install_sub">يعمل بسرعة وبدون إنترنت (PWA)</div>
+        </div>
+      </div>
+      <button class="btn-gold btn-sm ripple" id="pwa-install-btn" onclick="installPWA()" data-i18n="install_btn">تثبيت</button>
+    </div>
+
+    <!-- Daily Tip -->
+    <div class="tip-box">
+      <div style="width:36px;height:36px;border-radius:12px;background:var(--gold);color:#0b1a36;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fa-solid fa-lightbulb"></i></div>
+      <div>
+        <div style="font-weight:900;font-size:13px;margin-bottom:2px" data-i18n="daily_tip_title">نصيحة اليوم</div>
+        <div id="daily-tip-text" style="font-size:12.5px;line-height:1.5"></div>
+      </div>
+    </div>
+
+    <!-- Quick Tools (4) -->
+    <div class="quick-tools">
+      <button class="tool-btn ripple" onclick="openSubPage('rewards')">
+        <div class="ti"><i class="fa-solid fa-award"></i></div>
+        <span data-i18n="tool_rewards">مكافآتي</span>
+      </button>
+      <button class="tool-btn ripple" onclick="openSubPage('faq')">
+        <div class="ti"><i class="fa-solid fa-circle-question"></i></div>
+        <span data-i18n="tool_faq">الأسئلة الشائعة</span>
+      </button>
+      <button class="tool-btn ripple" onclick="openSubPage('tips')">
+        <div class="ti"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <span data-i18n="tool_tips">نصائح الصيانة</span>
+      </button>
+      <button class="tool-btn ripple" onclick="openSubPage('videos')">
+        <div class="ti"><i class="fa-solid fa-circle-play"></i></div>
+        <span data-i18n="tool_videos">دروس الفيديو</span>
+      </button>
+    </div>
+
+    <!-- Search + Home Services -->
+    <div class="section-head">
+      <h2 class="section-title"><i class="fa-solid fa-toolbox"></i> <span data-i18n="our_services">خدماتنا</span></h2>
+      <button class="chip" onclick="switchTab('services')" data-i18n="see_all">عرض الكل</button>
+    </div>
+    <div class="search-bar">
+      <i class="fa-solid fa-magnifying-glass" style="color:var(--text-muted);margin-inline-start:4px"></i>
+      <input id="service-search" type="search" placeholder="ابحث عن جهاز أو عطل (مكيف، غسالة، ثلاجة...)" oninput="renderServicesGrid()">
+      <button class="mic-btn ripple" id="voice-search-btn" onclick="startVoiceSearch()" aria-label="بحث صوتي">
+        <i class="fa-solid fa-microphone"></i>
+      </button>
+    </div>
+    <div class="services-grid" id="home-services-grid"></div>
+
+    <button class="btn-primary ripple" style="width:100%;padding:15px;font-size:16px;margin-bottom:16px" onclick="openBooking()">
+      <i class="fa-solid fa-calendar-check"></i> <span data-i18n="book_now">احجز فني الآن</span>
+    </button>
+
+    <!-- Before / After Slider -->
+    <div class="section-head">
+      <h2 class="section-title"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="before_after">قبل وبعد الصيانة</span></h2>
+    </div>
+    <div class="ba-wrap" id="ba-wrap">
+      <img id="ba-before-img" class="ba-img" alt="قبل الصيانة">
+      <img id="ba-after-img" class="ba-img ba-after" alt="بعد الصيانة">
+      <div class="ba-handle" id="ba-handle"><div class="ba-knob"><i class="fa-solid fa-arrows-left-right"></i></div></div>
+      <span class="ba-tag before">قبل</span>
+      <span class="ba-tag after">بعد التنظيف والصيانة</span>
+    </div>
+
+    <!-- Gallery (Lazy Load via IntersectionObserver) -->
+    <div class="section-head">
+      <h2 class="section-title"><i class="fa-solid fa-images"></i> <span data-i18n="our_work">من أعمالنا في تندوف</span></h2>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+
+    <!-- Video Academy & Extra Tools Strip -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+      <button class="btn-primary ripple" onclick="openSubPage('videos')"><i class="fa-brands fa-youtube"></i> أكاديمية الفيديو</button>
+      <button class="btn-outline ripple" onclick="openSubPage('calculator')"><i class="fa-solid fa-calculator"></i> حاسبة العمر</button>
+    </div>
+
+    <!-- Reviews Slider -->
+    <div class="section-head">
+      <h2 class="section-title"><i class="fa-solid fa-star"></i> <span data-i18n="client_reviews">آراء زبائننا</span></h2>
+      <button class="chip" onclick="switchTab('reviews')" data-i18n="add_review">أضف تقييم</button>
+    </div>
+    <div class="rev-slider" id="home-reviews-slider"></div>
+
+    <!-- Map & Share -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
+      <a class="btn-outline ripple" href="https://maps.google.com/?q=27.679686,-8.125457" target="_blank" rel="noopener" style="text-decoration:none">
+        <i class="fa-solid fa-map-location-dot" style="color:var(--danger)"></i> <span data-i18n="our_location">موقعنا على الخريطة</span>
+      </a>
+      <button class="btn-gold ripple" onclick="shareApp()">
+        <i class="fa-solid fa-share-nodes"></i> <span data-i18n="share_app">مشاركة التطبيق</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- PAGE: SERVICES -->
+  <main id="page-services" class="page">
+    <div class="section-head" style="margin-top:2px">
+      <h2 class="section-title"><i class="fa-solid fa-layer-group"></i> <span data-i18n="all_services">جميع الخدمات</span></h2>
+      <button class="chip" id="fav-filter-btn" onclick="toggleFavFilter()"><i class="fa-regular fa-heart"></i> المفضلة</button>
+    </div>
+
+    <div id="services-list-view"></div>
+    <div id="service-detail-view" style="display:none"></div>
+
+    <!-- Pricing Card -->
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="width:40px;height:40px;border-radius:13px;background:rgba(212,175,55,.18);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:19px"><i class="fa-solid fa-tag"></i></div>
+        <div>
+          <div style="font-weight:900;font-size:15px">السعر يحدد بعد تشخيص العطل</div>
+          <div style="font-size:12px;color:var(--text-muted)">شفافية تامة قبل بدء أي إصلاح</div>
+        </div>
+      </div>
+      <div id="pricing-rows" style="display:grid;gap:8px;"></div>
+    </div>
+  </main>
+
+  <!-- PAGE: ORDERS -->
+  <main id="page-orders" class="page">
+    <div class="section-head" style="margin-top:2px">
+      <h2 class="section-title"><i class="fa-solid fa-clipboard-list"></i> <span data-i18n="my_orders">طلباتي</span></h2>
+      <button class="btn-primary btn-sm ripple" onclick="openBooking()"><i class="fa-solid fa-plus"></i> طلب جديد</button>
+    </div>
+    <div class="tabs-row" id="orders-tabs">
+      <button class="tab-pill active" onclick="setOrderFilter('all',this)">الكل</button>
+      <button class="tab-pill" onclick="setOrderFilter('active',this)">نشطة</button>
+      <button class="tab-pill" onclick="setOrderFilter('done',this)">منتهية</button>
+      <button class="tab-pill" onclick="setOrderFilter('cancelled',this)">ملغاة</button>
+      <button class="tab-pill" onclick="setOrderFilter('calendar',this)"><i class="fa-regular fa-calendar"></i> تقويم</button>
+    </div>
+    <div id="orders-container"></div>
+  </main>
+
+  <!-- PAGE: REVIEWS -->
+  <main id="page-reviews" class="page">
+    <div class="section-head" style="margin-top:2px">
+      <h2 class="section-title"><i class="fa-solid fa-star"></i> <span data-i18n="reviews_title">تقييمات العملاء</span></h2>
+    </div>
+    <div class="card" id="reviews-summary-card"></div>
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:15px">أضف تقييمك</h3>
+      <div class="form-group">
+        <input id="rev-name" class="form-control" placeholder="اسمك الكريم">
+      </div>
+      <div class="form-group">
+        <div id="rev-star-picker" style="display:flex;gap:8px;font-size:26px;color:var(--gold);cursor:pointer"></div>
+      </div>
+      <div class="form-group">
+        <textarea id="rev-text" class="form-control" rows="3" placeholder="شاركنا تجربتك مع خدمة YACINE LDF PRO..."></textarea>
+      </div>
+      <button class="btn-primary ripple" style="width:100%" onclick="submitReview()"><i class="fa-solid fa-paper-plane"></i> نشر التقييم</button>
+    </div>
+    <div id="reviews-list"></div>
+  </main>
+
+  <!-- PAGE: ACCOUNT -->
+  <main id="page-account" class="page">
+    <!-- Technician Yacine Card -->
+    <div class="card" style="background:linear-gradient(145deg,var(--primary-dark),var(--primary));color:#fff;border:2px solid var(--gold)">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <img id="yacine-avatar-img" style="width:74px;height:74px;border-radius:22px;border:3px solid var(--gold);object-fit:cover;background:#103875" alt="المعلم ياسين">
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:900;color:var(--gold-light)">ياسين LDF PRO</div>
+          <div style="font-size:12.5px;opacity:.92">تقني سامي في التبريد والتكييف والأجهزة الكهرومنزلية — تندوف</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <span class="chip" style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11px"><i class="fa-solid fa-shield-halved"></i> ضمان 30 يوم</span>
+            <span class="chip" style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:11px"><i class="fa-solid fa-bolt"></i> تدخل سريع</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loyalty Summary & Quick Access -->
+    <div class="card">
+      <div style="font-weight:900;font-size:15px;margin-bottom:10px"><i class="fa-solid fa-toolbox" style="color:var(--gold)"></i> الأدوات والصفحات</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('rewards')"><i class="fa-solid fa-award" style="color:var(--gold)"></i> مكافآتي</button>
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('calculator')"><i class="fa-solid fa-calculator" style="color:var(--primary)"></i> حاسبة العمر</button>
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('templates')"><i class="fa-brands fa-whatsapp" style="color:#12b76a"></i> قوالب واتساب</button>
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('faq')"><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة</button>
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('tips')"><i class="fa-solid fa-lightbulb"></i> نصائح الصيانة</button>
+        <button class="btn-outline btn-sm ripple" onclick="openSubPage('videos')"><i class="fa-solid fa-play"></i> دروس الفيديو</button>
+      </div>
+    </div>
+
+    <!-- Theme Accent & Language -->
+    <div class="card">
+      <div style="font-weight:900;font-size:15px;margin-bottom:10px"><i class="fa-solid fa-palette" style="color:var(--gold)"></i> لون التطبيق واللغة</div>
+      <div class="swatch-row" id="accent-swatches" style="margin-bottom:14px;">
+        <button class="swatch active" data-acc="blue" style="background:#123a7a" title="أزرق" onclick="setAccent('blue',this)"></button>
+        <button class="swatch" data-acc="green" style="background:#0f5c3a" title="أخضر" onclick="setAccent('green',this)"></button>
+        <button class="swatch" data-acc="purple" style="background:#4a1d7a" title="بنفسجي" onclick="setAccent('purple',this)"></button>
+        <button class="swatch" data-acc="red" style="background:#8c1d24" title="أحمر" onclick="setAccent('red',this)"></button>
+        <button class="swatch" data-acc="teal" style="background:#0c5c63" title="تركواز" onclick="setAccent('teal',this)"></button>
+        <button class="swatch" data-acc="black" style="background:#181d27" title="أسود" onclick="setAccent('black',this)"></button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-outline ripple" style="flex:1" onclick="setLanguage('ar')">🇩🇿 العربية</button>
+        <button class="btn-outline ripple" style="flex:1" onclick="setLanguage('fr')">🇫🇷 Français</button>
+      </div>
+      <button class="btn-outline ripple" style="width:100%;margin-top:10px" onclick="replayIntro()"><i class="fa-solid fa-rotate-right"></i> إعادة عرض جولة الترحيب</button>
+    </div>
+
+    <!-- Social & Contact -->
+    <div class="card">
+      <div style="font-weight:900;font-size:15px;margin-bottom:10px"><i class="fa-solid fa-address-book" style="color:var(--gold)"></i> تواصل معنا</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <a class="btn-primary btn-sm ripple" href="tel:0669311364" style="text-decoration:none"><i class="fa-solid fa-phone"></i> 0669311364</a>
+        <a class="btn-sm ripple" href="https://wa.me/213669311364" target="_blank" rel="noopener" style="background:#128c7e;color:#fff;border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none"><i class="fa-brands fa-whatsapp"></i> واتساب</a>
+        <a class="btn-outline btn-sm ripple" href="https://maps.google.com/?q=27.679686,-8.125457" target="_blank" rel="noopener" style="text-decoration:none"><i class="fa-solid fa-location-dot" style="color:var(--danger)"></i> الموقع</a>
+        <a class="btn-outline btn-sm ripple" href="https://www.facebook.com/search/top?q=YACINE%20LDF%20PRO" target="_blank" rel="noopener" style="text-decoration:none"><i class="fa-brands fa-facebook" style="color:#1877f2"></i> فيسبوك</a>
+        <a class="btn-outline btn-sm ripple" href="https://www.tiktok.com/@yacine.froid37" target="_blank" rel="noopener" style="grid-column:span 2;text-decoration:none"><i class="fa-brands fa-tiktok"></i> تيك توك: @yacine.froid37</a>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:10px;user-select:none" id="version-tap">
+      YACINE LDF PRO • الإصدار <strong>v7.4</strong> • تندوف، الجزائر
+    </div>
+  </main>
+
+  <!-- SUB-PAGES (Rewards, FAQ, Tips, Videos, Calculator, Templates, Notifications, Admin) -->
+  <main id="page-sub" class="page"></main>
+
+  <!-- FLOATING WHATSAPP & CALL -->
+  <div class="fab-stack">
+    <a class="fab-btn fab-wa ripple" href="https://wa.me/213669311364" target="_blank" rel="noopener" aria-label="واتساب"><i class="fa-brands fa-whatsapp"></i></a>
+    <a class="fab-btn fab-call ripple" href="tel:0669311364" aria-label="اتصال"><i class="fa-solid fa-phone"></i></a>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span data-i18n="nav_home">الرئيسية</span></button>
+    <button class="nav-item" data-tab="services" onclick="switchTab('services')"><i class="fa-solid fa-screwdriver-wrench"></i><span data-i18n="nav_services">الخدمات</span></button>
+    <button class="nav-item" data-tab="orders" onclick="switchTab('orders')"><i class="fa-solid fa-clipboard-list"></i><span data-i18n="nav_orders">طلباتي</span></button>
+    <button class="nav-item" data-tab="reviews" onclick="switchTab('reviews')"><i class="fa-solid fa-star"></i><span data-i18n="nav_reviews">التقييمات</span></button>
+    <button class="nav-item" data-tab="account" onclick="switchTab('account')"><i class="fa-solid fa-user"></i><span data-i18n="nav_account">حسابي</span></button>
+  </nav>
+</div>
+
+<!-- BOOKING BOTTOM SHEET -->
+<div class="sheet-backdrop" id="booking-sheet">
+  <div class="sheet">
+    <div class="sheet-drag"></div>
+    <div class="sheet-head">
+      <h3 style="margin:0;font-size:18px;font-weight:900"><i class="fa-solid fa-calendar-plus" style="color:var(--gold)"></i> حجز فني صيانة</h3>
+      <button class="btn-outline btn-sm" onclick="closeBooking()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="booking-form" onsubmit="submitBooking(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الاسم الكامل *</label>
+          <input id="bk-name" class="form-control" required placeholder="محمد أمين">
+        </div>
+        <div class="form-group">
+          <label class="form-label">رقم الهاتف *</label>
+          <input id="bk-phone" class="form-control" type="tel" required placeholder="0669XXXXXX">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">الولاية</label>
+          <input id="bk-wilaya" class="form-control" value="تندوف" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">البلدية / الحي</label>
+          <select id="bk-commune" class="form-control">
+            <option>تندوف المركز</option>
+            <option>حي القصابي</option>
+            <option>حي النصر</option>
+            <option>حي تندوف لطفي</option>
+            <option>حي 800 مسكن</option>
+            <option>أم العسل</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">العنوان التفصيلي</label>
+        <div style="display:flex;gap:8px;">
+          <input id="bk-address" class="form-control" placeholder="الشارع، رقم المنزل أو معلم قريب">
+          <button type="button" class="btn-outline btn-sm ripple" onclick="fillGPS()" title="تحديد GPS"><i class="fa-solid fa-location-crosshairs"></i> GPS</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">نوع الجهاز</label>
+          <select id="bk-device" class="form-control">
+            <option value="مكيف هواء">مكيف هواء</option>
+            <option value="غسالة ملابس">غسالة ملابس</option>
+            <option value="ثلاجة / مجمد">ثلاجة / مجمد</option>
+            <option value="سخان مياه">سخان مياه</option>
+            <option value="كهرباء منزلية">كهرباء منزلية</option>
+            <option value="سباكة وترصيص">سباكة وترصيص</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">العلامة التجارية</label>
+          <select id="bk-brand" class="form-control" onchange="toggleManualBrand()">
+            <option>LG</option><option>Samsung</option><option>Condor</option><option>Beko</option>
+            <option>Crown</option><option>Iris</option><option>Bosch</option><option value="أخرى">أخرى</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="bk-brand-manual-wrap" style="display:none">
+        <input id="bk-brand-manual" class="form-control" placeholder="اكتب اسم العلامة يدوياً">
+      </div>
+      <div class="form-group">
+        <label class="form-label">نوع العطل</label>
+        <input id="bk-fault" class="form-control" placeholder="مثال: لا يبرد، تسرب مياه، صوت عالي...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">وصف إضافي</label>
+        <textarea id="bk-desc" class="form-control" rows="2" placeholder="تفاصيل إضافية تساعد الفني..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">صورة العطل (اختياري، ≤ 2MB)</label>
+        <input id="bk-photo" type="file" accept="image/*" class="form-control" onchange="previewBookingPhoto(this)">
+        <img id="bk-photo-prev" style="display:none;margin-top:8px;max-height:130px;border-radius:12px;border:1px solid var(--border)">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">اليوم المفضل</label>
+          <input id="bk-date" type="date" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">الفترة</label>
+          <select id="bk-slot" class="form-control">
+            <option value="صباحاً (8:00 - 12:00)">صباحاً</option>
+            <option value="ظهراً (12:00 - 15:30)">ظهراً</option>
+            <option value="مساءً (15:30 - 19:00)">مساءً</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">كود الخصم</label>
+        <div style="display:flex;gap:8px;">
+          <input id="bk-coupon" class="form-control" placeholder="YACINE10 / WELCOME15 / WINTER20" style="text-transform:uppercase">
+          <button type="button" class="btn-gold btn-sm ripple" onclick="checkBookingCoupon()">تطبيق</button>
+        </div>
+        <div id="bk-coupon-msg" style="font-size:12px;margin-top:5px;font-weight:700"></div>
+      </div>
+      <button type="submit" class="btn-primary ripple" style="width:100%;padding:14px;font-size:16px">
+        <i class="fa-solid fa-check-circle"></i> تأكيد وإرسال الطلب
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- GENERIC MODAL (Gallery Lightbox / Admin Pass / Order Review) -->
+<div class="sheet-backdrop" id="modal-backdrop">
+  <div class="sheet" id="modal-body"></div>
+</div>
+
+<iframe id="print-frame" style="display:none;width:0;height:0;border:0"></iframe>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const ADMIN_PASS = 'yacine2026';
+const WA_NUM = '213669311364';
+const APP_VER = 'v7.4';
+
+/* ===== SVG DATA URI VISUAL ASSETS (Zero-404 Offline Ready) ===== */
+const svgUri = s => 'data:image/svg+xml;utf8,' + encodeURIComponent(s.replace(/\s+/g,' ').trim());
+const LOGO_SVG = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5d76e"/><stop offset="100%" stop-color="#d4af37"/></linearGradient></defs><rect width="200" height="200" rx="44" fill="#103875"/><circle cx="100" cy="100" r="82" fill="none" stroke="url(#g)" stroke-width="4" stroke-dasharray="10 6"/><g stroke="url(#g)" stroke-width="7" stroke-linecap="round"><line x1="100" y1="28" x2="100" y2="172"/><line x1="38" y1="64" x2="162" y2="136"/><line x1="162" y1="64" x2="38" y2="136"/></g><circle cx="100" cy="100" r="30" fill="#103875" stroke="url(#g)" stroke-width="5"/><polygon points="104,76 86,104 99,104 94,124 115,96 101,96" fill="#ffffff"/></svg>`);
+
+const YACINE_SVG = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><rect width="240" height="240" rx="40" fill="#123a7a"/><circle cx="120" cy="120" r="95" fill="#0b2450"/><circle cx="120" cy="92" r="36" fill="#f2c49b"/><path d="M84 85c0-25 72-25 72 0c-8-14-64-14-72 0z" fill="#1d2939"/><rect x="86" y="54" width="68" height="16" rx="8" fill="#d4af37"/><path d="M58 210c8-45 116-45 124 0z" fill="#1e52a8"/><path d="M98 158l22 24l22-24" fill="none" stroke="#f5d76e" stroke-width="6" stroke-linecap="round"/><rect x="135" y="170" width="28" height="12" rx="4" fill="#d4af37"/></svg>`);
+
+const makeArt = (bg1, bg2, iconPath, title, badge) => svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="600" height="320" fill="url(#bg)"/><circle cx="510" cy="60" r="110" fill="rgba(212,175,55,0.16)"/><circle cx="80" cy="270" r="90" fill="rgba(255,255,255,0.08)"/><g transform="translate(240,65)" fill="none" stroke="#f5d76e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${iconPath}</g><rect x="24" y="24" width="125" height="32" rx="16" fill="rgba(212,175,55,0.9)"/><text x="86" y="45" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="#0b1a36">${badge}</text></svg>`);
+
+const LOGO_IMG = './3737110_ico_6faf6623.png';
+const SPLASH_IMG = './3737110_splash_826ce250.png';
+
+const HERO_SLIDES = [
+  {img: SPLASH_IMG, pos:'center 18%', title:'YACINE LDF PRO — خبراء الصيانة في تندوف', sub:'غسالات، ثلاجات، مكيفات — تشخيص دقيق وإصلاح فوري في منزلك'},
+  {img: makeArt('#123a7a','#0f5c3a','<rect x="15" y="5" width="90" height="115" rx="14"/><circle cx="60" cy="70" r="28"/><circle cx="60" cy="70" r="14"/><circle cx="35" cy="24" r="5"/>','غسالات وثلاجات','ضمان 30 يوم'), title:'إصلاح الغسالات والثلاجات بقطع أصلية', sub:'تشخيص دقيق بالمنزل وضمان حقيقي على القطع واليد العاملة'},
+  {img: makeArt('#2a134b','#123a7a','<polygon points="70,5 30,65 62,65 50,120 96,54 64,54"/>','كهرباء وسباكة','تدخل طارئ'), title:'كهرباء منزلية، سخانات وسباكة', sub:'خدمة احترافية موثوقة من السبت إلى الخميس + طوارئ يومية'}
+];
+
+const BEFORE_IMG = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300"><rect width="600" height="300" fill="#2c241e"/><rect x="90" y="60" width="420" height="150" rx="22" fill="#4f463e" stroke="#6b5e53" stroke-width="6"/><rect x="115" y="135" width="370" height="45" rx="8" fill="#322b25"/><path d="M120 95h360M120 112h360M130 155h340" stroke="#7a6855" stroke-width="5" stroke-dasharray="18 8"/><circle cx="465" cy="95" r="10" fill="#d92d20"/><path d="M220 225l12 22m60-22l-8 25m80-25l10 24" stroke="#8f7d6b" stroke-width="6" stroke-linecap="round"/></svg>`);
+const AFTER_IMG = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300"><rect width="600" height="300" fill="#0e2d63"/><rect x="90" y="60" width="420" height="150" rx="22" fill="#ffffff" stroke="#d4af37" stroke-width="6"/><rect x="115" y="135" width="370" height="45" rx="8" fill="#e6eefb"/><path d="M120 95h360M120 112h360" stroke="#c5d6f3" stroke-width="4"/><circle cx="465" cy="95" r="10" fill="#12b76a"/><path d="M190 222q-12 22 0 42M260 222q-12 22 0 42M330 222q-12 22 0 42M400 222q-12 22 0 42" stroke="#7dd3fc" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`);
+
+const GALLERY_ITEMS = [
+  {title:'تنظيف وشحن مكيف LG Inverter', img: makeArt('#0b2450','#123a7a','<rect x="0" y="20" width="120" height="65" rx="12"/><line x1="15" y1="62" x2="105" y2="62"/>','AC','مكيفات')},
+  {title:'صيانة كارت غسالة Samsung', img: makeArt('#123a7a','#0c5c63','<rect x="18" y="8" width="84" height="110" rx="12"/><circle cx="60" cy="70" r="25"/>','Washer','غسالات')},
+  {title:'تغيير ضاغط ثلاجة Condor', img: makeArt('#0f5c3a','#123a7a','<rect x="22" y="5" width="76" height="116" rx="10"/><line x1="22" y1="48" x2="98" y2="48"/>','Fridge','ثلاجات')},
+  {title:'تركيب سخان مياه وتوصيل آمن', img: makeArt('#4a1d7a','#123a7a','<rect x="28" y="8" width="64" height="106" rx="16"/><path d="M60 40c14 18 14 34 0 44c-14-10-14-26 0-44z"/>','Heater','سخانات')}
+];
+
+/* ===== SAFE LOCAL STORAGE ===== */
+const LS_PREFIX = 'ylp7_';
+function lsGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(LS_PREFIX + key);
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){return fallback;}
+}
+function lsSet(key, val){
+  try{localStorage.setItem(LS_PREFIX + key, JSON.stringify(val));return true;}
+  catch(e){return false;}
+}
+function esc(s){
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ===== SERVICES & DATA ===== */
+const SERVICES = [
+  {id:'ac', name:'مكيفات الهواء', icon:'fa-snowflake', desc:'تركيب، تنظيف، شحن غاز وإصلاح المكيفات', subs:['تركيب مكيف جديد (سبليت)','تنظيف عميق بالضغط العالي','شحن غاز الفريون (R410/R32)','إصلاح تسرب المياه الداخلي','تغيير المكثف أو الكارت الإلكتروني','إصلاح ضعف التبريد والضاغط']},
+  {id:'washer', name:'غسالات الملابس', icon:'fa-shirt', desc:'إصلاح الغسالات الأوتوماتيكية ونصف أوتوماتيك', subs:['إصلاح عدم تصريف المياه','تغيير مضخة المياه (Pompe)','تبديل رولمان بلي (Roulement)','إصلاح الكارت الإلكتروني','مشكلة عدم الدوران أو الاهتزاز','تبديل قفل الباب والجلدة']},
+  {id:'fridge', name:'الثلاجات والمجمدات', icon:'fa-icicles', desc:'صيانة شاملة لجميع أنواع الثلاجات', subs:['تعبئة غاز التبريد R600/R134','تغيير الضاغط (Moteur)','إصلاح عطل الثرموستات والحساس','حل مشكلة تراكم الثلج No-Frost','تغيير جلدة الباب المغناطيسية','إصلاح تسرب المياه أو توقف التبريد']},
+  {id:'heater', name:'سخانات المياه', icon:'fa-fire-flame-curved', desc:'سخانات الغاز والكهرباء بأمان تام', subs:['صيانة وتنظيف سخان الغاز','تغيير الممبرين والشرارة','تبديل المقاومة الكهربائية والثرموستات','إصلاح تسرب الماء أو الغاز','تنظيف التكلسات من الخزان','تركيب سخان مياه جديد']},
+  {id:'electric', name:'الكهرباء المنزلية', icon:'fa-bolt', desc:'تمديدات، لوحات كهربائية وإصلاح الأعطال', subs:['إصلاح القاطع الرئيسي والفيوزات','البحث عن تماس كهربائي مخفي','تركيب لوحة التوزيع والحماية','تركيب المآخذ والمفاتيح والإنارة','حماية الأجهزة من تقلب الجهد','تمديد خطوط خاصة للمكيفات']},
+  {id:'plumbing', name:'السباكة والترصيص', icon:'fa-faucet-drip', desc:'كشف التسربات وتجديد الشبكات الصحية', subs:['كشف وإصلاح تسربات الأنابيب','تركيب وتبديل الحنفيات والخلاطات','تسليك المجاري والمصارف المسدودة','تركيب مضخات وخزانات المياه','صيانة المراحيض والسيفونات','تمديد شبكة المياه الساخنة والباردة']}
+];
+
+const DAILY_TIPS = [
+  'نظف فلاتر المكيف كل أسبوعين صيفاً لتقليل استهلاك الكهرباء بنسبة تصل إلى 20% في حرارة تندوف.',
+  'اترك باب الغسالة مفتوحاً نصف ساعة بعد كل غسلة لمنع الروائح الكريهة وتلف الجلدة.',
+  'لا تضع الثلاجة ملاصقة للجدار؛ اترك 10 سم على الأقل لتهوية المكثف الخلفي وحماية الضاغط.',
+  'استعمل منظم جهد (Régulateur) للثلاجة والمكيف لحماية الكارت الإلكتروني من تذبذب الكهرباء.',
+  'افحص وصلات الغاز الخاصة بسخان المياه بالماء والصابون كل فترة لضمان سلامة عائلتك.',
+  'لا تفرط في تحميل الغسالة بالملابس الثقيلة دفعة واحدة لتجنب تلف الرولمان والمحرك.',
+  'نظف فلتر تصريف الغسالة أسفل الجهاز شهرياً لتفادي توقف التصريف وحماية المضخة.'
+];
+
+const FAQS = [
+  {q:'كم يستغرق وصول الفني داخل مدينة تندوف؟',a:'عادةً خلال 45 إلى 90 دقيقة حسب الحي، وفي حالات الطوارئ يتم التدخل بأولوية قصوى.'},
+  {q:'هل تشمل الصيانة ضماناً مكتوباً؟',a:'نعم، تحصل على فاتورة إلكترونية بختم ضمان: 30 يوماً على قطع الغيار المستبدلة و7 أيام على اليد العاملة.'},
+  {q:'كيف يتم تحديد سعر الإصلاح؟',a:'رسم الكشف والتشخيص ثابت (500 دج)، وبعد فحص الجهاز نبلغك بالتكلفة الدقيقة قبل بدء أي عمل.'},
+  {q:'هل توفرون قطع الغيار الأصلية؟',a:'نعم، نوفر قطع غيار أصلية ومجربة للعلامات LG, Samsung, Condor, Beko, Iris, Bosch وغيرها.'},
+  {q:'ماذا لو لم أقبل بسعر الإصلاح بعد الكشف؟',a:'تدفع فقط رسوم الكشف والتشخيص (500 دج) دون أي التزام إضافي.'},
+  {q:'هل تعملون يوم الجمعة؟',a:'المحل مغلق يوم الجمعة للراحة الأسبوعية، لكن خدمة الطوارئ عبر واتساب متاحة للحالات المستعجلة.'},
+  {q:'كيف أستفيد من أكواد الخصم والهدايا؟',a:'أدخل كود الخصم في استمارة الحجز (مثل YACINE10 أو WELCOME15)، ومع كل 3 و5 و10 و20 طلب مكتمل تحصل على كود هدية تلقائي!'},
+  {q:'هل يمكنني تعديل أو إلغاء طلبي؟',a:'نعم، من قسم "طلباتي" يمكنك متابعة الحالة، مراسلة الفني عبر واتساب، أو إلغاء الطلب قبل وصول الفني.'}
+];
+
+const TIPS_ARTICLES = [
+  {title:'حماية المكيف من الغبار والحر في تندوف', body:'العواصف الرملية والحرارة المرتفعة ترفع ضغط الغاز وتغلق زعانف الوحدة الخارجية. اغسل الوحدة الخارجية بلطف بالماء وأطفئ الكهرباء قبل ذلك.'},
+  {title:'أسباب ضعف تبريد الثلاجة المفاجئ', body:'قد يكون السبب انسداد مروحة المبخر بالثلج، تلف حساس الذوبان، أو اتساخ المكثف الخلفي. لا تستعمل أدوات حادة لإزالة الثلج أبداً!'},
+  {title:'العناية بالغسالة الأوتوماتيكية', body:'شغّل دورة تنظيف ساخنة فارغة مرة كل شهر مع كوب خل أبيض لإزالة الكلس وبقايا المسحوق.'},
+  {title:'علامات خطر سخان المياه الغازي', body:'اصفرار اللهب أو انبعاث رائحة غاز يعني ضرورة إغلاق الصمام فوراً وطلب فني لتنظيف المداخن والفوهات.'},
+  {title:'ترشيد الكهرباء مع الأجهزة المنزلية', body:'اضبط المكيف على 24–25 درجة مئوية، ولا تفتح باب الثلاجة لفترات طويلة.'},
+  {title:'تجنب الأعطال الكهربائية الصيفية', body:'لا تربط مكيفين أو سخاناً وغسالة على مأخذ مشترك واحد؛ خصص قاطعاً مستقلاً لكل جهاز قوي.'}
+];
+
+const VIDEO_LESSONS = [
+  {title:'طريقة تنظيف فلتر المكيف السبليت بنفسك', dur:'04:15', q:'طريقة تنظيف فلتر المكيف السبليت'},
+  {title:'تنظيف فلتر مضخة الغسالة وحل عدم التصريف', dur:'05:30', q:'تنظيف فلتر الغسالة الاتوماتيك'},
+  {title:'ضبط حرارة الثلاجة صيفاً وشتاءً', dur:'03:45', q:'ضبط حرارة الثلاجة صيفا'},
+  {title:'كيف تفحص سخان المياه من تسرب الغاز', dur:'06:10', q:'فحص تسرب غاز سخان الماء'},
+  {title:'حماية الأجهزة من انقطاع وعودة الكهرباء', dur:'04:50', q:'حماية الاجهزة الكهربائية من ارتفاع الجهد'},
+  {title:'حل مشكلة تنقيط الماء من المكيف الداخلي', dur:'07:20', q:'حل مشكلة تنقيط المكيف الداخلي'}
+];
+
+const BADGES_DEF = [
+  {id:'new_client', name:'عميل جديد', desc:'أول طلب صيانة', icon:'fa-seedling'},
+  {id:'regular', name:'عميل منتظم', desc:'3 طلبات مكتملة', icon:'fa-medal'},
+  {id:'vip', name:'عميل مميز', desc:'5 طلبات مكتملة', icon:'fa-crown'},
+  {id:'golden', name:'العضو الذهبي', desc:'10 طلبات مكتملة', icon:'fa-gem'},
+  {id:'reviewer', name:'مُقيّم نشط', desc:'إضافة تقييم حقيقي', icon:'fa-star'},
+  {id:'streak7', name:'متواصل 7 أيام', desc:'زيارة 7 أيام متتالية', icon:'fa-fire'},
+  {id:'explorer', name:'المستكشف', desc:'استخدام 5 أدوات', icon:'fa-compass'}
+];
+
+const I18N = {
+  ar:{slogan:'خدمتكم هي سر تميزنا',skip:'تخطي',prev:'السابق',next:'التالي',start:'لنبدأ!',header_sub:'تندوف • خدمتكم هي سر تميزنا',offline:'غير متصل بالإنترنت — وضع التصفح المحلي نشط',refreshing:'جاري التحديث...',emergency_title:'طوارئ منزلية فورية (24/7)',emergency_sub:'تسرب غاز • ماس كهربائي • تسرب ماء — تدخل سريع',work_hours:'السبت – الخميس: 8:00 – 19:00 | الجمعة: مغلق',tindouf:'تندوف',install_title:'ثبّت التطبيق على هاتفك',install_sub:'يعمل بسرعة وبدون إنترنت (PWA)',install_btn:'تثبيت',daily_tip_title:'نصيحة اليوم',tool_rewards:'مكافآتي',tool_faq:'الأسئلة الشائعة',tool_tips:'نصائح الصيانة',tool_videos:'دروس الفيديو',our_services:'خدماتنا',see_all:'عرض الكل',book_now:'احجز فني الآن',before_after:'قبل وبعد الصيانة',our_work:'من أعمالنا في تندوف',client_reviews:'آراء زبائننا',add_review:'أضف تقييم',our_location:'موقعنا على الخريطة',share_app:'مشاركة التطبيق',all_services:'جميع الخدمات',my_orders:'طلباتي',reviews_title:'تقييمات العملاء',nav_home:'الرئيسية',nav_services:'الخدمات',nav_orders:'طلباتي',nav_reviews:'التقييمات',nav_account:'حسابي'},
+  fr:{slogan:'Votre satisfaction est notre excellence',skip:'Passer',prev:'Précédent',next:'Suivant',start:'Commencer !',header_sub:'Tindouf • Service Pro à domicile',offline:'Hors ligne — Mode local actif',refreshing:'Actualisation...',emergency_title:'Urgence Domicile 24/7',emergency_sub:'Fuite gaz • Court-circuit • Fuite eau — Intervention rapide',work_hours:'Sam – Jeu : 8h00 – 19h00 | Vendredi : Fermé',tindouf:'Tindouf',install_title:'Installer l’application',install_sub:'Rapide & fonctionne hors ligne (PWA)',install_btn:'Installer',daily_tip_title:'Conseil du jour',tool_rewards:'Récompenses',tool_faq:'FAQ',tool_tips:'Conseils',tool_videos:'Vidéos',our_services:'Nos Services',see_all:'Voir tout',book_now:'Réserver un technicien',before_after:'Avant & Après',our_work:'Nos Réalisations à Tindouf',client_reviews:'Avis Clients',add_review:'Noter',our_location:'Notre Localisation',share_app:'Partager l’app',all_services:'Tous les services',my_orders:'Mes Commandes',reviews_title:'Avis Clients',nav_home:'Accueil',nav_services:'Services',nav_orders:'Commandes',nav_reviews:'Avis',nav_account:'Compte'}
+};
+
+/* ===== STATE INITIALIZATION ===== */
+function seedInitialData(){
+  if(!lsGet('reviews', null)){
+    lsSet('reviews', [
+      {id:'r1', name:'عبد القادر بن علي', rating:5, text:'خدمة ممتازة وسريعة، المعلم ياسين أصلح المكيف في أقل من ساعة وبضمان حقيقي.', date:'2026-11-18'},
+      {id:'r2', name:'فاطمة الزهراء', rating:5, text:'إصلاح غسالة Samsung باحترافية عالية واحترام للمواعيد في حي القصابي. شكراً جزيلاً.', date:'2026-11-24'},
+      {id:'r3', name:'سفيان تندوفي', rating:4, text:'تشخيص دقيق للثلاجة وسعر معقول جداً مقارنة بالسوق. أنصح بالتعامل معهم.', date:'2026-11-29'}
+    ]);
+  }
+  if(!lsGet('prices', null)){
+    lsSet('prices', {inspection:500, labor:1000, parts:'حسب القطعة الأصلية'});
+  }
+  if(!lsGet('coupons', null)){
+    lsSet('coupons', {YACINE10:10, WELCOME15:15, WINTER20:20});
+  }
+  if(!lsGet('notifs', null)){
+    lsSet('notifs', [
+      {id:'n0', title:'مرحباً بك في YACINE LDF PRO', body:'استفد من كود WELCOME15 للحصول على خصم 15% على أول طلب صيانة في تندوف.', ts:Date.now()-1800000, read:false}
+    ]);
+  }
+  if(!lsGet('user', null)){
+    lsSet('user', {name:'', phone:'', refCode:'YACINE-' + Math.random().toString(36).substring(2,7).toUpperCase()});
+  }
+}
+
+/* ===== TOAST, HAPTICS, CONFETTI, RIPPLE ===== */
+let toastTimer;
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2800);
+}
+function buzz(ms=20){try{if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+function launchConfetti(){
+  const c = document.getElementById('confetti-canvas');
+  const ctx = c.getContext('2d');
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const cols = ['#d4af37','#f5d76e','#123a7a','#12b76a','#ffffff','#e11d48'];
+  const parts = Array.from({length:75}, ()=>({
+    x:c.width/2, y:c.height*0.45,
+    vx:(Math.random()-0.5)*12, vy:(Math.random()-0.9)*13,
+    size:Math.random()*7+4, col:cols[Math.floor(Math.random()*cols.length)],
+    rot:Math.random()*360, vr:(Math.random()-0.5)*10
+  }));
+  let frame = 0;
+  function tick(){
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.34; p.rot+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.fillStyle=p.col; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      ctx.restore();
+    });
+    if(++frame<90) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
+  }
+  tick();
+}
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('.ripple');
+  if(!btn) return;
+  const r = btn.getBoundingClientRect();
+  const ink = document.createElement('span');
+  ink.className = 'ripple-ink';
+  const sz = Math.max(r.width, r.height);
+  ink.style.width = ink.style.height = sz + 'px';
+  ink.style.left = (e.clientX - r.left - sz/2) + 'px';
+  ink.style.top = (e.clientY - r.top - sz/2) + 'px';
+  btn.appendChild(ink);
+  setTimeout(()=>ink.remove(), 560);
+});
+
+/* ===== SPLASH & INTRO ===== */
+const INTRO_SLIDES = [
+  {img:SPLASH_IMG, title:'مرحباً بكم في YACINE LDF PRO', desc:'شريككم الموثوق لصيانة المكيفات، الغسالات، الثلاجات، السخانات، الكهرباء والسباكة في تندوف.', quote:'"خدمتكم هي سر تميزنا"'},
+  {icon:'fa-award', title:'نظام مستويات ومكافآت', desc:'اربح شارات وهدايا تلقائية بخصومات تصل إلى 25% مع كل طلب مكتمل (برونزي ← ماسي).'},
+  {icon:'fa-screwdriver-wrench', title:'أدوات ذكية ومجانية', desc:'حاسبة العمر الافتراضي للأجهزة، دروس فيديو عملية، نصائح صيانة، وبحث صوتي سريع.'},
+  {icon:'fa-cloud-sun', title:'طقس ومواقيت تندوف مباشرة', desc:'تابع حالة الطقس ومواقيت الصلاة لمدينة تندوف لحظة بلحظة من شاشتك الرئيسية.'},
+  {icon:'fa-mobile-screen-button', title:'تطبيق PWA يعمل بدون إنترنت', desc:'تصفح طلباتك وفواتيرك وأدلة الصيانة حتى عند انقطاع الشبكة، وثبّته على شاشتك الرئيسية.'},
+  {icon:'fa-rocket', title:'جاهز للبدء الآن!', desc:'احجز فنيك في ثوانٍ، وتابع حالة الطلب خطوة بخطوة مع فاتورة وضمان 30 يوماً.'}
+];
+let introIdx = 0;
+let LOGO_DATAURL = LOGO_SVG;
+
+function bindImgFallback(el, src, fallback){
+  if(!el) return;
+  el.onerror = ()=>{ el.onerror=null; el.src=fallback; };
+  el.src = src;
+}
+function runSplash(){
+  bindImgFallback(document.getElementById('splash-logo-img'), SPLASH_IMG, YACINE_SVG);
+  bindImgFallback(document.getElementById('splash-ico-mini'), LOGO_IMG, LOGO_SVG);
+  const hdr = document.getElementById('header-logo-img');
+  bindImgFallback(hdr, LOGO_IMG, LOGO_SVG);
+  hdr.addEventListener('load', ()=>{
+    try{
+      const c = document.createElement('canvas');
+      c.width = hdr.naturalWidth || 128; c.height = hdr.naturalHeight || 128;
+      c.getContext('2d').drawImage(hdr, 0, 0);
+      LOGO_DATAURL = c.toDataURL('image/png');
+    }catch(e){}
+  });
+  bindImgFallback(document.getElementById('yacine-avatar-img'), SPLASH_IMG, YACINE_SVG);
+  setTimeout(()=>{ document.getElementById('splash-fill').style.width = '100%'; }, 60);
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('hide');
+    if(!lsGet('intro', false)) showIntro();
+  }, 2400);
+}
+function showIntro(){
+  introIdx = 0;
+  document.getElementById('intro').classList.add('show');
+  renderIntroSlide();
+}
+function renderIntroSlide(){
+  const s = INTRO_SLIDES[introIdx];
+  const box = document.getElementById('intro-slide');
+  box.innerHTML = `
+    ${s.img ? `<img class="intro-img" src="${s.img}" alt="YACINE">` : `<div class="intro-icon-badge"><i class="fa-solid ${s.icon}"></i></div>`}
+    <h2 style="font-size:21px;font-weight:900;margin:0 0 8px">${esc(s.title)}</h2>
+    <p style="font-size:14px;color:var(--text-muted);line-height:1.65;max-width:360px;margin:0">${esc(s.desc)}</p>
+    ${s.quote ? `<div class="intro-quote">${esc(s.quote)}</div>` : ''}
+  `;
+  document.getElementById('intro-prog').style.width = (((introIdx+1)/INTRO_SLIDES.length)*100) + '%';
+  document.getElementById('intro-dots').innerHTML = INTRO_SLIDES.map((_,i)=>`<span class="${i===introIdx?'active':''}"></span>`).join('');
+  document.getElementById('intro-prev').style.visibility = introIdx===0 ? 'hidden' : 'visible';
+  document.getElementById('intro-next').textContent = introIdx===INTRO_SLIDES.length-1 ? 'لنبدأ!' : 'التالي';
+}
+function moveIntro(dir){
+  buzz(12);
+  if(introIdx + dir >= INTRO_SLIDES.length){ finishIntro(); return; }
+  introIdx = Math.max(0, introIdx + dir);
+  renderIntroSlide();
+}
+function finishIntro(){
+  lsSet('intro', true);
+  document.getElementById('intro').classList.remove('show');
+}
+function replayIntro(){ lsSet('intro', false); showIntro(); }
+
+/* ===== THEME, ACCENT, LANGUAGE, STREAK ===== */
+function initTheme(){
+  const saved = lsGet('theme', null);
+  const hr = new Date().getHours();
+  const isDark = saved ? saved === 'dark' : (hr < 6 || hr >= 19);
+  applyTheme(isDark ? 'dark' : 'light');
+  const acc = lsGet('accent', 'blue');
+  if(acc && acc !== 'blue') document.documentElement.setAttribute('data-accent', acc);
+  document.querySelectorAll('#accent-swatches .swatch').forEach(b=>b.classList.toggle('active', b.dataset.acc===acc));
+  const lang = lsGet('lang', 'ar');
+  setLanguage(lang, true);
+}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  const btn = document.getElementById('theme-toggle-btn');
+  if(btn) btn.innerHTML = t==='dark' ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+}
+function toggleTheme(){
+  buzz(15);
+  const next = document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+  lsSet('theme', next);
+  applyTheme(next);
+}
+function setAccent(acc, el){
+  buzz(12);
+  if(acc==='blue') document.documentElement.removeAttribute('data-accent');
+  else document.documentElement.setAttribute('data-accent', acc);
+  lsSet('accent', acc);
+  document.querySelectorAll('#accent-swatches .swatch').forEach(b=>b.classList.remove('active'));
+  if(el) el.classList.add('active');
+  showToast('تم تغيير لون التطبيق');
+}
+function setLanguage(lang, silent){
+  lsSet('lang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const dict = I18N[lang] || I18N.ar;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k = el.getAttribute('data-i18n');
+    if(dict[k]) el.textContent = dict[k];
+  });
+  if(!silent) showToast(lang==='ar' ? 'تم التبديل إلى العربية' : 'Langue changée en Français');
+}
+function updateStreak(){
+  const today = new Date().toISOString().slice(0,10);
+  const st = lsGet('streak', {count:0, last:''});
+  if(st.last === today) return st;
+  const yest = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  st.count = (st.last === yest) ? st.count + 1 : 1;
+  st.last = today;
+  lsSet('streak', st);
+  if(st.count >= 7) awardBadge('streak7');
+  return st;
+}
+
+/* ===== NAVIGATION & SUB-PAGES ===== */
+function switchTab(tab){
+  buzz(10);
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.tab===tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(tab==='services'){ document.getElementById('service-detail-view').style.display='none'; document.getElementById('services-list-view').style.display='block'; renderServicesPage(); }
+  if(tab==='orders') renderOrders();
+  if(tab==='reviews') renderReviewsPage();
+}
+function trackToolUse(tool){
+  const used = lsGet('tools_used', []);
+  if(!used.includes(tool)){ used.push(tool); lsSet('tools_used', used); }
+  if(used.length >= 5) awardBadge('explorer');
+}
+function openSubPage(name){
+  buzz(12);
+  trackToolUse(name);
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const sub = document.getElementById('page-sub');
+  sub.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(name==='rewards') renderRewardsSub(sub);
+  else if(name==='faq') renderFaqSub(sub);
+  else if(name==='tips') renderTipsSub(sub);
+  else if(name==='videos') renderVideosSub(sub);
+  else if(name==='calculator') renderCalcSub(sub);
+  else if(name==='templates') renderTemplatesSub(sub);
+  else if(name==='notifs') renderNotifsSub(sub);
+  else if(name==='admin') renderAdminSub(sub);
+}
+function subHeader(title, backTab='home'){
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+    <button class="btn-outline btn-sm ripple" onclick="switchTab('${backTab}')"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+    <h2 style="margin:0;font-size:18px;font-weight:900">${esc(title)}</h2>
+  </div>`;
+}
+
+/* ===== HERO SLIDER, HOURS, WEATHER, PRAYER ===== */
+let heroIndex = 0, heroTimer = null;
+function initHeroSlider(){
+  const wrap = document.getElementById('hero-slider');
+  const dots = document.getElementById('hero-dots');
+  HERO_SLIDES.forEach((s,i)=>{
+    const div = document.createElement('div');
+    div.className = 'hero-slide' + (i===0?' active':'');
+    div.innerHTML = `<img src="${s.img}" style="${s.pos?`object-position:${s.pos};`:''}" onerror="this.onerror=null;this.src=YACINE_SVG" alt="${esc(s.title)}"><div class="hero-overlay"><h3>${esc(s.title)}</h3><p>${esc(s.sub)}</p></div>`;
+    wrap.appendChild(div);
+    const d = document.createElement('span');
+    d.className = i===0 ? 'active' : '';
+    d.onclick = ()=>setHeroSlide(i);
+    dots.appendChild(d);
+  });
+  startHeroLoop();
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) clearInterval(heroTimer); else startHeroLoop(); });
+}
+function startHeroLoop(){ clearInterval(heroTimer); heroTimer = setInterval(()=>setHeroSlide((heroIndex+1)%HERO_SLIDES.length), 5000); }
+function setHeroSlide(i){
+  heroIndex = i;
+  document.querySelectorAll('.hero-slide').forEach((el,idx)=>el.classList.toggle('active', idx===i));
+  document.querySelectorAll('#hero-dots span').forEach((el,idx)=>el.classList.toggle('active', idx===i));
+}
+
+function updateWorkingHours(){
+  const now = new Date();
+  const day = now.getDay(); // 5 = Friday
+  const h = now.getHours() + now.getMinutes()/60;
+  const isOpen = day !== 5 && h >= 8 && h < 19;
+  document.getElementById('work-dot').className = 'status-dot ' + (isOpen ? 'open' : 'closed');
+  document.getElementById('work-status-label').textContent = isOpen ? 'مفتوح الآن • نستقبل طلباتكم' : (day===5 ? 'مغلق اليوم (الجمعة)' : 'مغلق حالياً • يفتح 8:00 صباحاً');
+}
+
+function weatherDescFromCode(c){
+  if(c===0) return ['سماء صافية','fa-sun'];
+  if([1,2,3].includes(c)) return ['غائم جزئياً','fa-cloud-sun'];
+  if([45,48].includes(c)) return ['ضباب / غبار خفيف','fa-smog'];
+  if([51,53,55,61,63,65,80,81,82].includes(c)) return ['أمطار','fa-cloud-rain'];
+  if([95,96,99].includes(c)) return ['عاصفة رعدية','fa-cloud-bolt'];
+  return ['طقس صحراوي معتدل','fa-sun'];
+}
+async function fetchWeather(){
+  const cached = lsGet('weather_cache', null);
+  if(cached) renderWeather(cached);
+  try{
+    const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=27.6797&longitude=-8.1255&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto');
+    if(!res.ok) throw new Error('net');
+    const data = await res.json();
+    if(data && data.current){ lsSet('weather_cache', data.current); renderWeather(data.current); }
+  }catch(e){
+    if(!cached) document.getElementById('weather-desc').textContent = 'تندوف • مشمس';
+  }
+}
+function renderWeather(cur){
+  const [desc, icon] = weatherDescFromCode(cur.weather_code);
+  document.getElementById('weather-temp').textContent = Math.round(cur.temperature_2m) + '°C';
+  document.getElementById('weather-desc').textContent = desc;
+  document.getElementById('weather-code-icon').innerHTML = `<i class="fa-solid ${icon}"></i>`;
+  document.getElementById('weather-extra').textContent = `رطوبة ${cur.relative_humidity_2m}% • رياح ${Math.round(cur.wind_speed_10m)} كم/س`;
+}
+
+async function fetchPrayerTimes(){
+  const cached = lsGet('prayer_cache', null);
+  if(cached) renderPrayers(cached);
+  try{
+    const res = await fetch('https://api.aladhan.com/v1/timings?latitude=27.6797&longitude=-8.1255&method=19');
+    if(!res.ok) throw new Error('net');
+    const json = await res.json();
+    if(json?.data?.timings){ lsSet('prayer_cache', json.data.timings); renderPrayers(json.data.timings); }
+  }catch(e){
+    if(!cached) renderPrayers({Fajr:'05:45',Dhuhr:'13:05',Asr:'16:15',Maghrib:'18:45',Isha:'20:05'});
+  }
+}
+function renderPrayers(t){
+  const list = [['الفجر',t.Fajr],['الظهر',t.Dhuhr],['العصر',t.Asr],['المغرب',t.Maghrib],['العشاء',t.Isha]];
+  const nowMin = new Date().getHours()*60 + new Date().getMinutes();
+  let nextIdx = list.findIndex(([_,hm])=>{
+    const [h,m] = String(hm).split(':').map(Number);
+    return (h*60 + m) > nowMin;
+  });
+  if(nextIdx === -1) nextIdx = 0;
+  document.getElementById('next-prayer-name').textContent = 'القادمة: ' + list[nextIdx][0];
+  document.getElementById('prayer-list').innerHTML = list.map(([n,hm],i)=>`
+    <div class="prayer-item ${i===nextIdx?'next':''}">
+      <div>${n}</div>
+      <div style="font-weight:900;margin-top:2px">${String(hm).slice(0,5)}</div>
+    </div>`).join('');
+}
+
+/* ===== EMERGENCY & PWA INSTALL & NOTICE ===== */
+function triggerEmergency(){
+  buzz([40,30,40]);
+  if(confirm('هل لديك حالة طوارئ منزلية (تسرب غاز / ماس كهربائي / تسرب ماء) وتريد التواصل فوراً مع المعلم ياسين عبر واتساب؟')){
+    const msg = encodeURIComponent('🚨 طوارئ عاجلة - YACINE LDF PRO تندوف\nأحتاج تدخل فوري لحالة طوارئ منزلية!');
+    window.open(`https://wa.me/${WA_NUM}?text=${msg}`, '_blank');
+  }
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('pwa-install-card').style.display = 'flex';
+});
+async function installPWA(){
+  buzz(15);
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    if(outcome==='accepted') showToast('تم تثبيت YACINE LDF PRO بنجاح!');
+    deferredPrompt = null;
+  }else{
+    showToast('اضغط قائمة المتصفح ثم "إضافة إلى الشاشة الرئيسية"');
+  }
+}
+function renderOwnerNotice(){
+  const n = lsGet('notice', '');
+  const box = document.getElementById('owner-notice-box');
+  if(n && n.trim()){ box.style.display = 'block'; document.getElementById('owner-notice-text').textContent = n; }
+  else box.style.display = 'none';
+}
+
+/* ===== SERVICES, SEARCH, VOICE, FAVORITES, DETAILS ===== */
+let favFilterOnly = false;
+function getFavs(){ return lsGet('favs', []); }
+function toggleFav(id, ev){
+  if(ev) ev.stopPropagation();
+  buzz(12);
+  let favs = getFavs();
+  if(favs.includes(id)) favs = favs.filter(x=>x!==id);
+  else favs.push(id);
+  lsSet('favs', favs);
+  renderServicesGrid();
+  if(document.getElementById('page-services').classList.contains('active')) renderServicesPage();
+}
+function renderServicesGrid(){
+  const q = (document.getElementById('service-search')?.value || '').trim().toLowerCase();
+  const favs = getFavs();
+  const list = SERVICES.filter(s => !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.subs.some(sub=>sub.toLowerCase().includes(q)));
+  const grid = document.getElementById('home-services-grid');
+  grid.innerHTML = list.map(s=>{
+    const isFav = favs.includes(s.id);
+    return `<div class="srv-card ripple" onclick="openServiceDetail('${s.id}')">
+      <button class="srv-fav ${isFav?'active':''}" onclick="toggleFav('${s.id}',event)" aria-label="مفضلة">
+        <i class="fa-${isFav?'solid':'regular'} fa-heart"></i>
+      </button>
+      <div class="srv-icon"><i class="fa-solid ${s.icon}"></i></div>
+      <div class="srv-name">${esc(s.name)}</div>
+      <div class="srv-sub">${s.subs.length} خدمات فرعية</div>
+    </div>`;
+  }).join('') || `<div class="card" style="grid-column:span 2;text-align:center">لا توجد نتائج مطابقة لـ "${esc(q)}"</div>`;
+}
+function startVoiceSearch(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ showToast('البحث الصوتي غير مدعوم في هذا المتصفح'); return; }
+  const btn = document.getElementById('voice-search-btn');
+  const rec = new SR();
+  rec.lang = 'ar-DZ';
+  rec.interimResults = false;
+  btn.classList.add('listening');
+  rec.onresult = e => {
+    const txt = e.results[0][0].transcript;
+    document.getElementById('service-search').value = txt;
+    renderServicesGrid();
+    showToast('تم البحث عن: ' + txt);
+  };
+  rec.onerror = () => showToast('تعذر التعرف على الصوت، حاول مجدداً');
+  rec.onend = () => btn.classList.remove('listening');
+  rec.start();
+}
+function toggleFavFilter(){
+  favFilterOnly = !favFilterOnly;
+  const b = document.getElementById('fav-filter-btn');
+  b.innerHTML = favFilterOnly ? '<i class="fa-solid fa-heart" style="color:#e11d48"></i> المفضلة فقط' : '<i class="fa-regular fa-heart"></i> المفضلة';
+  renderServicesPage();
+}
+function renderServicesPage(){
+  const favs = getFavs();
+  const list = favFilterOnly ? SERVICES.filter(s=>favs.includes(s.id)) : SERVICES;
+  document.getElementById('services-list-view').innerHTML = list.map(s=>`
+    <div class="card ripple" onclick="openServiceDetail('${s.id}')" style="display:flex;align-items:center;gap:12px;cursor:pointer">
+      <div class="srv-icon" style="margin:0;flex-shrink:0"><i class="fa-solid ${s.icon}"></i></div>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:15.5px">${esc(s.name)}</div>
+        <div style="font-size:12.5px;color:var(--text-muted)">${esc(s.desc)}</div>
+        <span class="chip gold" style="margin-top:6px">${s.subs.length} خدمات فرعية</span>
+      </div>
+      <button class="srv-fav ${favs.includes(s.id)?'active':''}" style="position:static" onclick="toggleFav('${s.id}',event)"><i class="fa-${favs.includes(s.id)?'solid':'regular'} fa-heart"></i></button>
+    </div>`).join('') || `<div class="card" style="text-align:center">لا توجد خدمات في المفضلة بعد.</div>`;
+  const p = lsGet('prices', {inspection:500, labor:1000, parts:'حسب القطعة'});
+  document.getElementById('pricing-rows').innerHTML = `
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px"><span>رسوم الكشف والتشخيص</span><strong>${esc(p.inspection)} دج</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px"><span>اليد العاملة (ابتداءً من)</span><strong>${esc(p.labor)} دج</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:8px 10px;background:var(--surface-2);border-radius:12px"><span>قطع الغيار</span><strong>${esc(p.parts)}</strong></div>`;
+}
+function openServiceDetail(id){
+  const s = SERVICES.find(x=>x.id===id);
+  if(!s) return;
+  switchTab('services');
+  document.getElementById('services-list-view').style.display = 'none';
+  const devMap = {ac:'مكيف هواء', washer:'غسالة ملابس', fridge:'ثلاجة / مجمد', heater:'سخان مياه', electric:'كهرباء منزلية', plumbing:'سباكة وترصيص'};
+  const dv = document.getElementById('service-detail-view');
+  dv.style.display = 'block';
+  dv.innerHTML = `
+    <button class="btn-outline btn-sm ripple" style="margin-bottom:12px" onclick="renderServicesPage();document.getElementById('service-detail-view').style.display='none';document.getElementById('services-list-view').style.display='block'"><i class="fa-solid fa-arrow-right"></i> كل الخدمات</button>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div class="srv-icon" style="margin:0"><i class="fa-solid ${s.icon}"></i></div>
+        <div><h3 style="margin:0;font-size:18px;font-weight:900">${esc(s.name)}</h3><div style="font-size:12.5px;color:var(--text-muted)">${esc(s.desc)}</div></div>
+      </div>
+      <div style="font-weight:900;font-size:14px;margin-bottom:8px">اختر العطل للحجز المباشر:</div>
+      <div style="display:grid;gap:8px;">
+        ${s.subs.map(sub=>`
+          <button class="btn-outline ripple" style="justify-content:space-between;width:100%;text-align:start" onclick="openBooking('${esc(devMap[s.id])}','${esc(sub)}')">
+            <span><i class="fa-solid fa-circle-check" style="color:var(--gold)"></i> ${esc(sub)}</span>
+            <i class="fa-solid fa-calendar-plus" style="color:var(--primary)"></i>
+          </button>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ===== BEFORE / AFTER SLIDER & LAZY GALLERY ===== */
+function initBeforeAfter(){
+  document.getElementById('ba-before-img').src = BEFORE_IMG;
+  document.getElementById('ba-after-img').src = AFTER_IMG;
+  const wrap = document.getElementById('ba-wrap');
+  const after = document.getElementById('ba-after-img');
+  const handle = document.getElementById('ba-handle');
+  let dragging = false;
+  const updatePos = clientX => {
+    const r = wrap.getBoundingClientRect();
+    let pct = ((clientX - r.left) / r.width) * 100;
+    pct = Math.max(5, Math.min(95, pct));
+    handle.style.left = pct + '%';
+    after.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+  };
+  wrap.addEventListener('pointerdown', e=>{ dragging=true; wrap.setPointerCapture(e.pointerId); updatePos(e.clientX); });
+  wrap.addEventListener('pointermove', e=>{ if(dragging) updatePos(e.clientX); });
+  wrap.addEventListener('pointerup', ()=>dragging=false);
+  wrap.addEventListener('pointercancel', ()=>dragging=false);
+}
+function initGallery(){
+  const grid = document.getElementById('gallery-grid');
+  grid.innerHTML = GALLERY_ITEMS.map((g,i)=>`
+    <div class="gallery-item ripple" onclick="openGalleryModal(${i})">
+      <img class="lazy-img" data-src="${g.img}" alt="${esc(g.title)}">
+      <div class="gallery-cap">${esc(g.title)}</div>
+    </div>`).join('');
+  const imgs = grid.querySelectorAll('.lazy-img');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries, obs)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){
+          const im = en.target;
+          im.src = im.dataset.src;
+          im.onload = ()=> im.parentElement.classList.add('loaded');
+          obs.unobserve(im);
+        }
+      });
+    }, {rootMargin:'120px'});
+    imgs.forEach(im=>io.observe(im));
+  }else{
+    imgs.forEach(im=>{ im.src=im.dataset.src; im.parentElement.classList.add('loaded'); });
+  }
+}
+function openGalleryModal(idx){
+  const g = GALLERY_ITEMS[idx];
+  openModal(`<div class="sheet-head"><h3 style="margin:0">${esc(g.title)}</h3><button class="btn-outline btn-sm" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <img src="${g.img}" style="width:100%;border-radius:18px;margin-bottom:12px">
+    <button class="btn-primary ripple" style="width:100%" onclick="closeModal();openBooking()">احجز خدمة مماثلة</button>`);
+}
+
+/* ===== BOOKING SHEET ===== */
+let bookingPhotoB64 = '';
+function openBooking(device='', fault=''){
+  buzz(15);
+  const u = lsGet('user', {});
+  document.getElementById('bk-name').value = u.name || '';
+  document.getElementById('bk-phone').value = u.phone || '';
+  if(device) document.getElementById('bk-device').value = device;
+  if(fault) document.getElementById('bk-fault').value = fault;
+  if(!document.getElementById('bk-date').value) document.getElementById('bk-date').value = new Date().toISOString().slice(0,10);
+  bookingPhotoB64 = '';
+  document.getElementById('bk-photo-prev').style.display = 'none';
+  document.getElementById('bk-coupon-msg').textContent = '';
+  document.getElementById('booking-sheet').classList.add('open');
+}
+function closeBooking(){ document.getElementById('booking-sheet').classList.remove('open'); }
+function toggleManualBrand(){
+  const v = document.getElementById('bk-brand').value;
+  document.getElementById('bk-brand-manual-wrap').style.display = v==='أخرى' ? 'block' : 'none';
+}
+function fillGPS(){
+  if(!navigator.geolocation){ showToast('GPS غير متوفر'); return; }
+  showToast('جاري تحديد موقعك...');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('bk-address').value = `GPS: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+    showToast('تم إدراج إحداثيات GPS');
+  }, ()=> showToast('يرجى السماح بالوصول للموقع'));
+}
+function previewBookingPhoto(input){
+  const f = input.files[0];
+  if(!f) return;
+  if(f.size > 2*1024*1024){ showToast('حجم الصورة يجب أن يكون ≤ 2MB'); input.value=''; return; }
+  const r = new FileReader();
+  r.onload = e => {
+    bookingPhotoB64 = e.target.result;
+    const img = document.getElementById('bk-photo-prev');
+    img.src = bookingPhotoB64; img.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+function resolveCouponDiscount(code){
+  const c = (code||'').trim().toUpperCase();
+  if(!c) return 0;
+  const coupons = lsGet('coupons', {YACINE10:10, WELCOME15:15, WINTER20:20});
+  const gifts = lsGet('gifts', []);
+  const g = gifts.find(x=>x.code===c);
+  if(g) return g.discount;
+  return Number(coupons[c] || 0);
+}
+function checkBookingCoupon(){
+  const c = document.getElementById('bk-coupon').value.trim().toUpperCase();
+  const msg = document.getElementById('bk-coupon-msg');
+  if(!c){ msg.style.color='var(--danger)'; msg.textContent='أدخل كود الخصم أولاً'; return; }
+  const disc = resolveCouponDiscount(c);
+  if(disc > 0){ msg.style.color='var(--success)'; msg.textContent=`✅ تم تفعيل خصم ${disc}% بنجاح!`; buzz(20); }
+  else { msg.style.color='var(--danger)'; msg.textContent='❌ كود الخصم غير صالح أو منتهي'; }
+}
+function submitBooking(e){
+  e.preventDefault();
+  const name = document.getElementById('bk-name').value.trim();
+  const phone = document.getElementById('bk-phone').value.replace(/\s+/g,'');
+  if(phone.replace(/\D/g,'').length < 9){ showToast('رقم الهاتف يجب أن يكون 9 أرقام فأكثر'); return; }
+  const brandSel = document.getElementById('bk-brand').value;
+  const brand = brandSel==='أخرى' ? (document.getElementById('bk-brand-manual').value.trim() || 'أخرى') : brandSel;
+  const coupon = document.getElementById('bk-coupon').value.trim().toUpperCase();
+  const discount = resolveCouponDiscount(coupon);
+  const id = 'YLP-' + Math.floor(1000 + Math.random()*9000);
+  const order = {
+    id, name, phone,
+    wilaya: document.getElementById('bk-wilaya').value,
+    commune: document.getElementById('bk-commune').value,
+    address: document.getElementById('bk-address').value.trim(),
+    device: document.getElementById('bk-device').value,
+    brand,
+    fault: document.getElementById('bk-fault').value.trim() || 'فحص عام',
+    desc: document.getElementById('bk-desc').value.trim(),
+    date: document.getElementById('bk-date').value || new Date().toISOString().slice(0,10),
+    slot: document.getElementById('bk-slot').value,
+    coupon: discount>0 ? coupon : '',
+    discount,
+    status: 'pending',
+    eta: '45 - 90 دقيقة',
+    paid: false,
+    notes: '',
+    photos: bookingPhotoB64 ? [bookingPhotoB64] : [],
+    createdAt: Date.now(),
+    completedAt: null
+  };
+  const u = lsGet('user', {});
+  u.name = name; u.phone = phone; lsSet('user', u);
+  const orders = lsGet('orders', []);
+  orders.unshift(order);
+  lsSet('orders', orders);
+  awardBadge('new_client');
+  addNotification('تم استلام طلبك ' + id, `جهاز: ${order.device} (${order.brand}) • الموعد: ${order.date}`);
+  closeBooking();
+  launchConfetti();
+  buzz([25,40,25]);
+  showToast('تم إرسال الطلب ' + id + ' بنجاح!');
+  switchTab('orders');
+  setTimeout(()=>{
+    if(confirm('تم تسجيل طلبك رقم ' + id + '.\nهل تريد إرسال تفاصيل الطلب مباشرة إلى واتساب المعلم ياسين؟')){
+      sendOrderWhatsApp(order);
+    }
+  }, 450);
+}
+function sendOrderWhatsApp(o){
+  const txt = `🔧 *طلب صيانة جديد - YACINE LDF PRO*\n`+
+    `📌 رقم الطلب: *${o.id}*\n`+
+    `👤 العميل: ${o.name}\n📞 الهاتف: ${o.phone}\n`+
+    `📍 الموقع: ${o.wilaya} - ${o.commune} (${o.address||'غير محدد'})\n`+
+    `🛠 الجهاز: ${o.device} (${o.brand})\n`+
+    `⚠ العطل: ${o.fault}\n`+
+    `📅 الموعد: ${o.date} | ${o.slot}\n`+
+    (o.coupon ? `🎁 كوبون: ${o.coupon} (${o.discount}%)\n` : '')+
+    (o.desc ? `📝 ملاحظات: ${o.desc}` : '');
+  window.open(`https://wa.me/${WA_NUM}?text=${encodeURIComponent(txt)}`, '_blank');
+}
+
+/* ===== ORDERS PAGE, CALENDAR, WARRANTY, PHOTOS, INVOICE ===== */
+let currentOrderFilter = 'all';
+let selectedCalDate = '';
+const STATUS_LABELS = {pending:'قيد الانتظار', accepted:'تم القبول', onway:'في الطريق', done:'مكتمل', cancelled:'ملغى'};
+const STAGES = ['pending','accepted','onway','done'];
+
+function setOrderFilter(f, btn){
+  currentOrderFilter = f;
+  lsSet('filter', f);
+  document.querySelectorAll('#orders-tabs .tab-pill').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderOrders();
+}
+function renderOrders(){
+  const orders = lsGet('orders', []);
+  const box = document.getElementById('orders-container');
+  if(currentOrderFilter === 'calendar'){
+    renderOrdersCalendar(box, orders);
+    return;
+  }
+  const filtered = orders.filter(o=>{
+    if(currentOrderFilter==='all') return true;
+    if(currentOrderFilter==='active') return ['pending','accepted','onway'].includes(o.status);
+    return o.status === currentOrderFilter;
+  });
+  if(!filtered.length){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:28px 14px">
+      <i class="fa-solid fa-box-open" style="font-size:38px;color:var(--text-muted);margin-bottom:10px"></i>
+      <div style="font-weight:900">لا توجد طلبات في هذا القسم</div>
+      <button class="btn-primary btn-sm ripple" style="margin-top:12px" onclick="openBooking()">احجز صيانة الآن</button>
+    </div>`;
+    return;
+  }
+  box.innerHTML = filtered.map(o=>renderOrderCardHTML(o)).join('');
+}
+
+function renderOrdersCalendar(box, orders){
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const monthsAr = ['جانفي','فيفري','مارس','أفريل','ماي','جوان','جويلية','أوت','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  let cells = '';
+  for(let i=0;i<firstDay;i++) cells += `<div></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cnt = orders.filter(o=>o.date===iso).length;
+    cells += `<div class="cal-cell ${cnt?'has-order':''} ${selectedCalDate===iso?'selected':''}" onclick="selectedCalDate='${iso}';renderOrders()">${d}${cnt?`<span style="display:block;font-size:9px">${cnt} طلب</span>`:''}</div>`;
+  }
+  const dayOrders = selectedCalDate ? orders.filter(o=>o.date===selectedCalDate) : [];
+  box.innerHTML = `<div class="card">
+    <div style="font-weight:900;text-align:center;margin-bottom:10px">${monthsAr[m]} ${y}</div>
+    <div class="cal-grid" style="margin-bottom:6px;font-size:11px;color:var(--text-muted)"><div>أحد</div><div>إثنين</div><div>ثلاثاء</div><div>أربعاء</div><div>خميس</div><div>جمعة</div><div>سبت</div></div>
+    <div class="cal-grid">${cells}</div>
+  </div>` + (selectedCalDate ? (dayOrders.length ? dayOrders.map(renderOrderCardHTML).join('') : `<div class="card" style="text-align:center">لا توجد طلبات يوم ${esc(selectedCalDate)}</div>`) : `<div class="card" style="text-align:center">اضغط على أي يوم في التقويم لعرض طلباته</div>`);
+}
+
+function getWarrantyDaysLeft(o){
+  if(o.status !== 'done' || !o.completedAt) return null;
+  const elapsed = Math.floor((Date.now() - o.completedAt) / 86400000);
+  return Math.max(0, 30 - elapsed);
+}
+
+function renderOrderCardHTML(o){
+  const stIdx = STAGES.indexOf(o.status);
+  const wDays = getWarrantyDaysLeft(o);
+  return `<div class="order-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <button class="chip gold ripple" onclick="copyText('${esc(o.id)}','تم نسخ رقم الطلب')"><i class="fa-regular fa-copy"></i> ${esc(o.id)}</button>
+      <span class="status-badge st-${esc(o.status)}">${esc(STATUS_LABELS[o.status]||o.status)}</span>
+    </div>
+    <div style="margin-top:10px;font-weight:900;font-size:15.5px">${esc(o.device)} • ${esc(o.brand)}</div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px"><i class="fa-solid fa-wrench"></i> ${esc(o.fault)}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:12px;">
+      <span class="chip"><i class="fa-regular fa-calendar"></i> ${esc(o.date)} • ${esc(o.slot)}</span>
+      <span class="chip"><i class="fa-solid fa-clock"></i> ETA: ${esc(o.eta||'45 د')}</span>
+      ${o.coupon ? `<span class="chip gold"><i class="fa-solid fa-ticket"></i> ${esc(o.coupon)} (-${o.discount}%)</span>` : ''}
+    </div>
+    ${o.status!=='cancelled' ? `<div class="progress-steps">
+      ${['الطلب','القبول','في الطريق','مكتمل'].map((lbl,i)=>`<div class="step-item ${i<=stIdx?'done':''}"><div class="step-bar"></div>${lbl}</div>`).join('')}
+    </div>` : ''}
+    ${wDays!==null ? `<div class="chip" style="background:var(--success-bg);color:#027a48;border-color:rgba(18,183,106,.4);margin-bottom:8px">
+      <i class="fa-solid fa-shield-halved"></i> ${wDays>0 ? `الضمان ساري: متبقي ${wDays} يوم من 30` : 'انتهت مدة الضمان (30 يوماً)'}
+    </div>` : ''}
+
+    <!-- Photos up to 5 -->
+    <div style="margin-top:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        ${(o.photos||[]).map((p,pi)=>`<img src="${p}" style="width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid var(--border)" onclick="openPhotoView('${esc(o.id)}',${pi})">`).join('')}
+        ${(o.photos||[]).length < 5 ? `<label class="btn-outline btn-sm" style="cursor:pointer"><i class="fa-solid fa-camera"></i> صورة (${(o.photos||[]).length}/5)<input type="file" accept="image/*" style="display:none" onchange="addOrderPhoto('${esc(o.id)}',this)"></label>` : ''}
+      </div>
+    </div>
+
+    <!-- Notes & Paid Toggle -->
+    <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+      <input class="form-control" style="padding:8px 10px;font-size:12.5px" placeholder="ملاحظة شخصية للطلب..." value="${esc(o.notes||'')}" onchange="saveOrderNote('${esc(o.id)}',this.value)">
+      <button class="chip ripple" onclick="toggleOrderPaid('${esc(o.id)}')" style="${o.paid?'background:var(--success-bg);color:#027a48;border-color:#12b76a':''}">
+        <i class="fa-solid ${o.paid?'fa-circle-check':'fa-money-bill'}"></i> ${o.paid?'مدفوع':'غير مدفوع'}
+      </button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
+      <button class="btn-sm ripple" style="background:#128c7e;color:#fff" onclick='sendOrderWhatsAppById("${esc(o.id)}")'><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+      <button class="btn-outline btn-sm ripple" onclick="openReviewModalForOrder('${esc(o.id)}')"><i class="fa-solid fa-star" style="color:var(--gold)"></i> قيّم</button>
+      <button class="btn-outline btn-sm ripple" onclick="downloadInvoice('${esc(o.id)}')"><i class="fa-solid fa-download"></i> فاتورة</button>
+      <button class="btn-outline btn-sm ripple" onclick="printInvoice('${esc(o.id)}')"><i class="fa-solid fa-print"></i> طباعة</button>
+      <button class="btn-outline btn-sm ripple" onclick="reorder('${esc(o.id)}')"><i class="fa-solid fa-rotate"></i> إعادة</button>
+      <button class="btn-outline btn-sm ripple" onclick="shareOrder('${esc(o.id)}')"><i class="fa-solid fa-share"></i></button>
+      ${['pending','accepted','onway'].includes(o.status) ? `<button class="btn-danger btn-sm ripple" onclick="cancelOrder('${esc(o.id)}')"><i class="fa-solid fa-ban"></i> إلغاء</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function sendOrderWhatsAppById(id){ const o=lsGet('orders',[]).find(x=>x.id===id); if(o) sendOrderWhatsApp(o); }
+function addOrderPhoto(id, input){
+  const f = input.files[0]; if(!f) return;
+  if(f.size > 2*1024*1024){ showToast('الصورة أكبر من 2MB'); return; }
+  const r = new FileReader();
+  r.onload = e => {
+    const orders = lsGet('orders', []);
+    const o = orders.find(x=>x.id===id);
+    if(o && (o.photos||[]).length < 5){ o.photos = o.photos||[]; o.photos.push(e.target.result); lsSet('orders', orders); renderOrders(); showToast('تمت إضافة الصورة'); }
+  };
+  r.readAsDataURL(f);
+}
+function openPhotoView(id, idx){
+  const o = lsGet('orders', []).find(x=>x.id===id);
+  if(!o) return;
+  openModal(`<div class="sheet-head"><h3 style="margin:0">صورة الطلب ${esc(id)}</h3><button class="btn-outline btn-sm" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <img src="${o.photos[idx]}" style="width:100%;border-radius:16px">`);
+}
+function saveOrderNote(id, val){
+  const orders = lsGet('orders', []);
+  const o = orders.find(x=>x.id===id);
+  if(o){ o.notes = val; lsSet('orders', orders); showToast('تم حفظ الملاحظة'); }
+}
+function toggleOrderPaid(id){
+  const orders = lsGet('orders', []);
+  const o = orders.find(x=>x.id===id);
+  if(o){ o.paid = !o.paid; lsSet('orders', orders); renderOrders(); }
+}
+function cancelOrder(id){
+  if(!confirm('هل أنت متأكد من إلغاء الطلب ' + id + '؟')) return;
+  const orders = lsGet('orders', []);
+  const o = orders.find(x=>x.id===id);
+  if(o){ o.status='cancelled'; lsSet('orders', orders); renderOrders(); showToast('تم إلغاء الطلب'); }
+}
+function reorder(id){
+  const o = lsGet('orders', []).find(x=>x.id===id);
+  if(o) openBooking(o.device, o.fault);
+}
+function shareOrder(id){
+  const o = lsGet('orders', []).find(x=>x.id===id);
+  if(!o) return;
+  const txt = `طلب صيانة ${o.id} - YACINE LDF PRO تندوف\nالجهاز: ${o.device} (${o.brand})\nالحالة: ${STATUS_LABELS[o.status]}`;
+  if(navigator.share) navigator.share({title:'YACINE LDF PRO', text:txt}).catch(()=>{});
+  else copyText(txt, 'تم نسخ تفاصيل الطلب للمشاركة');
+}
+function buildInvoiceHTML(o){
+  const base = 1500;
+  const discAmt = Math.round(base * (o.discount||0) / 100);
+  const total = base - discAmt;
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة ${esc(o.id)}</title>
+  <style>body{font-family:Tajawal,Arial,sans-serif;padding:24px;color:#0f1d36;max-width:650px;margin:auto;border:2px solid #123a7a;border-radius:16px}
+  .head{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #d4af37;padding-bottom:14px;margin-bottom:16px}
+  .seal{border:2.5px dashed #12b76a;color:#027a48;padding:10px 14px;border-radius:12px;font-weight:bold;text-align:center;margin-top:18px}
+  table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:10px;border-bottom:1px solid #dce4f2;text-align:right}</style></head>
+  <body><div class="head"><div><h2 style="margin:0;color:#123a7a">YACINE LDF PRO</h2><p style="margin:4px 0;font-size:13px">تندوف، الجزائر • هاتف: 0669311364</p></div>
+  <img src="${LOGO_DATAURL}" style="width:64px;height:64px;border-radius:14px"></div>
+  <p><strong>رقم الفاتورة:</strong> ${esc(o.id)} | <strong>التاريخ:</strong> ${esc(o.date)}</p>
+  <p><strong>العميل:</strong> ${esc(o.name)} | <strong>الهاتف:</strong> ${esc(o.phone)} | <strong>البلدية:</strong> ${esc(o.commune)}</p>
+  <table><tr><th>البند</th><th>التفاصيل</th><th>المبلغ</th></tr>
+  <tr><td>خدمة صيانة (${esc(o.device)} - ${esc(o.brand)})</td><td>${esc(o.fault)}</td><td>1500 دج</td></tr>
+  ${o.discount ? `<tr><td>خصم (${esc(o.coupon)})</td><td>-${o.discount}%</td><td>-${discAmt} دج</td></tr>` : ''}
+  <tr><th colspan="2">الإجمالي المستحق</th><th>${total} دج</th></tr></table>
+  <div class="seal">✔ ختم الضمان الرسمي: ضمان 30 يوماً على قطعة الغيار و7 أيام على اليد العاملة</div></body></html>`;
+}
+function downloadInvoice(id){
+  const o = lsGet('orders', []).find(x=>x.id===id); if(!o) return;
+  const html = buildInvoiceHTML(o);
+  if(window.AndroidBridge && window.AndroidBridge.saveFile){
+    window.AndroidBridge.saveFile(`Invoice-${o.id}.html`, html);
+    showToast('اختر مكان حفظ الفاتورة');
+    return;
+  }
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Invoice-${o.id}.html`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  showToast('تم تحميل الفاتورة');
+}
+function printInvoice(id){
+  const o = lsGet('orders', []).find(x=>x.id===id); if(!o) return;
+  const html = buildInvoiceHTML(o);
+  if(window.AndroidBridge && window.AndroidBridge.printHtml){
+    window.AndroidBridge.printHtml(html);
+    return;
+  }
+  const fr = document.getElementById('print-frame');
+  const doc = fr.contentWindow.document;
+  doc.open(); doc.write(html); doc.close();
+  setTimeout(()=>{ fr.contentWindow.focus(); fr.contentWindow.print(); }, 250);
+}
+
+/* ===== REVIEWS ===== */
+let selectedStars = 5;
+function initStarPicker(){
+  const p = document.getElementById('rev-star-picker');
+  if(!p) return;
+  p.innerHTML = [1,2,3,4,5].map(n=>`<i class="fa-${n<=selectedStars?'solid':'regular'} fa-star" onclick="selectedStars=${n};initStarPicker()"></i>`).join('');
+}
+function renderHomeReviews(){
+  const revs = lsGet('reviews', []);
+  document.getElementById('home-reviews-slider').innerHTML = revs.slice(0,6).map(r=>`
+    <div class="rev-slide-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong>${esc(r.name)}</strong>
+        <span style="color:var(--gold);font-size:13px">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-muted);line-height:1.5">${esc(r.text)}</div>
+    </div>`).join('');
+}
+function renderReviewsPage(){
+  initStarPicker();
+  const revs = lsGet('reviews', []);
+  const avg = revs.length ? (revs.reduce((a,b)=>a+b.rating,0)/revs.length).toFixed(1) : '5.0';
+  const dist = [5,4,3,2,1].map(st=>{
+    const c = revs.filter(r=>r.rating===st).length;
+    const pct = revs.length ? Math.round((c/revs.length)*100) : 0;
+    return `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:4px">
+      <span style="width:28px">${st} ★</span>
+      <div style="flex:1;height:8px;border-radius:99px;background:var(--border);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--gold)"></div></div>
+      <span style="width:24px;text-align:end">${c}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('reviews-summary-card').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px">
+      <div style="text-align:center;min-width:86px">
+        <div style="font-size:34px;font-weight:900;color:var(--primary)">${avg}</div>
+        <div style="color:var(--gold);font-size:13px">★★★★★</div>
+        <div style="font-size:11.5px;color:var(--text-muted)">${revs.length} تقييم</div>
+      </div>
+      <div style="flex:1">${dist}</div>
+    </div>`;
+  document.getElementById('reviews-list').innerHTML = revs.map(r=>`
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong>${esc(r.name)}</strong>
+        <span style="color:var(--gold)">${'★'.repeat(r.rating)}</span>
+      </div>
+      <div style="font-size:13.5px;line-height:1.5">${esc(r.text)}</div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:6px">${esc(r.date)}</div>
+    </div>`).join('');
+}
+function submitReview(){
+  const name = document.getElementById('rev-name').value.trim() || (lsGet('user',{}).name || 'عميل كريم');
+  const text = document.getElementById('rev-text').value.trim();
+  if(!text){ showToast('اكتب تعليقك أولاً'); return; }
+  const revs = lsGet('reviews', []);
+  revs.unshift({id:'r'+Date.now(), name, rating:selectedStars, text, date:new Date().toISOString().slice(0,10)});
+  lsSet('reviews', revs);
+  document.getElementById('rev-text').value = '';
+  awardBadge('reviewer');
+  launchConfetti();
+  renderReviewsPage();
+  renderHomeReviews();
+  showToast('شكراً لتقييمك!');
+}
+function openReviewModalForOrder(id){
+  switchTab('reviews');
+  document.getElementById('rev-text').focus();
+  showToast('يمكنك كتابة تقييمك للطلب ' + id);
+}
+
+/* ===== REWARDS, LEVELS, BADGES, REFERRAL, GIFTS ===== */
+function awardBadge(id){
+  const b = lsGet('badges', []);
+  if(!b.includes(id)){ b.push(id); lsSet('badges', b); }
+}
+function checkCompletionRewards(){
+  const doneCount = lsGet('orders', []).filter(o=>o.status==='done').length;
+  if(doneCount >= 3) awardBadge('regular');
+  if(doneCount >= 5) awardBadge('vip');
+  if(doneCount >= 10) awardBadge('golden');
+  const tiers = [{n:3,d:15},{n:5,d:20},{n:10,d:25},{n:20,d:25}];
+  const gifts = lsGet('gifts', []);
+  tiers.forEach(t=>{
+    if(doneCount >= t.n && !gifts.some(g=>g.tier===t.n)){
+      const code = 'GIFT' + Math.floor(1000+Math.random()*9000);
+      gifts.push({tier:t.n, code, discount:t.d});
+      lsSet('gifts', gifts);
+      addNotification(`🎁 مبروك! هدية ${t.n} طلبات مكتملة`, `حصلت على كود خصم ${code} بقيمة ${t.d}%!`);
+    }
+  });
+}
+function getLevelInfo(done){
+  if(done >= 20) return {name:'ماسي 💎', min:20, next:20, pct:100};
+  if(done >= 10) return {name:'بلاتيني 🏆', min:10, next:20, pct:Math.round(((done-10)/10)*100)};
+  if(done >= 5) return {name:'ذهبي 🥇', min:5, next:10, pct:Math.round(((done-5)/5)*100)};
+  if(done >= 2) return {name:'فضي 🥈', min:2, next:5, pct:Math.round(((done-2)/3)*100)};
+  return {name:'برونزي 🥉', min:0, next:2, pct:Math.round((done/2)*100)};
+}
+function renderRewardsSub(sub){
+  const orders = lsGet('orders', []);
+  const done = orders.filter(o=>o.status==='done').length;
+  const lvl = getLevelInfo(done);
+  const streak = lsGet('streak', {count:1}).count;
+  const badges = lsGet('badges', []);
+  const u = lsGet('user', {refCode:'YACINE-PRO'});
+  const gifts = lsGet('gifts', []);
+  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent('YACINE LDF PRO Referral: '+u.refCode)}`;
+  const days7 = Array.from({length:7}, (_,i)=>{
+    const dt = new Date(Date.now() - (6-i)*86400000);
+    const iso = dt.toISOString().slice(0,10);
+    const cnt = orders.filter(o=>new Date(o.createdAt).toISOString().slice(0,10)===iso).length;
+    return {lbl:dt.getDate(), cnt};
+  });
+  const maxC = Math.max(1, ...days7.map(x=>x.cnt));
+
+  sub.innerHTML = subHeader('المكافآت والولاء') + `
+    <div class="card" style="background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;border:2px solid var(--gold)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;opacity:.85">المستوى الحالي</div><div style="font-size:22px;font-weight:900;color:var(--gold-light)">${lvl.name}</div></div>
+        <div style="text-align:end"><div style="font-size:22px;font-weight:900">${done}</div><div style="font-size:11.5px">طلب مكتمل</div></div>
+      </div>
+      <div style="height:8px;border-radius:99px;background:rgba(255,255,255,.2);margin:12px 0 6px;overflow:hidden"><div style="width:${lvl.pct}%;height:100%;background:var(--gold-light)"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px">
+        <span>السلسلة اليومية: 🔥 ${streak} يوم متتالي</span>
+        <span>الهدف القادم: ${lvl.next} طلبات</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:10px"><i class="fa-solid fa-chart-column" style="color:var(--gold)"></i> نشاطك خلال آخر 7 أيام</div>
+      <div class="bar-chart">
+        ${days7.map(d=>`<div class="bar-col"><span style="font-size:10px;font-weight:700">${d.cnt}</span><div class="bar-fill" style="height:${Math.max(8,Math.round((d.cnt/maxC)*85))}%"></div><span style="font-size:10px;color:var(--text-muted)">${d.lbl}</span></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:10px"><i class="fa-solid fa-award" style="color:var(--gold)"></i> الشارات (${badges.length}/7)</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        ${BADGES_DEF.map(b=>{
+          const has = badges.includes(b.id);
+          return `<div style="padding:10px;border-radius:14px;border:1px solid ${has?'var(--gold)':'var(--border)'};background:${has?'rgba(212,175,55,.12)':'var(--surface-2)'};opacity:${has?1:.55}">
+            <i class="fa-solid ${b.icon}" style="color:${has?'var(--gold)':'var(--text-muted)'};font-size:18px"></i>
+            <div style="font-weight:900;font-size:13px;margin-top:4px">${b.name}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${b.desc}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    ${gifts.length ? `<div class="card"><div style="font-weight:900;margin-bottom:8px">🎁 هداياك التلقائية</div>
+      ${gifts.map(g=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px;background:var(--surface-2);border-radius:12px;margin-bottom:6px">
+        <span>هدية ${g.tier} طلبات (خصم ${g.discount}%)</span>
+        <button class="chip gold" onclick="copyText('${esc(g.code)}','تم نسخ كود الهدية')">${esc(g.code)}</button>
+      </div>`).join('')}</div>`:''}
+
+    <div class="card" style="text-align:center">
+      <div style="font-weight:900;margin-bottom:6px">كود الإحالة الخاص بك (خصم 15%)</div>
+      <div class="chip gold" style="font-size:16px;padding:8px 16px;margin-bottom:10px">${esc(u.refCode)}</div>
+      <img src="${qrUrl}" alt="QR Referral" style="width:150px;height:150px;margin:8px auto;border-radius:14px;border:2px solid var(--border);background:#fff;padding:6px">
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn-outline btn-sm ripple" style="flex:1" onclick="copyText('${esc(u.refCode)}','تم نسخ كود الإحالة')"><i class="fa-regular fa-copy"></i> نسخ</button>
+        <a class="btn-sm ripple" style="flex:1;background:#128c7e;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700" href="https://wa.me/?text=${encodeURIComponent('استعمل كود الإحالة '+u.refCode+' لدى YACINE LDF PRO تندوف واحصل على خصم 15%!')}" target="_blank"><i class="fa-brands fa-whatsapp"></i> مشاركة</a>
+        <a class="btn-primary btn-sm ripple" style="flex:1;text-decoration:none" href="${qrUrl}" download="YACINE-QR.png" target="_blank"><i class="fa-solid fa-download"></i> QR</a>
+      </div>
+    </div>`;
+}
+
+/* ===== FAQ, TIPS, VIDEOS, LIFESPAN CALCULATOR, WHATSAPP TEMPLATES ===== */
+function renderFaqSub(sub){
+  sub.innerHTML = subHeader('الأسئلة الشائعة') + FAQS.map((f,i)=>`
+    <div class="accordion-item ${i===0?'open':''}">
+      <button class="accordion-q" onclick="this.parentElement.classList.toggle('open')"><span>${esc(f.q)}</span><i class="fa-solid fa-chevron-down"></i></button>
+      <div class="accordion-a">${esc(f.a)}</div>
+    </div>`).join('');
+}
+function renderTipsSub(sub){
+  sub.innerHTML = subHeader('نصائح الصيانة والوقاية') + TIPS_ARTICLES.map(a=>`
+    <div class="card">
+      <h3 style="margin:0 0 6px;font-size:15.5px;color:var(--primary)"><i class="fa-solid fa-lightbulb" style="color:var(--gold)"></i> ${esc(a.title)}</h3>
+      <p style="margin:0;font-size:13.5px;color:var(--text-muted);line-height:1.65">${esc(a.body)}</p>
+    </div>`).join('');
+}
+function renderVideosSub(sub){
+  sub.innerHTML = subHeader('أكاديمية دروس الفيديو') + `<div style="display:grid;gap:10px">` + VIDEO_LESSONS.map(v=>`
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin:0">
+      <div style="width:52px;height:52px;border-radius:16px;background:#ff0000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0"><i class="fa-brands fa-youtube"></i></div>
+      <div style="flex:1">
+        <div style="font-weight:900;font-size:14px">${esc(v.title)}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px"><i class="fa-regular fa-clock"></i> المدة: ${v.dur}</div>
+      </div>
+      <a class="btn-outline btn-sm ripple" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}" target="_blank" rel="noopener" style="text-decoration:none">مشاهدة</a>
+    </div>`).join('') + `</div>`;
+}
+function renderCalcSub(sub){
+  sub.innerHTML = subHeader('حاسبة العمر الافتراضي للأجهزة') + `<div class="card">
+    <div class="form-group"><label class="form-label">نوع الجهاز</label>
+      <select id="calc-dev" class="form-control"><option value="15">مكيف هواء (الأساس 15 سنة)</option><option value="10">غسالة ملابس (الأساس 10 سنوات)</option><option value="12">ثلاجة / مجمد (الأساس 12 سنة)</option><option value="8">سخان مياه (الأساس 8 سنوات)</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">عمر الجهاز الحالي (بالسنوات)</label>
+      <input id="calc-age" type="number" min="0" max="25" value="3" class="form-control">
+    </div>
+    <div class="form-group"><label class="form-label">مستوى الصيانة الدورية</label>
+      <select id="calc-maint" class="form-control"><option value="3">صيانة ممتازة ومنتظمة (+3 سنوات)</option><option value="0" selected>صيانة متوسطة (0)</option><option value="-3">بدون صيانة / غبار وحر شديد (-3 سنوات)</option></select>
+    </div>
+    <button class="btn-primary ripple" style="width:100%" onclick="computeLifespan()">احسب العمر المتبقي</button>
+    <div id="calc-result" style="margin-top:14px"></div>
+  </div>`;
+}
+function computeLifespan(){
+  const base = Number(document.getElementById('calc-dev').value);
+  const age = Number(document.getElementById('calc-age').value)||0;
+  const mod = Number(document.getElementById('calc-maint').value);
+  const total = base + mod;
+  const left = Math.max(0, total - age);
+  document.getElementById('calc-result').innerHTML = `<div class="tip-box" style="margin:0"><div>
+    <div style="font-weight:900;font-size:15px">العمر المتوقع المتبقي: ${left} سنة (الإجمالي ${total} سنة)</div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px">${left<=2 ? 'ننصح بفحص وقائي شامل للحفاظ على الجهاز وتجنب الأعطال المفاجئة.' : 'جهازك في حالة جيدة، استمر في الصيانة الوقائية الدورية.'}</div>
+  </div></div>`;
+}
+function renderTemplatesSub(sub){
+  const tpls = [
+    {t:'استفسار عام', m:'السلام عليكم المعلم ياسين، أريد الاستفسار عن صيانة جهاز منزلي في تندوف.'},
+    {t:'متابعة طلب', m:'مرحباً ياسين، أود متابعة حالة طلبي المسجل لدى YACINE LDF PRO.'},
+    {t:'الإبلاغ عن مشكلة', m:'السلام عليكم، ظهر عطل جديد في الجهاز وأرجو المساعدة والتشخيص.'},
+    {t:'حالة طارئة', m:'🚨 طوارئ عاجلة: أرجو التواصل السريع بخصوص عطل خطير في المنزل.'},
+    {t:'رسالة شكر', m:'شكراً جزيلاً المعلم ياسين على الخدمة الممتازة والأمانة، بارك الله فيكم.'}
+  ];
+  sub.innerHTML = subHeader('قوالب مراسلة واتساب') + tpls.map(x=>`
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:6px">${esc(x.t)}</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px">${esc(x.m)}</div>
+      <a class="btn-sm ripple" style="background:#128c7e;color:#fff;border-radius:12px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700" href="https://wa.me/${WA_NUM}?text=${encodeURIComponent(x.m)}" target="_blank"><i class="fa-brands fa-whatsapp"></i> إرسال عبر واتساب</a>
+    </div>`).join('');
+}
+
+/* ===== NOTIFICATIONS & WARRANTY REMINDERS ===== */
+function addNotification(title, body){
+  const list = lsGet('notifs', []);
+  list.unshift({id:'n'+Date.now(), title, body, ts:Date.now(), read:false});
+  lsSet('notifs', list.slice(0,40));
+  updateNotifBadge();
+  try{
+    if('Notification' in window && Notification.permission==='granted'){
+      new Notification(title, {body});
+    }
+  }catch(e){}
+}
+function updateNotifBadge(){
+  const unread = lsGet('notifs', []).filter(n=>!n.read).length;
+  const b = document.getElementById('notif-badge');
+  b.style.display = unread ? 'flex' : 'none';
+  b.textContent = unread > 9 ? '9+' : unread;
+}
+function timeAgo(ts){
+  const mins = Math.max(1, Math.floor((Date.now()-ts)/60000));
+  if(mins < 60) return `منذ ${mins} دقيقة`;
+  const hrs = Math.floor(mins/60);
+  if(hrs < 24) return `منذ ${hrs} ساعة`;
+  return `منذ ${Math.floor(hrs/24)} يوم`;
+}
+function openNotifications(){
+  try{ if('Notification' in window && Notification.permission==='default') Notification.requestPermission(); }catch(e){}
+  openSubPage('notifs');
+}
+function renderNotifsSub(sub){
+  const list = lsGet('notifs', []);
+  sub.innerHTML = subHeader('مركز الإشعارات') +
+    `<div style="display:flex;justify-content:space-between;margin-bottom:10px">
+      <button class="btn-outline btn-sm" onclick="markAllNotifsRead()">تحديد الكل كمقروء</button>
+      <button class="btn-outline btn-sm" onclick="lsSet('notifs',[]);updateNotifBadge();openSubPage('notifs')">مسح الكل</button>
+    </div>` +
+    (list.length ? list.map(n=>`<div class="card" style="border-inline-start:4px solid ${n.read?'var(--border)':'var(--gold)'}" onclick="toggleNotifRead('${esc(n.id)}')">
+      <div style="display:flex;justify-content:space-between"><strong>${esc(n.title)}</strong><span style="font-size:11px;color:var(--text-muted)">${timeAgo(n.ts)}</span></div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px">${esc(n.body)}</div>
+    </div>`).join('') : `<div class="card" style="text-align:center">لا توجد إشعارات حالياً</div>`);
+}
+function markAllNotifsRead(){
+  const list = lsGet('notifs', []).map(n=>({...n, read:true}));
+  lsSet('notifs', list); updateNotifBadge(); openSubPage('notifs');
+}
+function toggleNotifRead(id){
+  const list = lsGet('notifs', []).map(n=>n.id===id?({...n,read:!n.read}):n);
+  lsSet('notifs', list); updateNotifBadge(); openSubPage('notifs');
+}
+function checkWarrantyReminders(){
+  const orders = lsGet('orders', []);
+  const reminded = lsGet('w_reminded', {});
+  orders.forEach(o=>{
+    const left = getWarrantyDaysLeft(o);
+    if(left === 5 && !reminded[o.id+'_5']){
+      reminded[o.id+'_5'] = true;
+      addNotification('تذكير انتهاء الضمان (5 أيام)', `متبقي 5 أيام على ضمان الطلب ${o.id} (${o.device})`);
+    }
+    if(left === 1 && !reminded[o.id+'_1']){
+      reminded[o.id+'_1'] = true;
+      addNotification('تذكير أخير للضمان (يوم واحد)', `غداً ينتهي ضمان الطلب ${o.id} (${o.device})`);
+    }
+  });
+  lsSet('w_reminded', reminded);
+}
+
+/* ===== SECRET ADMIN PANEL ===== */
+let logoTapCount = 0, logoTapTimer = null;
+function initAdminTriggers(){
+  const tapHandler = () => {
+    logoTapCount++;
+    clearTimeout(logoTapTimer);
+    logoTapTimer = setTimeout(()=>logoTapCount=0, 1800);
+    if(logoTapCount >= 5){ logoTapCount = 0; promptAdminLogin(); }
+  };
+  document.getElementById('header-logo-tap').addEventListener('click', tapHandler);
+  document.getElementById('version-tap').addEventListener('click', tapHandler);
+  document.addEventListener('keydown', e=>{ if(e.ctrlKey && e.shiftKey && e.key.toUpperCase()==='A'){ e.preventDefault(); promptAdminLogin(); } });
+  if(location.hash === '#admin') setTimeout(promptAdminLogin, 600);
+}
+function promptAdminLogin(){
+  openModal(`<div class="sheet-head"><h3 style="margin:0"><i class="fa-solid fa-lock" style="color:var(--gold)"></i> لوحة الإدارة السرية</h3><button class="btn-outline btn-sm" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="form-group"><label class="form-label">كلمة المرور</label><input id="adm-pass-in" type="password" class="form-control" placeholder="أدخل كلمة مرور الإدارة"></div>
+    <button class="btn-primary ripple" style="width:100%" onclick="verifyAdmin()">دخول</button>`);
+}
+function verifyAdmin(){
+  if(document.getElementById('adm-pass-in').value === ADMIN_PASS){ closeModal(); openSubPage('admin'); }
+  else showToast('كلمة المرور غير صحيحة');
+}
+function renderAdminSub(sub){
+  const orders = lsGet('orders', []);
+  const revs = lsGet('reviews', []);
+  const prices = lsGet('prices', {inspection:500,labor:1000,parts:'حسب القطعة'});
+  const coupons = lsGet('coupons', {});
+  const notice = lsGet('notice', '');
+  const today = new Date().toISOString().slice(0,10);
+  const done = orders.filter(o=>o.status==='done');
+  const pend = orders.filter(o=>o.status==='pending').length;
+  const act = orders.filter(o=>['accepted','onway'].includes(o.status)).length;
+  const canc = orders.filter(o=>o.status==='cancelled').length;
+  const tot = Math.max(1, orders.length);
+  const pDone = Math.round((done.length/tot)*100), pAct = Math.round((act/tot)*100), pPend = Math.round((pend/tot)*100);
+  const estRev = done.reduce((s,o)=> s + Math.round(1500*(1-(o.discount||0)/100)), 0);
+  const paidTot = orders.filter(o=>o.paid).reduce((s,o)=> s + Math.round(1500*(1-(o.discount||0)/100)), 0);
+  const todayCount = orders.filter(o=>o.date===today).length;
+  const avgRev = revs.length ? (revs.reduce((a,b)=>a+b.rating,0)/revs.length).toFixed(1) : '5.0';
+
+  sub.innerHTML = subHeader('لوحة الإدارة السرية ('+APP_VER+')','account') + `
+    <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center">
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>إجمالي الطلبات</div><strong style="font-size:20px">${orders.length}</strong></div>
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>الأرباح التقديرية</div><strong style="font-size:20px;color:var(--success)">${estRev} دج</strong></div>
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>معدل الإنجاز</div><strong style="font-size:18px">${orders.length?pDone:0}%</strong></div>
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>متوسط التقييم</div><strong style="font-size:18px;color:var(--gold)">${avgRev} ★</strong></div>
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>طلبات اليوم</div><strong style="font-size:18px">${todayCount}</strong></div>
+      <div style="padding:10px;background:var(--surface-2);border-radius:14px"><div>إجمالي المدفوعات</div><strong style="font-size:18px">${paidTot} دج</strong></div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div style="font-weight:900;margin-bottom:10px">توزيع حالات الطلبات</div>
+      <div class="donut-chart" style="background:conic-gradient(#12b76a 0% ${pDone}%, #0ba5ec ${pDone}% ${pDone+pAct}%, #f79009 ${pDone+pAct}% ${pDone+pAct+pPend}%, #d92d20 ${pDone+pAct+pPend}% 100%)">
+        <div class="donut-hole"><span>${orders.length}</span><span style="font-size:11px;color:var(--text-muted)">طلب</span></div>
+      </div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:11.5px;margin-top:10px">
+        <span>🟢 مكتمل (${done.length})</span><span>🔵 جاري (${act})</span><span>🟠 انتظار (${pend})</span><span>🔴 ملغى (${canc})</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:10px">إدارة الطلبات</div>
+      ${orders.map(o=>`<div style="padding:10px;border:1px solid var(--border);border-radius:14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between"><strong>${esc(o.id)} • ${esc(o.name)}</strong><span>${esc(o.device)}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+          <select class="form-control" style="flex:1;padding:6px;font-size:12px" onchange="adminSetStatus('${esc(o.id)}',this.value)">
+            ${Object.keys(STATUS_LABELS).map(st=>`<option value="${st}" ${o.status===st?'selected':''}>${STATUS_LABELS[st]}</option>`).join('')}
+          </select>
+          <button class="btn-outline btn-sm" onclick="sendOrderWhatsAppById('${esc(o.id)}')"><i class="fa-brands fa-whatsapp"></i></button>
+          <button class="btn-outline btn-sm" onclick="printInvoice('${esc(o.id)}')"><i class="fa-solid fa-print"></i></button>
+          <button class="btn-danger btn-sm" onclick="adminDeleteOrder('${esc(o.id)}')"><i class="fa-solid fa-trash"></i></button>
+        </div>
+      </div>`).join('') || '<div>لا توجد طلبات</div>'}
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:10px">إدارة التقييمات</div>
+      ${revs.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+        <div><strong>${esc(r.name)}</strong> (${r.rating}★)<div style="font-size:12px;color:var(--text-muted)">${esc(r.text)}</div></div>
+        <button class="btn-danger btn-sm" onclick="adminDeleteRev('${esc(r.id)}')"><i class="fa-solid fa-trash"></i></button>
+      </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:10px">الأسعار وأكواد الخصم (JSON)</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">الكشف (دج)</label><input id="adm-p-ins" class="form-control" value="${esc(prices.inspection)}"></div>
+        <div class="form-group"><label class="form-label">اليد العاملة (دج)</label><input id="adm-p-lab" class="form-control" value="${esc(prices.labor)}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">قطع الغيار</label><input id="adm-p-parts" class="form-control" value="${esc(prices.parts)}"></div>
+      <div class="form-group"><label class="form-label">أكواد الخصم JSON</label><textarea id="adm-coupons" class="form-control" rows="3" dir="ltr">${esc(JSON.stringify(coupons))}</textarea></div>
+      <button class="btn-primary btn-sm" onclick="adminSaveSettings()">حفظ الأسعار والأكواد</button>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:900;margin-bottom:8px">إشعار المالك على الرئيسية</div>
+      <input id="adm-notice" class="form-control" value="${esc(notice)}" placeholder="اكتب إعلاناً أو عرضاً خاصاً...">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn-primary btn-sm" onclick="lsSet('notice',document.getElementById('adm-notice').value);renderOwnerNotice();showToast('تم النشر')">نشر</button>
+        <button class="btn-outline btn-sm" onclick="lsSet('notice','');renderOwnerNotice();openSubPage('admin')">حذف الإعلان</button>
+      </div>
+    </div>
+
+    <div class="card" style="display:grid;gap:8px">
+      <button class="btn-outline ripple" onclick="exportAllJSON()"><i class="fa-solid fa-file-export"></i> تصدير نسخة احتياطية JSON</button>
+      <button class="btn-gold ripple" onclick="seedDemoOrders()"><i class="fa-solid fa-database"></i> إضافة بيانات تجريبية</button>
+      <button class="btn-danger ripple" onclick="wipeAllData()"><i class="fa-solid fa-skull-crossbones"></i> حذف جميع البيانات</button>
+    </div>`;
+}
+function adminSetStatus(id, st){
+  const orders = lsGet('orders', []);
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  o.status = st;
+  if(st === 'done' && !o.completedAt) o.completedAt = Date.now();
+  lsSet('orders', orders);
+  if(st === 'done'){
+    addNotification('تم إكمال طلبك ' + id, 'شكراً لاختياركم YACINE LDF PRO! بدأ ضمان 30 يوماً الآن.');
+    checkCompletionRewards();
+    checkWarrantyReminders();
+  }else{
+    addNotification('تحديث حالة الطلب ' + id, 'الحالة الجديدة: ' + (STATUS_LABELS[st]||st));
+  }
+  openSubPage('admin');
+  showToast('تم تحديث الحالة');
+}
+function adminDeleteOrder(id){
+  lsSet('orders', lsGet('orders',[]).filter(x=>x.id!==id));
+  openSubPage('admin');
+}
+function adminDeleteRev(id){
+  lsSet('reviews', lsGet('reviews',[]).filter(x=>x.id!==id));
+  renderHomeReviews();
+  openSubPage('admin');
+}
+function adminSaveSettings(){
+  try{
+    const coupons = JSON.parse(document.getElementById('adm-coupons').value);
+    lsSet('coupons', coupons);
+    lsSet('prices', {
+      inspection: Number(document.getElementById('adm-p-ins').value)||500,
+      labor: Number(document.getElementById('adm-p-lab').value)||1000,
+      parts: document.getElementById('adm-p-parts').value
+    });
+    showToast('تم حفظ الإعدادات بنجاح');
+  }catch(e){ showToast('خطأ في صيغة JSON للأكواد'); }
+}
+function exportAllJSON(){
+  const dump = {};
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith(LS_PREFIX)) dump[k] = lsGet(k.slice(LS_PREFIX.length), null);
+  }
+  const jsonStr = JSON.stringify(dump,null,2);
+  if(window.AndroidBridge && window.AndroidBridge.saveFile){
+    window.AndroidBridge.saveFile('yacine-ldf-pro-backup.json', jsonStr);
+    showToast('اختر مكان حفظ النسخة الاحتياطية');
+    return;
+  }
+  const blob = new Blob([jsonStr], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'yacine-ldf-pro-backup.json'; a.click();
+  showToast('تم تصدير JSON');
+}
+function seedDemoOrders(){
+  const orders = lsGet('orders', []);
+  const now = Date.now();
+  orders.unshift(
+    {id:'YLP-8412', name:'أمين تندوفي', phone:'0669123456', wilaya:'تندوف', commune:'حي القصابي', address:'شارع الاستقلال', device:'مكيف هواء', brand:'LG', fault:'شحن غاز وتنظيف', desc:'', date:new Date().toISOString().slice(0,10), slot:'صباحاً', coupon:'YACINE10', discount:10, status:'done', eta:'45 د', paid:true, notes:'', photos:[], createdAt:now-86400000*2, completedAt:now-86400000},
+    {id:'YLP-5920', name:'سارة بن عيسى', phone:'0661987654', wilaya:'تندوف', commune:'حي النصر', address:'', device:'غسالة ملابس', brand:'Samsung', fault:'عدم تصريف المياه', desc:'', date:new Date().toISOString().slice(0,10), slot:'مساءً', coupon:'', discount:0, status:'onway', eta:'25 دقيقة', paid:false, notes:'', photos:[], createdAt:now, completedAt:null}
+  );
+  lsSet('orders', orders);
+  checkCompletionRewards();
+  openSubPage('admin');
+  showToast('تمت إضافة طلبات تجريبية');
+}
+function wipeAllData(){
+  if(!confirm('تحذير أول: سيتم حذف جميع الطلبات والإعدادات نهائياً! هل تريد المتابعة؟')) return;
+  if(!confirm('تأكيد نهائي: لا يمكن التراجع عن مسح البيانات. هل أنت متأكد 100%؟')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith(LS_PREFIX)).forEach(k=>localStorage.removeItem(k));
+  location.reload();
+}
+
+/* ===== MODAL, SHARE, COPY, PULL TO REFRESH, OFFLINE, SERVICE WORKER ===== */
+function openModal(html){
+  document.getElementById('modal-body').innerHTML = '<div class="sheet-drag"></div>' + html;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-backdrop').classList.remove('open'); }
+document.getElementById('modal-backdrop').addEventListener('click', e=>{ if(e.target.id==='modal-backdrop') closeModal(); });
+document.getElementById('booking-sheet').addEventListener('click', e=>{ if(e.target.id==='booking-sheet') closeBooking(); });
+
+function copyText(txt, msg='تم النسخ'){
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>showToast(msg)).catch(()=>showToast(txt));
+  else showToast(txt);
+}
+function shareApp(){
+  const data = {title:'YACINE LDF PRO', text:'تطبيق YACINE LDF PRO لصيانة الأجهزة المنزلية في تندوف — خدمتكم هي سر تميزنا', url:location.href};
+  if(navigator.share) navigator.share(data).catch(()=>{});
+  else copyText(data.text, 'تم نسخ رابط التطبيق');
+}
+function initPullToRefresh(){
+  let startY = 0, pulling = false;
+  const ptr = document.getElementById('ptr-indicator');
+  window.addEventListener('touchstart', e=>{ if(window.scrollY===0){ startY = e.touches[0].clientY; pulling=true; } }, {passive:true});
+  window.addEventListener('touchmove', e=>{ if(pulling && e.touches[0].clientY - startY > 75) ptr.style.height = '38px'; }, {passive:true});
+  window.addEventListener('touchend', ()=>{
+    if(ptr.style.height === '38px'){
+      fetchWeather(); fetchPrayerTimes(); updateWorkingHours();
+      setTimeout(()=>{ ptr.style.height='0'; showToast('تم تحديث البيانات'); }, 650);
+    }
+    pulling = false;
+  });
+}
+function initOfflineBanner(){
+  const bar = document.getElementById('offline-bar');
+  const sync = () => bar.classList.toggle('show', !navigator.onLine);
+  window.addEventListener('online', sync);
+  window.addEventListener('offline', sync);
+  sync();
+}
+function registerBlobServiceWorker(){
+  if(!('serviceWorker' in navigator)) return;
+  if(!/^https?:$/.test(location.protocol)) return; // skip inside file:// assets
+  const swCode = `
+    const CACHE = 'ylp-pro-v7.4';
+    const BYPASS = ['open-meteo.com','aladhan.com','api.qrserver.com'];
+    self.addEventListener('install', e => {
+      e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(()=>{})));
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+    self.addEventListener('fetch', e => {
+      const url = e.request.url;
+      if(e.request.method !== 'GET' || BYPASS.some(h => url.includes(h))) return;
+      e.respondWith(fetch(e.request).then(res => {
+        const cl = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, cl)).catch(()=>{});
+        return res;
+      }).catch(() => caches.match(e.request)));
+    });
+  `;
+  try{
+    const blob = new Blob([swCode], {type:'application/javascript'});
+    navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+  }catch(e){}
+}
+
+/* ===== BOOTSTRAP ===== */
+window.addEventListener('DOMContentLoaded', ()=>{
+  seedInitialData();
+  initTheme();
+  updateStreak();
+  runSplash();
+  initHeroSlider();
+  updateWorkingHours();
+  setInterval(updateWorkingHours, 60000);
+  fetchWeather();
+  setInterval(fetchWeather, 30*60*1000);
+  fetchPrayerTimes();
+  renderOwnerNotice();
+  document.getElementById('daily-tip-text').textContent = DAILY_TIPS[new Date().getDay()];
+  renderServicesGrid();
+  initBeforeAfter();
+  initGallery();
+  renderHomeReviews();
+  updateNotifBadge();
+  checkWarrantyReminders();
+  checkCompletionRewards();
+  initAdminTriggers();
+  initPullToRefresh();
+  initOfflineBanner();
+  registerBlobServiceWorker();
+});
+</script>
+</body>
+</html>
