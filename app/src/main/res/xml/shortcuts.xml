@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_booking"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_book_short"
+        android:shortcutLongLabel="@string/shortcut_book_long">
+        <intent
+            android:action="com.example.ACTION_OPEN_BOOKING"
+            android:targetPackage="com.aistudio.yacineldfpro.kxtdnf"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="emergency"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_emergency_short"
+        android:shortcutLongLabel="@string/shortcut_emergency_long">
+        <intent
+            android:action="com.example.ACTION_OPEN_EMERGENCY"
+            android:targetPackage="com.aistudio.yacineldfpro.kxtdnf"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="call_yacine"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_call_short"
+        android:shortcutLongLabel="@string/shortcut_call_long">
+        <intent
+            android:action="android.intent.action.DIAL"
+            android:data="tel:0669311364" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer or technician profile, loyalty points, streak, and saved addresses",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "loyaltyPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "vipMember": { "type": "boolean" },
+        "savedAddresses": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "referralCode", "loyaltyPoints", "streakDays", "vipMember", "createdAt", "updatedAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Home appliance repair service booking and live tracking order",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string" },
+        "userId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "wilaya": { "type": "string" },
+        "commune": { "type": "string" },
+        "address": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "deviceType": { "type": "string" },
+        "brand": { "type": "string" },
+        "faultTitle": { "type": "string" },
+        "description": { "type": "string" },
+        "scheduledDate": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "urgency": { "type": "string", "enum": ["normal", "urgent", "emergency"] },
+        "couponCode": { "type": "string" },
+        "discountPercent": { "type": "integer" },
+        "estimatedMinDzd": { "type": "integer" },
+        "estimatedMaxDzd": { "type": "integer" },
+        "finalPriceDzd": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "onway", "done", "cancelled"] },
+        "assignedTechName": { "type": "string" },
+        "assignedTechUid": { "type": "string" },
+        "techLat": { "type": "number" },
+        "techLng": { "type": "number" },
+        "etaText": { "type": "string" },
+        "paid": { "type": "boolean" },
+        "customerNotes": { "type": "string" },
+        "warrantyFromOrderId": { "type": "string" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "customerPhone", "wilaya", "commune", "deviceType", "brand", "faultTitle", "scheduledDate", "timeSlot", "urgency", "discountPercent", "estimatedMinDzd", "estimatedMaxDzd", "finalPriceDzd", "status", "paid", "createdAt", "updatedAt"]
+    },
+    "OrderMessage": {
+      "title": "OrderMessage",
+      "description": "In-app chat message scoped to an order",
+      "type": "object",
+      "properties": {
+        "orderOwnerUid": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["customer", "technician"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderOwnerUid", "senderUid", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "CustomerDevice": {
+      "title": "CustomerDevice",
+      "description": "Registered customer appliance for maintenance reminders and lifespan tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceType": { "type": "string" },
+        "brand": { "type": "string" },
+        "modelName": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "purchaseYear": { "type": "integer" },
+        "maintenanceIntervalMonths": { "type": "integer" },
+        "annualPlanActive": { "type": "boolean" },
+        "annualVisitsRemaining": { "type": "integer" },
+        "lastServicedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceType", "brand", "purchaseYear", "maintenanceIntervalMonths", "annualPlanActive", "annualVisitsRemaining", "createdAt", "updatedAt"]
+    },
+    "ServiceReview": {
+      "title": "ServiceReview",
+      "description": "Customer service review with multi-dimensional ratings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "rating": { "type": "integer" },
+        "qualityRating": { "type": "integer" },
+        "speedRating": { "type": "integer" },
+        "priceRating": { "type": "integer" },
+        "cleanlinessRating": { "type": "integer" },
+        "comment": { "type": "string" },
+        "replyText": { "type": "string" },
+        "orderId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "authorName", "rating", "qualityRating", "speedRating", "priceRating", "cleanlinessRating", "comment", "createdAt", "updatedAt"]
+    },
+    "InventoryPart": {
+      "title": "InventoryPart",
+      "description": "Spare parts inventory managed by owner and technicians",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "minAlertQty": { "type": "integer" },
+        "buyPriceDzd": { "type": "integer" },
+        "sellPriceDzd": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "quantity", "minAlertQty", "buyPriceDzd", "sellPriceDzd", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Dynamic app configuration such as technician availability, notice, pricing, and coupons",
+      "type": "object",
+      "properties": {
+        "technicianAvailable": { "type": "boolean" },
+        "ownerNotice": { "type": "string" },
+        "inspectionFeeDzd": { "type": "integer" },
+        "laborMinDzd": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["technicianAvailable", "inspectionFeeDzd", "laborMinDzd", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and loyalty summary"
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/CustomerDevice" },
+      "description": "Customer registered appliances"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "Repair service orders"
+    },
+    "/orders/{orderId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/OrderMessage" },
+      "description": "Per-order chat messages"
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ServiceReview" },
+      "description": "Customer service reviews"
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryPart" },
+      "description": "Technician spare parts inventory"
+    },
+    "/app_config/{docId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global application configuration"
+    }
+  }
+}

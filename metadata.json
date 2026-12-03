@@ -1,6 +1,6 @@
 {
   "name": "YACINE LDF PRO",
-  "description": "تطبيق PWA لصيانة الأجهزة المنزلية في تندوف - YACINE LDF PRO",
+  "description": "تطبيق أندرويد أصلي لخدمات صيانة الأجهزة المنزلية في تندوف - YACINE LDF PRO",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

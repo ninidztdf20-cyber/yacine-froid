@@ -1,0 +1,254 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email' in request.auth.token &&
+         request.auth.token.email == 'ninidztdf20@gmail.com' &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('phone' in data) || data.phone == null || (data.phone is string && data.phone.size() <= 25)) &&
+             data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 24 &&
+             data.loyaltyPoints is int && data.loyaltyPoints >= 0 && data.loyaltyPoints <= 1000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.vipMember is bool &&
+             (!('savedAddresses' in data) || data.savedAddresses == null || (data.savedAddresses is list && data.savedAddresses.size() <= 10 && (data.savedAddresses.size() == 0 || data.savedAddresses[0] is string))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data) {
+      return data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 24 &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 80 &&
+             data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 25 &&
+             data.wilaya is string && data.wilaya.size() >= 1 && data.wilaya.size() <= 40 &&
+             data.commune is string && data.commune.size() >= 1 && data.commune.size() <= 60 &&
+             (!('address' in data) || data.address == null || (data.address is string && data.address.size() <= 200)) &&
+             (!('latitude' in data) || data.latitude == null || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude == null || data.longitude is number) &&
+             data.deviceType is string && data.deviceType.size() >= 1 && data.deviceType.size() <= 60 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
+             data.faultTitle is string && data.faultTitle.size() >= 1 && data.faultTitle.size() <= 120 &&
+             (!('description' in data) || data.description == null || (data.description is string && data.description.size() <= 500)) &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 8 && data.scheduledDate.size() <= 16 &&
+             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+             data.urgency in ['normal', 'urgent', 'emergency'] &&
+             (!('couponCode' in data) || data.couponCode == null || (data.couponCode is string && data.couponCode.size() <= 24)) &&
+             data.discountPercent is int && data.discountPercent >= 0 && data.discountPercent <= 50 &&
+             data.estimatedMinDzd is int && data.estimatedMinDzd >= 0 && data.estimatedMinDzd <= 1000000 &&
+             data.estimatedMaxDzd is int && data.estimatedMaxDzd >= 0 && data.estimatedMaxDzd <= 1000000 &&
+             data.finalPriceDzd is int && data.finalPriceDzd >= 0 && data.finalPriceDzd <= 1000000 &&
+             data.status in ['pending', 'accepted', 'onway', 'done', 'cancelled'] &&
+             (!('assignedTechName' in data) || data.assignedTechName == null || (data.assignedTechName is string && data.assignedTechName.size() <= 60)) &&
+             (!('assignedTechUid' in data) || data.assignedTechUid == null || (data.assignedTechUid is string && data.assignedTechUid.size() <= 128)) &&
+             (!('techLat' in data) || data.techLat == null || data.techLat is number) &&
+             (!('techLng' in data) || data.techLng == null || data.techLng is number) &&
+             (!('etaText' in data) || data.etaText == null || (data.etaText is string && data.etaText.size() <= 40)) &&
+             data.paid is bool &&
+             (!('customerNotes' in data) || data.customerNotes == null || (data.customerNotes is string && data.customerNotes.size() <= 300)) &&
+             (!('warrantyFromOrderId' in data) || data.warrantyFromOrderId == null || (data.warrantyFromOrderId is string && data.warrantyFromOrderId.size() <= 64)) &&
+             (!('completedAt' in data) || data.completedAt == null || (data.completedAt is timestamp && data.completedAt <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrderMessage(data) {
+      return data.orderOwnerUid is string && data.orderOwnerUid.size() >= 1 && data.orderOwnerUid.size() <= 128 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60 &&
+             data.senderRole in ['customer', 'technician'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 600 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDevice(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.deviceType is string && data.deviceType.size() >= 1 && data.deviceType.size() <= 60 &&
+             data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
+             (!('modelName' in data) || data.modelName == null || (data.modelName is string && data.modelName.size() <= 60)) &&
+             (!('serialNumber' in data) || data.serialNumber == null || (data.serialNumber is string && data.serialNumber.size() <= 60)) &&
+             data.purchaseYear is int && data.purchaseYear >= 1990 && data.purchaseYear <= 2035 &&
+             data.maintenanceIntervalMonths is int && data.maintenanceIntervalMonths >= 1 && data.maintenanceIntervalMonths <= 24 &&
+             data.annualPlanActive is bool &&
+             data.annualVisitsRemaining is int && data.annualVisitsRemaining >= 0 && data.annualVisitsRemaining <= 12 &&
+             (!('lastServicedDate' in data) || data.lastServicedDate == null || (data.lastServicedDate is string && data.lastServicedDate.size() <= 16)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReview(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.qualityRating is int && data.qualityRating >= 1 && data.qualityRating <= 5 &&
+             data.speedRating is int && data.speedRating >= 1 && data.speedRating <= 5 &&
+             data.priceRating is int && data.priceRating >= 1 && data.priceRating <= 5 &&
+             data.cleanlinessRating is int && data.cleanlinessRating >= 1 && data.cleanlinessRating <= 5 &&
+             data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 500 &&
+             (!('replyText' in data) || data.replyText == null || (data.replyText is string && data.replyText.size() <= 400)) &&
+             (!('orderId' in data) || data.orderId == null || (data.orderId is string && data.orderId.size() <= 64)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInventoryPart(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.quantity is int && data.quantity >= 0 && data.quantity <= 100000 &&
+             data.minAlertQty is int && data.minAlertQty >= 0 && data.minAlertQty <= 10000 &&
+             data.buyPriceDzd is int && data.buyPriceDzd >= 0 && data.buyPriceDzd <= 1000000 &&
+             data.sellPriceDzd is int && data.sellPriceDzd >= 0 && data.sellPriceDzd <= 1000000 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAppConfig(data) {
+      return data.technicianAvailable is bool &&
+             (!('ownerNotice' in data) || data.ownerNotice == null || (data.ownerNotice is string && data.ownerNotice.size() <= 300)) &&
+             data.inspectionFeeDzd is int && data.inspectionFeeDzd >= 0 && data.inspectionFeeDzd <= 50000 &&
+             data.laborMinDzd is int && data.laborMinDzd >= 0 && data.laborMinDzd <= 100000 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().vipMember == false &&
+                       incoming().loyaltyPoints == 0 &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'referralCode', 'loyaltyPoints', 'streakDays', 'vipMember', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'phone', 'referralCode', 'loyaltyPoints', 'streakDays', 'vipMember', 'savedAddresses', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+      allow update: if isSignedIn() && isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || (request.auth.uid == userId &&
+                         incoming().vipMember == existing().vipMember &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'loyaltyPoints', 'streakDays', 'savedAddresses', 'updatedAt'])));
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+
+      match /devices/{deviceId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(deviceId) && (request.auth.uid == userId || isAdmin());
+        allow list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow create: if isSignedIn() && isValidId(userId) && isValidId(deviceId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'deviceType', 'brand', 'purchaseYear', 'maintenanceIntervalMonths', 'annualPlanActive', 'annualVisitsRemaining', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'deviceType', 'brand', 'modelName', 'serialNumber', 'purchaseYear', 'maintenanceIntervalMonths', 'annualPlanActive', 'annualVisitsRemaining', 'lastServicedDate', 'createdAt', 'updatedAt']) &&
+                         isValidDevice(incoming());
+        allow update: if isSignedIn() && isValidId(userId) && isValidId(deviceId) &&
+                         isValidDevice(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (isAdmin() || (request.auth.uid == userId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['deviceType', 'brand', 'modelName', 'serialNumber', 'purchaseYear', 'maintenanceIntervalMonths', 'annualPlanActive', 'annualVisitsRemaining', 'lastServicedDate', 'updatedAt'])));
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(deviceId) && (request.auth.uid == userId || isAdmin());
+      }
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(orderId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'pending' &&
+                       incoming().paid == false &&
+                       incoming().keys().hasAll(['orderNumber', 'userId', 'customerName', 'customerPhone', 'wilaya', 'commune', 'deviceType', 'brand', 'faultTitle', 'scheduledDate', 'timeSlot', 'urgency', 'discountPercent', 'estimatedMinDzd', 'estimatedMaxDzd', 'finalPriceDzd', 'status', 'paid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['orderNumber', 'userId', 'customerName', 'customerPhone', 'wilaya', 'commune', 'address', 'latitude', 'longitude', 'deviceType', 'brand', 'faultTitle', 'description', 'scheduledDate', 'timeSlot', 'urgency', 'couponCode', 'discountPercent', 'estimatedMinDzd', 'estimatedMaxDzd', 'finalPriceDzd', 'status', 'assignedTechName', 'assignedTechUid', 'techLat', 'techLng', 'etaText', 'paid', 'customerNotes', 'warrantyFromOrderId', 'completedAt', 'createdAt', 'updatedAt']) &&
+                       isValidOrder(incoming());
+      allow update: if isSignedIn() && isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || (
+                         existing().userId == request.auth.uid &&
+                         !(existing().status in ['done', 'cancelled']) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['customerNotes', 'status', 'scheduledDate', 'timeSlot', 'updatedAt']) &&
+                         (incoming().status == existing().status || incoming().status == 'cancelled')
+                       ));
+      allow delete: if isSignedIn() && isValidId(orderId) && (isAdmin() || (resource.data.userId == request.auth.uid && resource.data.status == 'cancelled'));
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(messageId) && (resource.data.orderOwnerUid == request.auth.uid || isAdmin());
+        allow list: if isSignedIn() && (resource.data.orderOwnerUid == request.auth.uid || isAdmin());
+        allow create: if isSignedIn() && isValidId(orderId) && isValidId(messageId) &&
+                         incoming().senderUid == request.auth.uid &&
+                         incoming().keys().hasAll(['orderOwnerUid', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['orderOwnerUid', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt']) &&
+                         isValidOrderMessage(incoming()) &&
+                         exists(/databases/$(database)/documents/orders/$(orderId)) &&
+                         ((incoming().senderRole == 'customer' &&
+                           get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid &&
+                           incoming().orderOwnerUid == request.auth.uid) ||
+                          (incoming().senderRole == 'technician' && isAdmin() &&
+                           incoming().orderOwnerUid == get(/databases/$(database)/documents/orders/$(orderId)).data.userId));
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /reviews/{reviewId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(reviewId) &&
+                       incoming().userId == request.auth.uid &&
+                       !('replyText' in incoming()) &&
+                       incoming().keys().hasAll(['userId', 'authorName', 'rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'authorName', 'rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'replyText', 'orderId', 'createdAt', 'updatedAt']) &&
+                       isValidReview(incoming());
+      allow update: if isSignedIn() && isValidId(reviewId) &&
+                       isValidReview(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || (resource.data.userId == request.auth.uid &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'updatedAt'])));
+      allow delete: if isSignedIn() && isValidId(reviewId) && (isAdmin() || resource.data.userId == request.auth.uid);
+    }
+
+    match /inventory/{itemId} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(itemId) && isValidInventoryPart(incoming());
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /app_config/{docId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() && isValidId(docId) && isValidAppConfig(incoming());
+      allow delete: if isAdmin() && isValidId(docId);
+    }
+  }
+}
