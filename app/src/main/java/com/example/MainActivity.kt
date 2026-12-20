@@ -1061,15 +1061,19 @@ private fun MainAppShell(
                 order = invOrder,
                 onPrint = { PdfInvoiceGenerator.printInvoice(context, invOrder) },
                 onShare = { PdfInvoiceGenerator.shareInvoiceSummary(context, invOrder) },
+                onPrintReport = { PdfInvoiceGenerator.printInterventionReport(context, invOrder) },
+                onShareReport = { PdfInvoiceGenerator.shareInterventionReport(context, invOrder) },
                 onDismiss = { invoiceTargetOrder = null }
             )
         }
 
         when (activeToolSheet) {
             QuickToolDestination.MY_DEVICES -> MyDevicesSheet(
+                language = prefs.language,
                 isSignedIn = isSignedIn,
                 cloudDevices = cloudDevices,
                 localDevices = localDevices,
+                orders = myOrders,
                 onAddCloudDevice = { cloudVm?.addCloudDevice(it) },
                 onDeleteCloudDevice = { cloudVm?.deleteCloudDevice(it) },
                 onAddLocalDevice = { mainVm.addLocalDevice(it) },

@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Engineering
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Button
@@ -464,8 +466,17 @@ fun ProWorkspaceScreen(
             isAdmin = isAdmin,
             isBusy = latest.id in busyOrderIds,
             onCall = { HardwareHelpers.dialPhone(context, latest.customerPhone) },
+            onWhatsApp = {
+                HardwareHelpers.openWhatsAppToPhone(
+                    context,
+                    latest.customerPhone,
+                    "مرحباً ${latest.customerName}، معك ياسين (YACINE LDF PRO) بخصوص طلبك #${latest.orderNumber} (${latest.deviceType})."
+                )
+            },
             onChat = { chatOrder = latest },
             onOpenInvoice = { invoiceOrder = latest },
+            onPrintReport = { PdfInvoiceGenerator.printInterventionReport(context, latest) },
+            onShareReport = { PdfInvoiceGenerator.shareInterventionReport(context, latest) },
             onAccept = { onAcceptOrder(latest) },
             onRefuse = { detailOrder = null; refuseOrder = latest },
             onProposeSlot = { detailOrder = null; proposeSlotOrder = latest },
@@ -554,6 +565,8 @@ fun ProWorkspaceScreen(
             order = target,
             onPrint = { PdfInvoiceGenerator.printInvoice(context, target) },
             onShare = { PdfInvoiceGenerator.shareInvoiceSummary(context, target) },
+            onPrintReport = { PdfInvoiceGenerator.printInterventionReport(context, target) },
+            onShareReport = { PdfInvoiceGenerator.shareInterventionReport(context, target) },
             onDismiss = { invoiceOrder = null }
         )
     }
@@ -815,8 +828,9 @@ private fun ProOrdersTab(
     onOpenInvoice: (ServiceOrder) -> Unit
 ) {
     val context = LocalContext.current
-    val filtered = remember(orders, filterIdx) {
-        when (filterIdx) {
+    var searchQuery by remember { mutableStateOf("") }
+    val filtered = remember(orders, filterIdx, searchQuery) {
+        val byStatus = when (filterIdx) {
             1 -> orders.filter { it.status == "pending" }
             2 -> orders.filter { it.status == "accepted" }
             3 -> orders.filter { it.status == "rejected" }
@@ -826,6 +840,19 @@ private fun ProOrdersTab(
             7 -> orders.filter { it.status == "cancelled" }
             else -> orders
         }
+        val q = searchQuery.trim().lowercase()
+        if (q.isEmpty()) byStatus
+        else byStatus.filter {
+            it.orderNumber.lowercase().contains(q) ||
+                it.customerName.lowercase().contains(q) ||
+                it.customerPhone.contains(q) ||
+                it.deviceType.lowercase().contains(q) ||
+                it.brand.lowercase().contains(q) ||
+                it.faultTitle.lowercase().contains(q) ||
+                it.commune.lowercase().contains(q) ||
+                it.address.lowercase().contains(q) ||
+                UiMappers.statusLabel(it.status, language).lowercase().contains(q)
+        }
     }
 
     LazyColumn(
@@ -833,6 +860,26 @@ private fun ProOrdersTab(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(AppStrings.tr(language, "بحث برقم الطلب أو العميل أو الهاتف أو الجهاز...", "Rechercher n°, client, tél ou appareil...")) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = BrandBluePrimary) },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Close, contentDescription = AppStrings.tr(language, "مسح", "Effacer"))
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("pro_orders_search_input")
+            )
+        }
         item {
             val labels = listOf(
                 AppStrings.tr(language, "الكل (${orders.size})", "Tout (${orders.size})"),
@@ -861,24 +908,50 @@ private fun ProOrdersTab(
         } else {
             items(filtered, key = { it.id }) { order ->
                 val isBusy = order.id in busyOrderIds
+                val cardInteraction = remember { MutableInteractionSource() }
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onOpenDetail(order) }
+                        .pressScale(cardInteraction)
+                        .clip(RoundedCornerShape(20.dp))
+                        .clickable(interactionSource = cardInteraction, indication = androidx.compose.material3.ripple()) { onOpenDetail(order) }
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("#${order.orderNumber} • ${order.customerName}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                            Image(
+                                painter = painterResource(id = UiMappers.deviceTypeImageRes(order.deviceType)),
+                                contentDescription = order.deviceType,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(com.example.ui.theme.CategoryTileBackdrop)
+                            )
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(
+                                    "#${order.orderNumber} • ${order.customerName}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    "${order.deviceType} (${order.brand}) • ${order.faultTitle}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             StatusBadge(status = order.status, language = language)
                         }
-                        Text("${order.deviceType} (${order.brand}) • ${order.faultTitle}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                         if (order.description.isNotBlank()) {
                             Text(order.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -1086,7 +1159,7 @@ private fun ProScheduleTab(
         }
     }
     var selectedDate by remember { mutableStateOf(weekDates.first()) }
-    val activeOrders = remember(orders) { orders.filter { it.status != "cancelled" } }
+    val activeOrders = remember(orders) { orders.filter { it.status !in listOf("cancelled", "rejected") } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -1114,11 +1187,39 @@ private fun ProScheduleTab(
                 }
             }
             item {
-                Text(
-                    AppStrings.tr(language, "حالة الفترات ليوم $selectedDate", "Créneaux du $selectedDate"),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black
-                )
+                val bookedCount = ServiceCatalog.timeSlots.count { slot ->
+                    val slotId = UiMappers.slotIdFor(selectedDate, slot)
+                    bookedSlots.any { it.id == slotId } ||
+                        activeOrders.any { it.scheduledDate == selectedDate && it.timeSlot == slot }
+                }
+                val freeCount = (ServiceCatalog.timeSlots.size - bookedCount).coerceAtLeast(0)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        AppStrings.tr(language, "حالة الفترات ليوم $selectedDate", "Créneaux du $selectedDate"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(shape = RoundedCornerShape(10.dp), color = SuccessGreen.copy(alpha = 0.14f)) {
+                            Text(
+                                AppStrings.tr(language, "متاح: $freeCount", "Libres : $freeCount"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SuccessGreen,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                        Surface(shape = RoundedCornerShape(10.dp), color = BrandBlueSoft) {
+                            Text(
+                                AppStrings.tr(language, "محجوز: $bookedCount", "Réservés : $bookedCount"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = BrandBluePrimary,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
             }
             items(ServiceCatalog.timeSlots) { slot ->
                 val slotId = UiMappers.slotIdFor(selectedDate, slot)
@@ -1166,14 +1267,19 @@ private fun ProScheduleTab(
             items(weekDates) { day ->
                 val dayOrders = activeOrders.filter { it.scheduledDate == day }
                 val dayLocks = bookedSlots.count { it.scheduledDate == day }
+                val dayInteraction = remember { MutableInteractionSource() }
                 Card(
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        selectedDate = day
-                        weeklyMode = false
-                    }
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressScale(dayInteraction)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(interactionSource = dayInteraction, indication = androidx.compose.material3.ripple()) {
+                            selectedDate = day
+                            weeklyMode = false
+                        }
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1216,7 +1322,7 @@ private fun ProClientsTab(
                     phone = latest.customerPhone,
                     address = listOf(latest.commune, latest.address).filter { it.isNotBlank() }.joinToString(" - "),
                     totalOrders = list.size,
-                    activeOrders = list.count { it.status !in listOf("done", "cancelled") },
+                    activeOrders = list.count { it.status !in listOf("done", "cancelled", "rejected") },
                     doneOrders = list.count { it.status == "done" },
                     billedDzd = list.filter { it.status == "done" }.sumOf { UiMappers.billedAmountDzd(it) },
                     paidDzd = list.filter { it.paid }.sumOf { UiMappers.billedAmountDzd(it) }

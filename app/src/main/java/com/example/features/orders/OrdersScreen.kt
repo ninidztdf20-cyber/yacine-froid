@@ -52,6 +52,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -377,10 +378,13 @@ fun OrdersScreen(
     }
 
     if (qrInvoiceTarget != null) {
+        val target = qrInvoiceTarget!!
         InvoiceQrDialog(
-            order = qrInvoiceTarget!!,
-            onPrint = { PdfInvoiceGenerator.printInvoice(context, qrInvoiceTarget!!) },
-            onShare = { PdfInvoiceGenerator.shareInvoiceSummary(context, qrInvoiceTarget!!) },
+            order = target,
+            onPrint = { PdfInvoiceGenerator.printInvoice(context, target) },
+            onShare = { PdfInvoiceGenerator.shareInvoiceSummary(context, target) },
+            onPrintReport = { PdfInvoiceGenerator.printInterventionReport(context, target) },
+            onShareReport = { PdfInvoiceGenerator.shareInterventionReport(context, target) },
             onDismiss = { qrInvoiceTarget = null }
         )
     }
@@ -1137,7 +1141,7 @@ private fun MonthlyOrdersCalendarCard(orders: List<ServiceOrder>) {
     val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
     val monthPrefix = SimpleDateFormat("yyyy-MM", Locale.US).format(cal.time)
     val scheduledDays = orders
-        .filter { it.scheduledDate.startsWith(monthPrefix) && it.status != "cancelled" }
+        .filter { it.scheduledDate.startsWith(monthPrefix) && it.status !in listOf("cancelled", "rejected") }
         .mapNotNull { it.scheduledDate.takeLast(2).toIntOrNull() }
         .toSet()
 
@@ -1322,29 +1326,60 @@ fun InvoiceQrDialog(
     order: ServiceOrder,
     onPrint: () -> Unit,
     onShare: () -> Unit,
+    onPrintReport: (() -> Unit)? = null,
+    onShareReport: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("فاتورة رسمية #${order.orderNumber}") },
+        title = { Text("فاتورة رسمية #${order.orderNumber}", fontWeight = FontWeight.Bold) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 QrMatrixView(seed = "YACINE|${order.orderNumber}|${order.customerPhone}", sizeDp = 136.dp)
                 Text("الزبون: ${order.customerName}")
                 Text("الجهاز: ${order.deviceType} - ${order.brand}")
+                val billed = UiMappers.billedAmountDzd(order)
                 val price = when {
                     order.finalPriceDzd > 0 -> "${order.finalPriceDzd} دج"
-                    order.quoteStatus == "approved" && order.quoteAmountDzd > 0 -> "${order.quoteAmountDzd} دج (موافق عليه)"
+                    order.quoteStatus == "approved" && billed > 0 -> "$billed دج (موافق عليه)"
+                    order.quoteAmountDzd > 0 && order.quoteStatus == "pending" -> "${order.quoteAmountDzd} دج (بانتظار الموافقة)"
                     else -> "التشخيص مجاني (0 دج)"
                 }
-                Text("المبلغ: $price • ضمان 30 يوماً", fontWeight = FontWeight.Bold)
+                val payLabel = if (order.paid) "مدفوع ومؤكد" else if (order.status == "done") "بانتظار تأكيد الدفع" else "غير مدفوع بعد"
+                Text("المبلغ: $price", fontWeight = FontWeight.Bold)
+                Text("حالة الدفع: $payLabel", style = MaterialTheme.typography.labelLarge, color = if (order.paid) SuccessGreen else WarningAmber)
+                if (onPrintReport != null || onShareReport != null) {
+                    HorizontalDivider()
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        if (onPrintReport != null) {
+                            OutlinedButton(
+                                onClick = onPrintReport,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text("تقرير PDF", maxLines = 1)
+                            }
+                        }
+                        if (onShareReport != null) {
+                            OutlinedButton(
+                                onClick = onShareReport,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("مشاركة التقرير", maxLines = 1)
+                            }
+                        }
+                    }
+                }
             }
         },
         confirmButton = {
             Button(onClick = onPrint) {
                 Icon(Icons.Default.Print, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("طباعة PDF")
+                Text("طباعة الفاتورة")
             }
         },
         dismissButton = {

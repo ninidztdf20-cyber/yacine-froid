@@ -27,10 +27,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -74,6 +76,7 @@ import com.example.ui.theme.BrandGold
 import com.example.ui.theme.EmergencyRed
 import com.example.ui.theme.SuccessGreen
 import com.example.ui.theme.WarningAmber
+import com.example.ui.theme.WhatsAppGreen
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -149,8 +152,11 @@ fun ItemizedQuoteBuilderDialog(
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(inventory.filter { it.quantity > 0 }, key = { it.id }) { part ->
+                            val usedQty = lines.filter { it.name.equals(part.name, ignoreCase = true) }.sumOf { it.qty }
+                            val remaining = (part.quantity - usedQty).coerceAtLeast(0)
                             FilterChip(
-                                selected = false,
+                                selected = usedQty > 0,
+                                enabled = remaining > 0,
                                 onClick = {
                                     lines.add(
                                         QuoteLineItem(
@@ -161,7 +167,7 @@ fun ItemizedQuoteBuilderDialog(
                                         )
                                     )
                                 },
-                                label = { Text("${part.name} (${part.sellPriceDzd})") }
+                                label = { Text("${part.name} (${part.sellPriceDzd} • ${AppStrings.tr(language, "متبقي $remaining", "reste $remaining")})") }
                             )
                         }
                     }
@@ -223,6 +229,9 @@ fun ItemizedQuoteBuilderDialog(
 
                 // Current lines
                 lines.forEach { item ->
+                    val matchingPart = inventory.firstOrNull { it.name.equals(item.name, ignoreCase = true) }
+                    val requestedQty = lines.filter { it.name.equals(item.name, ignoreCase = true) }.sumOf { it.qty }
+                    val overStock = matchingPart != null && requestedQty > matchingPart.quantity
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -231,6 +240,14 @@ fun ItemizedQuoteBuilderDialog(
                         Column(modifier = Modifier.weight(1f)) {
                             Text("${item.name} × ${item.qty}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
                             Text("${item.unitPriceDzd} دج/وحدة = ${item.totalDzd} دج", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (overStock) {
+                                Text(
+                                    AppStrings.tr(language, "تنبيه: الكمية المطلوبة تتجاوز المخزون المتاح (${matchingPart!!.quantity})", "Attention : stock insuffisant (${matchingPart!!.quantity})"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = EmergencyRed,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
                         IconButton(onClick = { lines.removeAll { it.id == item.id } }) {
                             Icon(Icons.Default.Delete, contentDescription = "حذف", tint = EmergencyRed, modifier = Modifier.size(18.dp))
@@ -461,8 +478,11 @@ fun ProOrderDetailSheet(
     isAdmin: Boolean,
     isBusy: Boolean,
     onCall: () -> Unit,
+    onWhatsApp: (() -> Unit)? = null,
     onChat: () -> Unit,
     onOpenInvoice: () -> Unit,
+    onPrintReport: (() -> Unit)? = null,
+    onShareReport: (() -> Unit)? = null,
     onAccept: () -> Unit,
     onRefuse: () -> Unit,
     onProposeSlot: () -> Unit,
@@ -581,22 +601,48 @@ fun ProOrderDetailSheet(
                 }
             }
 
-            // Quick contact row
+            // Quick contact & documents row
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onCall, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(AppStrings.tr(language, "اتصال", "Appel"))
+                    Text(AppStrings.tr(language, "اتصال", "Appel"), maxLines = 1)
+                }
+                if (onWhatsApp != null) {
+                    OutlinedButton(
+                        onClick = onWhatsApp,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WhatsAppGreen),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("واتساب", fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
                 }
                 OutlinedButton(onClick = onChat, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.Chat, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(AppStrings.tr(language, "دردشة", "Chat"))
+                    Text(AppStrings.tr(language, "دردشة", "Chat"), maxLines = 1)
                 }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(onClick = onOpenInvoice, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.QrCode2, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(AppStrings.tr(language, "فاتورة", "Facture"))
+                    Text(AppStrings.tr(language, "فاتورة PDF", "Facture"), maxLines = 1)
+                }
+                if (onPrintReport != null) {
+                    OutlinedButton(onClick = onPrintReport, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(AppStrings.tr(language, "تقرير PDF", "Rapport"), maxLines = 1)
+                    }
+                }
+                if (onShareReport != null) {
+                    OutlinedButton(onClick = onShareReport, shape = RoundedCornerShape(12.dp), modifier = Modifier.weight(1f)) {
+                        Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(AppStrings.tr(language, "مشاركة", "Partager"), maxLines = 1)
+                    }
                 }
             }
 
@@ -721,7 +767,7 @@ fun ProPeriodReportsSection(
     }
 
     val doneOrders = remember(filteredOrders) { filteredOrders.filter { it.status == "done" } }
-    val cancelledCount = remember(filteredOrders) { filteredOrders.count { it.status == "cancelled" } }
+    val closedUnfulfilledCount = remember(filteredOrders) { filteredOrders.count { it.status in listOf("cancelled", "rejected") } }
     val billedTotal = remember(doneOrders) { doneOrders.sumOf { UiMappers.billedAmountDzd(it) } }
     val collectedCash = remember(doneOrders) { doneOrders.filter { it.paid }.sumOf { UiMappers.billedAmountDzd(it) } }
     val remainingDue = (billedTotal - collectedCash).coerceAtLeast(0L)
@@ -756,8 +802,8 @@ fun ProPeriodReportsSection(
                 modifier = Modifier.weight(1f)
             )
             MetricKpiTile(
-                label = AppStrings.tr(language, "مكتملة / ملغاة", "Terminées / Ann."),
-                value = "${doneOrders.size} / $cancelledCount",
+                label = AppStrings.tr(language, "مكتملة / ملغاة أو مرفوضة", "Term. / Ann.-Ref."),
+                value = "${doneOrders.size} / $closedUnfulfilledCount",
                 accentColor = SuccessGreen,
                 icon = Icons.Default.CheckCircle,
                 modifier = Modifier.weight(1f)

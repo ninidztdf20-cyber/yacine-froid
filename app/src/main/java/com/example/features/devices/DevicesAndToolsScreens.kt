@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -39,6 +40,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,7 +67,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.core.AppStrings
 import com.example.core.HardwareHelpers
+import com.example.core.UiMappers
 import com.example.data.local.LocalDeviceEntity
 import com.example.data.local.LocalNotificationEntity
 import com.example.domain.CustomerDevice
@@ -73,23 +77,28 @@ import com.example.domain.ServiceCatalog
 import com.example.domain.ServiceOrder
 import com.example.domain.UiState
 import com.example.features.home.QrMatrixView
+import com.example.ui.theme.BrandBluePrimary
 import com.example.ui.theme.BrandGold
 import com.example.ui.theme.EmergencyRed
 import com.example.ui.theme.SuccessGreen
+import com.example.ui.theme.WhatsAppGreen
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyDevicesSheet(
+    language: String = "ar",
     isSignedIn: Boolean,
     cloudDevices: List<CustomerDevice>,
     localDevices: List<LocalDeviceEntity>,
+    orders: List<ServiceOrder> = emptyList(),
     onAddCloudDevice: (CustomerDevice) -> Unit,
     onDeleteCloudDevice: (String) -> Unit,
     onAddLocalDevice: (LocalDeviceEntity) -> Unit,
     onDeleteLocalDevice: (Long) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     var deviceType by remember { mutableStateOf("مكيف سبليت") }
     var brand by remember { mutableStateOf("Condor") }
     var modelName by remember { mutableStateOf("") }
@@ -167,37 +176,153 @@ fun MyDevicesSheet(
 
             if (isSignedIn) {
                 cloudDevices.forEach { d ->
-                    Card(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("${d.deviceType} • ${d.brand}", style = MaterialTheme.typography.titleMedium)
-                                Text("شراء ${d.purchaseYear} • تذكير كل ${d.maintenanceIntervalMonths} أشهر", style = MaterialTheme.typography.bodySmall)
-                                if (d.annualPlanActive) {
-                                    Text("عقد سنوي نشط • زيارات متبقية: ${d.annualVisitsRemaining}", style = MaterialTheme.typography.labelSmall, color = SuccessGreen)
-                                }
-                            }
-                            IconButton(onClick = { onDeleteCloudDevice(d.id) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "حذف", tint = EmergencyRed)
-                            }
-                        }
+                    val matchingOrders = orders.filter { o ->
+                        val typeMatch = o.deviceType.contains(d.deviceType, ignoreCase = true) ||
+                            d.deviceType.contains(o.deviceType, ignoreCase = true)
+                        val brandMatch = d.brand.isBlank() || o.brand.equals(d.brand, ignoreCase = true)
+                        typeMatch && brandMatch
                     }
+                    DeviceCardWithHistory(
+                        language = language,
+                        deviceType = d.deviceType,
+                        brand = d.brand,
+                        modelName = d.modelName,
+                        subtitle = "شراء ${d.purchaseYear} • تذكير كل ${d.maintenanceIntervalMonths} أشهر",
+                        annualInfo = if (d.annualPlanActive) "عقد سنوي نشط • زيارات متبقية: ${d.annualVisitsRemaining}" else null,
+                        matchingOrders = matchingOrders,
+                        onWhatsApp = {
+                            val modelSuffix = if (d.modelName.isNotBlank()) " (${d.modelName})" else ""
+                            HardwareHelpers.openWhatsApp(
+                                context,
+                                "السلام عليكم ياسين، أريد جدولة صيانة لجهازي: ${d.deviceType} ${d.brand}$modelSuffix"
+                            )
+                        },
+                        onDelete = { onDeleteCloudDevice(d.id) }
+                    )
                 }
             } else {
                 localDevices.forEach { d ->
-                    Card(shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("${d.deviceType} • ${d.brand}", style = MaterialTheme.typography.titleMedium)
-                                Text("شراء ${d.purchaseYear} • تذكير كل ${d.maintenanceIntervalMonths} أشهر (محلي)", style = MaterialTheme.typography.bodySmall)
-                            }
-                            IconButton(onClick = { onDeleteLocalDevice(d.localId) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "حذف", tint = EmergencyRed)
-                            }
+                    val matchingOrders = orders.filter { o ->
+                        val typeMatch = o.deviceType.contains(d.deviceType, ignoreCase = true) ||
+                            d.deviceType.contains(o.deviceType, ignoreCase = true)
+                        val brandMatch = d.brand.isBlank() || o.brand.equals(d.brand, ignoreCase = true)
+                        typeMatch && brandMatch
+                    }
+                    DeviceCardWithHistory(
+                        language = language,
+                        deviceType = d.deviceType,
+                        brand = d.brand,
+                        modelName = d.modelName,
+                        subtitle = "شراء ${d.purchaseYear} • تذكير كل ${d.maintenanceIntervalMonths} أشهر (محلي)",
+                        annualInfo = null,
+                        matchingOrders = matchingOrders,
+                        onWhatsApp = {
+                            val modelSuffix = if (d.modelName.isNotBlank()) " (${d.modelName})" else ""
+                            HardwareHelpers.openWhatsApp(
+                                context,
+                                "السلام عليكم ياسين، أريد جدولة صيانة لجهازي: ${d.deviceType} ${d.brand}$modelSuffix"
+                            )
+                        },
+                        onDelete = { onDeleteLocalDevice(d.localId) }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun DeviceCardWithHistory(
+    language: String,
+    deviceType: String,
+    brand: String,
+    modelName: String,
+    subtitle: String,
+    annualInfo: String?,
+    matchingOrders: List<ServiceOrder>,
+    onWhatsApp: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        "$deviceType • $brand" + if (modelName.isNotBlank()) " ($modelName)" else "",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (annualInfo != null) {
+                        Text(annualInfo, style = MaterialTheme.typography.labelSmall, color = SuccessGreen)
+                    }
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(Icons.Default.Delete, contentDescription = "حذف", tint = EmergencyRed)
+                }
+            }
+            HorizontalDivider()
+            Text(
+                AppStrings.tr(
+                    language,
+                    "سجل الصيانة لهذا الجهاز (${matchingOrders.size})",
+                    "Historique d'entretien (${matchingOrders.size})"
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = BrandBluePrimary
+            )
+            if (matchingOrders.isEmpty()) {
+                Text(
+                    AppStrings.tr(
+                        language,
+                        "لا توجد تدخلات مسجلة لهذا الجهاز بعد.",
+                        "Aucune intervention enregistrée pour cet appareil."
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                matchingOrders.take(4).forEach { ord ->
+                    val billed = UiMappers.billedAmountDzd(ord)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(
+                                "#${ord.orderNumber} • ${ord.scheduledDate}",
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                UiMappers.statusLabel(ord.status, language),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = UiMappers.statusColor(ord.status),
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (!ord.diagnosisNotes.isNullOrBlank() || !ord.usedParts.isNullOrBlank() || billed > 0L) {
+                            val details = listOfNotNull(
+                                ord.diagnosisNotes?.takeIf { it.isNotBlank() },
+                                ord.usedParts?.takeIf { it.isNotBlank() }?.let { "قطع: $it" },
+                                if (billed > 0L) "$billed دج" else null
+                            ).joinToString(" • ")
+                            Text(details, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            OutlinedButton(
+                onClick = onWhatsApp,
+                colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = WhatsAppGreen),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(AppStrings.tr(language, "طلب صيانة لهذا الجهاز عبر واتساب", "Planifier via WhatsApp"), fontWeight = FontWeight.Bold)
+            }
         }
     }
 }
