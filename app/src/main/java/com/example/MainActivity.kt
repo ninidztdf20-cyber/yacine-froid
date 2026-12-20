@@ -73,8 +73,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -142,6 +140,7 @@ import com.example.features.services.ServicesScreen
 import com.example.features.technician.AdminDashboardScreen
 import com.example.features.technician.TechnicianProfileScreen
 import com.example.features.technician.TechniciansListScreen
+import com.example.ui.theme.BrandBlueDeep
 import com.example.ui.theme.BrandBluePrimary
 import com.example.ui.theme.BrandBlueSoft
 import com.example.ui.theme.BrandGold
@@ -414,69 +413,58 @@ private fun MainAppShell(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 if (route == AppRoute.MAIN_TABS) {
-                    TopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
-                        title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.yacine_pro_icon_fg),
-                                    contentDescription = "شعار YACINE LDF PRO",
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .border(1.25.dp, BrandGold.copy(alpha = 0.7f), CircleShape)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column {
-                                    Text("YACINE LDF PRO", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
-                                    val greetName = (userProfile?.displayName ?: displayName).trim().substringBefore(" ")
-                                    Text(
-                                        text = if (isSignedIn && greetName.isNotBlank()) {
-                                            AppStrings.tr(prefs.language, "مرحباً، $greetName • تندوف", "Bonjour, $greetName • Tindouf")
-                                        } else {
-                                            AppStrings.tr(prefs.language, "مرحباً بك في تندوف", "Bienvenue à Tindouf")
-                                        },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                    val greetName = (userProfile?.displayName ?: displayName).trim().substringBefore(" ")
+                    val subtitle = if (isSignedIn && greetName.isNotBlank()) {
+                        AppStrings.tr(prefs.language, "مرحباً، $greetName • تندوف", "Bonjour, $greetName • Tindouf")
+                    } else {
+                        AppStrings.tr(prefs.language, "خدمتكم هي سر تميزنا • تندوف", "Votre confort, notre excellence • Tindouf")
+                    }
+                    com.example.core.ui.CurvedBrandHeader(
+                        title = "YACINE LDF PRO",
+                        subtitle = subtitle,
+                        logoRes = R.drawable.yacine_pro_icon_fg,
+                        showBottomCurve = selectedTab == 0
+                    ) {
+                        IconButton(
+                            onClick = { selectedTab = 3 },
+                            modifier = Modifier.testTag("notifications_bell_button")
+                        ) {
+                            BadgedBox(
+                                badge = {
+                                    if (unreadCount > 0) {
+                                        Badge(containerColor = BrandGold, contentColor = BrandBlueDeep) {
+                                            Text(unreadCount.toString(), fontWeight = FontWeight.Bold)
+                                        }
+                                    }
                                 }
-                            }
-                        },
-                        actions = {
-                            IconButton(
-                                onClick = { selectedTab = 3 },
-                                modifier = Modifier.testTag("notifications_bell_button")
                             ) {
-                                BadgedBox(badge = { if (unreadCount > 0) Badge { Text(unreadCount.toString()) } }) {
-                                    Icon(Icons.Default.Notifications, contentDescription = "الإشعارات")
-                                }
-                            }
-                            IconButton(
-                                onClick = {
-                                    val next = if (prefs.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
-                                    mainVm.setThemeMode(next)
-                                },
-                                modifier = Modifier.testTag("theme_toggle_button")
-                            ) {
-                                Icon(
-                                    imageVector = if (prefs.themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                    contentDescription = "تبديل المظهر"
-                                )
-                            }
-                            IconButton(
-                                onClick = { selectedTab = 4 },
-                                modifier = Modifier.testTag("header_profile_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.AccountCircle,
-                                    contentDescription = AppStrings.tr(prefs.language, "الملف الشخصي", "Profil"),
-                                    tint = BrandBluePrimary
-                                )
+                                Icon(Icons.Default.Notifications, contentDescription = "الإشعارات", tint = Color.White)
                             }
                         }
-                    )
+                        IconButton(
+                            onClick = {
+                                val next = if (prefs.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+                                mainVm.setThemeMode(next)
+                            },
+                            modifier = Modifier.testTag("theme_toggle_button")
+                        ) {
+                            Icon(
+                                imageVector = if (prefs.themeMode == ThemeMode.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = "تبديل المظهر",
+                                tint = Color.White.copy(alpha = 0.92f)
+                            )
+                        }
+                        IconButton(
+                            onClick = { selectedTab = 4 },
+                            modifier = Modifier.testTag("header_profile_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = AppStrings.tr(prefs.language, "الملف الشخصي", "Profil"),
+                                tint = BrandGold
+                            )
+                        }
+                    }
                 }
             },
             bottomBar = {

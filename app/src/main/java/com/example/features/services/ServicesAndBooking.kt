@@ -131,7 +131,8 @@ fun ServicesScreen(
                 Card(
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, BrandBluePrimary.copy(alpha = 0.22f)),
+                    border = BorderStroke(1.dp, com.example.ui.theme.BrandGold.copy(alpha = 0.55f)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.5.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -140,11 +141,11 @@ fun ServicesScreen(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = BrandBlueSoft,
-                            modifier = Modifier.size(42.dp)
+                            color = com.example.ui.theme.BrandGoldSoft,
+                            modifier = Modifier.size(44.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = BrandBluePrimary, modifier = Modifier.size(22.dp))
+                                Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = com.example.ui.theme.BrandBlueDeep, modifier = Modifier.size(22.dp))
                             }
                         }
                         Spacer(modifier = Modifier.width(12.dp))
@@ -153,13 +154,13 @@ fun ServicesScreen(
                                 AppStrings.tr(language, "خدماتنا • تشخيص مجاني 0 دج", "Nos services • Diagnostic 0 DZD"),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = BrandBluePrimary,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Black
                             )
                             Text(
                                 AppStrings.tr(
                                     language,
-                                    "لا توجد أسعار مفروضة مسبقاً — نرسل عرض السعر بعد المعاينة لموافقتك.",
-                                    "Devis détaillé communiqué après diagnostic pour votre accord."
+                                    "لا توجد رسوم تشخيص أو معاينة — نرسل عرض السعر بعد الفحص لموافقتك المسبقة.",
+                                    "Diagnostic gratuit — devis détaillé soumis à votre accord avant travaux."
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,7 +203,7 @@ fun ServicesScreen(
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -140,7 +140,7 @@ fun AccountScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val doneOrdersCount = remember(orders) { orders.count { it.status == "done" } }
-    val activeOrdersCount = remember(orders) { orders.count { it.status !in listOf("done", "cancelled") } }
+    val activeOrdersCount = remember(orders) { orders.count { it.status !in listOf("done", "cancelled", "rejected") } }
 
     LazyColumn(
         modifier = Modifier

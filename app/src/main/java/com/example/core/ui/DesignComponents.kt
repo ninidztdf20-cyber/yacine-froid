@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -61,9 +62,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -710,3 +715,150 @@ fun SectionHeaderRow(
         }
     }
 }
+
+/**
+ * Reusable Gold-accented button for high-priority highlights matching the blue/white/gold system.
+ */
+@Composable
+fun GoldAccentButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    leadingIcon: ImageVector? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = BrandGold,
+            contentColor = BrandBlueDeep
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
+        modifier = modifier
+            .height(48.dp)
+            .pressScale(interactionSource, pressedScale = 0.975f)
+    ) {
+        if (leadingIcon != null) {
+            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Curved Royal-Blue & Premium Gold marketplace header matching the reference visual language.
+ * Handles edge-to-edge statusBarsPadding cleanly and hosts brand mark, greeting, and actions.
+ */
+@Composable
+fun CurvedBrandHeader(
+    title: String,
+    subtitle: String,
+    @DrawableRes logoRes: Int,
+    modifier: Modifier = Modifier,
+    showBottomCurve: Boolean = true,
+    actions: @Composable () -> Unit = {}
+) {
+    val bgColor = MaterialTheme.colorScheme.background
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(BrandBlueDeep, BrandBluePrimary)
+                )
+            )
+            .drawBehind {
+                val w = size.width
+                val h = size.height
+                // Subtle golden architectural ring in corner
+                drawCircle(
+                    color = BrandGold.copy(alpha = 0.16f),
+                    radius = h * 0.95f,
+                    center = Offset(w * 0.08f, h * 0.12f),
+                    style = Stroke(width = 2.dp.toPx())
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.06f),
+                    radius = h * 0.72f,
+                    center = Offset(w * 0.94f, h * 0.08f)
+                )
+                if (showBottomCurve) {
+                    val curveDepth = 18.dp.toPx()
+                    val goldBandPath = Path().apply {
+                        moveTo(0f, h - curveDepth - 3.dp.toPx())
+                        quadraticTo(w * 0.5f, h + 6.dp.toPx(), w, h - curveDepth - 3.dp.toPx())
+                    }
+                    drawPath(
+                        path = goldBandPath,
+                        color = BrandGold,
+                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                    val bottomCutPath = Path().apply {
+                        moveTo(0f, h - curveDepth)
+                        quadraticTo(w * 0.5f, h + 9.dp.toPx(), w, h - curveDepth)
+                        lineTo(w, h + 2.dp.toPx())
+                        lineTo(0f, h + 2.dp.toPx())
+                        close()
+                    }
+                    drawPath(path = bottomCutPath, color = bgColor)
+                }
+            }
+            .statusBarsPadding()
+            .padding(
+                start = 16.dp,
+                end = 10.dp,
+                top = 12.dp,
+                bottom = if (showBottomCurve) 26.dp else 14.dp
+            )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Image(
+                    painter = painterResource(id = logoRes),
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .padding(1.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.88f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                actions()
+            }
+        }
+    }
+}
+
+

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DevicesOther
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -193,7 +194,7 @@ fun HomeScreen(
     }
 
     val latestActiveOrder = remember(orders) {
-        orders.firstOrNull { it.status != "cancelled" }
+        orders.firstOrNull { it.status !in listOf("cancelled", "rejected") }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -272,8 +273,8 @@ fun HomeScreen(
                             Text(
                                 AppStrings.tr(
                                     language,
-                                    "ابحث عن جهاز أو عطل: ثلاجة، غسالة، مكيف...",
-                                    "Rechercher : réfrigérateur, lave-linge, clim..."
+                                    "ابحث عن جهاز أو خدمة...",
+                                    "Rechercher un appareil ou service..."
                                 ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -284,30 +285,44 @@ fun HomeScreen(
                             Icon(Icons.Default.Search, contentDescription = null, tint = BrandBluePrimary)
                         },
                         trailingIcon = {
-                            IconButton(
-                                onClick = {
-                                    val granted = ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.RECORD_AUDIO
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                    if (granted) {
-                                        HardwareHelpers.startVoiceRecognition(
-                                            context = context,
-                                            languageTag = language,
-                                            onResult = { searchQuery = it; voiceFeedback = null },
-                                            onError = { voiceFeedback = it }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = { searchQuery = "" },
+                                        modifier = Modifier.testTag("home_search_clear_button")
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Close,
+                                            contentDescription = AppStrings.tr(language, "مسح البحث", "Effacer"),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                    } else {
-                                        audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                     }
-                                },
-                                modifier = Modifier.testTag("voice_search_button")
-                            ) {
-                                Icon(
-                                    Icons.Default.Mic,
-                                    contentDescription = "بحث صوتي",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        val granted = ContextCompat.checkSelfPermission(
+                                            context,
+                                            Manifest.permission.RECORD_AUDIO
+                                        ) == PackageManager.PERMISSION_GRANTED
+                                        if (granted) {
+                                            HardwareHelpers.startVoiceRecognition(
+                                                context = context,
+                                                languageTag = language,
+                                                onResult = { searchQuery = it; voiceFeedback = null },
+                                                onError = { voiceFeedback = it }
+                                            )
+                                        } else {
+                                            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("voice_search_button")
+                                ) {
+                                    Icon(
+                                        Icons.Default.Mic,
+                                        contentDescription = "بحث صوتي",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         },
                         singleLine = true,
@@ -328,119 +343,116 @@ fun HomeScreen(
                 }
             }
 
-            // 3. Premium Royal Blue Hero Request Banner
+            // 3. Marketplace Photographic Hero Section (Reference Visual Match)
             item {
-                SubtleEntranceBox(delayMs = 50) {
+                SubtleEntranceBox(delayMs = 40) {
                     Card(
                         shape = RoundedCornerShape(24.dp),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        border = BorderStroke(1.dp, BrandGold.copy(alpha = 0.45f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(
-                                    Brush.linearGradient(
-                                        colors = listOf(BrandBlueDeep, BrandBluePrimary)
-                                    )
-                                )
-                                .drawBehind {
-                                    // Restrained Saharan champagne-gold architectural arcs
-                                    drawCircle(
-                                        color = BrandGold.copy(alpha = 0.14f),
-                                        radius = size.minDimension * 0.92f,
-                                        center = Offset(size.width * 0.92f, size.height * 0.15f),
-                                        style = Stroke(width = 2.dp.toPx())
-                                    )
-                                    drawCircle(
-                                        color = Color.White.copy(alpha = 0.06f),
-                                        radius = size.minDimension * 0.62f,
-                                        center = Offset(size.width * 0.08f, size.height * 1.08f)
-                                    )
-                                }
-                                .padding(horizontal = 20.dp, vertical = 20.dp)
+                                .height(206.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Surface(
-                                        shape = RoundedCornerShape(999.dp),
-                                        color = BrandGold.copy(alpha = 0.18f),
-                                        border = BorderStroke(0.5.dp, BrandGold.copy(alpha = 0.65f))
-                                    ) {
-                                        Text(
-                                            AppStrings.tr(language, "التشخيص والمعاينة 0 دج", "Diagnostic gratuit • 0 DZD"),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            Image(
+                                painter = painterResource(id = R.drawable.img_hero_banner),
+                                contentDescription = AppStrings.tr(language, "صيانة أجهزة منزلية في تندوف", "Maintenance à domicile à Tindouf"),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            // Directional navy/royal-blue scrim for crisp Arabic RTL legibility
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            colors = listOf(
+                                                BrandBluePrimary.copy(alpha = 0.32f),
+                                                BrandBlueDeep.copy(alpha = 0.84f),
+                                                BrandBlueDeep.copy(alpha = 0.94f)
+                                            )
+                                        )
+                                    )
+                                    .drawBehind {
+                                        drawCircle(
+                                            color = BrandGold.copy(alpha = 0.22f),
+                                            radius = size.minDimension * 0.72f,
+                                            center = Offset(size.width * 0.06f, size.height * 0.14f),
+                                            style = Stroke(width = 2.dp.toPx())
                                         )
                                     }
-                                    Spacer(modifier = Modifier.height(10.dp))
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = BrandGold,
+                                    shadowElevation = 1.dp
+                                ) {
+                                    Text(
+                                        AppStrings.tr(language, "التشخيص والمعاينة 0 دج", "Diagnostic gratuit • 0 DZD"),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = BrandBlueDeep,
+                                        fontWeight = FontWeight.Black,
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 4.dp)
+                                    )
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(
                                         AppStrings.tr(
                                             language,
-                                            "صيانة منزلية موثوقة لأجهزتك في تندوف",
-                                            "Dépannage électroménager fiable à Tindouf"
+                                            "صيانة منزلك أصبحت أسهل",
+                                            "L'entretien à domicile simplifié"
                                         ),
                                         style = MaterialTheme.typography.headlineSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White
+                                        fontWeight = FontWeight.Black,
+                                        color = Color.White,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         AppStrings.tr(
                                             language,
-                                            "عرض سعر واضح قبل الإصلاح وفاتورة رقمية منظمة.",
-                                            "Devis approuvé avant intervention et facture numérique."
+                                            "خدمة موثوقة في تندوف • موافقة مسبقة قبل الإصلاح",
+                                            "Service fiable à Tindouf • Devis approuvé avant travaux"
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = 0.86f)
+                                        color = Color.White.copy(alpha = 0.9f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Button(
-                                        onClick = { onSelectServiceForBooking(ServiceCatalog.serviceCategories.first()) },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = Color.White,
-                                            contentColor = BrandBlueDeep
-                                        ),
-                                        shape = RoundedCornerShape(14.dp),
-                                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-                                        modifier = Modifier
-                                            .height(48.dp)
-                                            .testTag("hero_book_now_button")
-                                    ) {
-                                        Text(
-                                            AppStrings.tr(language, "اطلب خدمة الآن", "Demander un service"),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.ExtraBold
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowForward,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
                                 }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Box(
+                                Button(
+                                    onClick = { onSelectServiceForBooking(ServiceCatalog.serviceCategories.first()) },
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.White,
+                                        contentColor = BrandBlueDeep
+                                    ),
+                                    shape = RoundedCornerShape(14.dp),
+                                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp),
+                                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
                                     modifier = Modifier
-                                        .size(72.dp)
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .border(1.5.dp, BrandGold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
-                                        .background(Color.White.copy(alpha = 0.08f)),
-                                    contentAlignment = Alignment.Center
+                                        .height(48.dp)
+                                        .testTag("hero_book_now_button")
                                 ) {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.yacine_pro_icon_fg),
-                                        contentDescription = "شعار YACINE LDF PRO",
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier
-                                            .size(66.dp)
-                                            .clip(RoundedCornerShape(16.dp))
+                                    Text(
+                                        AppStrings.tr(language, "اطلب صيانة الآن", "Demander maintenant"),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = null,
+                                        tint = BrandBluePrimary,
+                                        modifier = Modifier.size(18.dp)
                                     )
                                 }
                             }
@@ -999,7 +1011,7 @@ private fun IllustratedCategoryCard(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = modifier
             .pressScale(interactionSource)
             .clip(RoundedCornerShape(20.dp))

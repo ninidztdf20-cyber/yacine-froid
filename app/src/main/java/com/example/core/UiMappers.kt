@@ -23,6 +23,7 @@ object UiMappers {
     fun categoryImageRes(categoryId: String): Int = when (categoryId) {
         "fridge" -> R.drawable.img_cat_fridge
         "washer" -> R.drawable.img_cat_washer
+        "dishwasher" -> R.drawable.img_cat_dishwasher
         "ac" -> R.drawable.img_cat_ac
         "freezer" -> R.drawable.img_cat_freezer
         "heating" -> R.drawable.img_cat_heating
@@ -33,6 +34,7 @@ object UiMappers {
 
     @DrawableRes
     fun deviceTypeImageRes(deviceType: String): Int = when {
+        deviceType.contains("صحون") || deviceType.contains("vaisselle", ignoreCase = true) || deviceType.contains("dishwasher", ignoreCase = true) -> R.drawable.img_cat_dishwasher
         deviceType.contains("مجمد") || deviceType.contains("Congél") -> R.drawable.img_cat_freezer
         deviceType.contains("ثلاجة") || deviceType.contains("Réfrig") -> R.drawable.img_cat_fridge
         deviceType.contains("غسالة") || deviceType.contains("Machine") -> R.drawable.img_cat_washer

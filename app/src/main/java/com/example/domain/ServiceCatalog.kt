@@ -40,30 +40,30 @@ data class BadgeItem(val id: String, val titleAr: String, val conditionAr: Strin
 object ServiceCatalog {
     val serviceCategories: List<ServiceCategory> = listOf(
         ServiceCategory(
-            id = "ac",
-            titleAr = "المكيفات والتبريد",
-            titleFr = "Climatisation & Froid",
-            descriptionAr = "شحن غاز R410A/R32، غسيل كيميائي عميق، إصلاح البطاقة الإلكترونية والضاغط",
-            descriptionFr = "Recharge gaz R410A/R32, nettoyage complet, carte électronique et compresseur",
-            keywords = listOf("مكيف", "كليم", "تبريد", "غاز", "فريون", "تسريب ماء", "لا يبرد", "حرارة", "climatiseur", "clim"),
-            minDzd = 2000L,
-            maxDzd = 8500L,
+            id = "washer",
+            titleAr = "الغسالات",
+            titleFr = "Machines à laver",
+            descriptionAr = "مضخة التصريف، الرولمان والسيليكا، قفل الباب، الصمام والكارت",
+            descriptionFr = "Pompe vidange, roulements, sécurité porte, électrovanne et carte",
+            keywords = listOf("غسالة", "غسالات", "ماشين", "دوران", "تصريف", "اهتزاز", "تسرب", "باب مقفل", "lave-linge", "machine"),
+            minDzd = 1800L,
+            maxDzd = 7500L,
             subServices = listOf(
-                SubServiceItem("ac_gas", "شحن غاز الفريون الأصلي", "Recharge gaz réfrigérant", 3500, 6500, "45 دقيقة"),
-                SubServiceItem("ac_clean", "غسيل وتعقيم شامل بالبخار والضغط", "Nettoyage haute pression", 2500, 4000, "60 دقيقة"),
-                SubServiceItem("ac_install", "تركيب ونقل مكيف سبليت", "Installation / Démontage Split", 5000, 8500, "2 ساعة"),
-                SubServiceItem("ac_pcb", "تصليح كارت إنفرتر (PCB)", "Réparation carte Inverter", 3000, 7500, "90 دقيقة"),
-                SubServiceItem("ac_leak", "إصلاح تنقيط الماء وانسداد الصرف", "Réparation fuite d'eau", 1500, 3000, "40 دقيقة"),
-                SubServiceItem("ac_comp", "فحص واستبدال الكاباسيتور والضاغط", "Condensateur et compresseur", 2500, 12000, "90 دقيقة")
+                SubServiceItem("wa_pump", "تغيير مضخة تصريف المياه", "Pompe de vidange", 2200, 4200, "45 دقيقة"),
+                SubServiceItem("wa_bearings", "تبديل رولمانات الحلة (Roulements)", "Roulements et joint spi", 4500, 8000, "2.5 ساعة"),
+                SubServiceItem("wa_lock", "إصلاح وتغيير قفل الأمان للباب", "Sécurité de porte", 2000, 3500, "35 دقيقة"),
+                SubServiceItem("wa_valve", "تبديل صمام دخول الماء والهيتر", "Électrovanne et résistance", 2200, 4500, "45 دقيقة"),
+                SubServiceItem("wa_pcb", "إصلاح كارت الأم وتوقف العصر", "Carte mère et essorage", 3000, 7500, "90 دقيقة"),
+                SubServiceItem("wa_shock", "تبديل ممتصات الصدمات لمنع الاهتزاز", "Amortisseurs tambour", 2800, 5000, "60 دقيقة")
             )
         ),
         ServiceCategory(
             id = "fridge",
-            titleAr = "الثلاجات والمجمدات",
-            titleFr = "Réfrigérateurs & Congélateurs",
-            descriptionAr = "ثلاجات No-Frost وإنفرتر، مجمدات، تعبئة غاز ومعالجة الانسداد",
-            descriptionFr = "No-Frost & Inverter, congélateurs, recharge gaz et débouchage circuit",
-            keywords = listOf("ثلاجة", "فريجيدير", "كونجيلاتور", "مجمد", "تجميد", "ثلج", "لا تبرد", "frigo", "congel"),
+            titleAr = "الثلاجات",
+            titleFr = "Réfrigérateurs",
+            descriptionAr = "ثلاجات No-Frost وإنفرتر، تعبئة غاز ومعالجة الانسداد والثيرموستات",
+            descriptionFr = "No-Frost & Inverter, recharge gaz, thermostat et débouchage circuit",
+            keywords = listOf("ثلاجة", "ثلاجات", "فريجيدير", "تجميد", "ثلج", "لا تبرد", "frigo", "réfrigérateur"),
             minDzd = 2000L,
             maxDzd = 9000L,
             subServices = listOf(
@@ -76,12 +76,30 @@ object ServiceCatalog {
             )
         ),
         ServiceCategory(
+            id = "ac",
+            titleAr = "المكيفات",
+            titleFr = "Climatisation",
+            descriptionAr = "شحن غاز R410A/R32، غسيل كيميائي عميق، إصلاح البطاقة الإلكترونية والضاغط",
+            descriptionFr = "Recharge gaz R410A/R32, nettoyage complet, carte électronique et compresseur",
+            keywords = listOf("مكيف", "مكيفات", "كليم", "تبريد", "غاز", "فريون", "تسريب ماء", "لا يبرد", "حرارة", "climatiseur", "clim"),
+            minDzd = 2000L,
+            maxDzd = 8500L,
+            subServices = listOf(
+                SubServiceItem("ac_gas", "شحن غاز الفريون الأصلي", "Recharge gaz réfrigérant", 3500, 6500, "45 دقيقة"),
+                SubServiceItem("ac_clean", "غسيل وتعقيم شامل بالبخار والضغط", "Nettoyage haute pression", 2500, 4000, "60 دقيقة"),
+                SubServiceItem("ac_install", "تركيب ونقل مكيف سبليت", "Installation / Démontage Split", 5000, 8500, "2 ساعة"),
+                SubServiceItem("ac_pcb", "تصليح كارت إنفرتر (PCB)", "Réparation carte Inverter", 3000, 7500, "90 دقيقة"),
+                SubServiceItem("ac_leak", "إصلاح تنقيط الماء وانسداد الصرف", "Réparation fuite d'eau", 1500, 3000, "40 دقيقة"),
+                SubServiceItem("ac_comp", "فحص واستبدال الكاباسيتور والضاغط", "Condensateur et compresseur", 2500, 12000, "90 دقيقة")
+            )
+        ),
+        ServiceCategory(
             id = "freezer",
             titleAr = "المجمدات",
             titleFr = "Congélateurs",
             descriptionAr = "صيانة المجمدات الأفقية والعمودية، شحن الغاز، الثيرموستات وإذابة الجليد",
             descriptionFr = "Congélateurs coffre et armoire, recharge gaz, thermostat et dégivrage",
-            keywords = listOf("مجمد", "كونجيلاتور", "تجميد", "ثلاجة", "ثلج", "congel", "congélateur"),
+            keywords = listOf("مجمد", "مجمدات", "كونجيلاتور", "تجميد", "ثلاجة", "ثلج", "congel", "congélateur"),
             minDzd = 2000L,
             maxDzd = 8500L,
             subServices = listOf(
@@ -92,21 +110,38 @@ object ServiceCatalog {
             )
         ),
         ServiceCategory(
-            id = "washer",
-            titleAr = "الغسالات الأوتوماتيك",
-            titleFr = "Machines à laver",
-            descriptionAr = "مضخة التصريف، الرولمان والسيليكا، قفل الباب، الصمام والكارت",
-            descriptionFr = "Pompe vidange, roulements, sécurité porte, électrovanne et carte",
-            keywords = listOf("غسالة", "ماشين", "دوران", "تصريف", "اهتزاز", "تسرب", "باب مقفل", "lave-linge", "machine"),
-            minDzd = 1800L,
+            id = "dishwasher",
+            titleAr = "غسالات الصحون",
+            titleFr = "Lave-vaisselle",
+            descriptionAr = "إصلاح مضخة التدوير والتصريف، السخان، صمام الدخول والكارت الإلكتروني",
+            descriptionFr = "Pompe de cyclage et vidange, résistance, électrovanne et carte électronique",
+            keywords = listOf("غسالة صحون", "غسالات الصحون", "صحون", "أواني", "تنظيف", "lave-vaisselle", "dishwasher"),
+            minDzd = 2000L,
             maxDzd = 7500L,
             subServices = listOf(
-                SubServiceItem("wa_pump", "تغيير مضخة تصريف المياه", "Pompe de vidange", 2200, 4200, "45 دقيقة"),
-                SubServiceItem("wa_bearings", "تبديل رولمانات الحلة (Roulements)", "Roulements et joint spi", 4500, 8000, "2.5 ساعة"),
-                SubServiceItem("wa_lock", "إصلاح وتغيير قفل الأمان للباب", "Sécurité de porte", 2000, 3500, "35 دقيقة"),
-                SubServiceItem("wa_valve", "تبديل صمام دخول الماء والهيتر", "Électrovanne et résistance", 2200, 4500, "45 دقيقة"),
-                SubServiceItem("wa_pcb", "إصلاح كارت الأم وتوقف العصر", "Carte mère et essorage", 3000, 7500, "90 دقيقة"),
-                SubServiceItem("wa_shock", "تبديل ممتصات الصدمات لمنع الاهتزاز", "Amortisseurs tambour", 2800, 5000, "60 دقيقة")
+                SubServiceItem("dw_pump", "إصلاح أو تبديل مضخة التصريف والتدوير", "Pompe vidange & cyclage", 2500, 5500, "60 دقيقة"),
+                SubServiceItem("dw_heater", "فحص السخان وحساس الحرارة", "Résistance & sonde NTC", 2500, 4800, "50 دقيقة"),
+                SubServiceItem("dw_valve", "تبديل صمام دخول الماء والأكواستوب", "Électrovanne & aquastop", 2200, 4200, "45 دقيقة"),
+                SubServiceItem("dw_seal", "معالجة تسرب المياه وتنظيف الرشاشات", "Fuite d'eau & bras de lavage", 1800, 3500, "40 دقيقة"),
+                SubServiceItem("dw_pcb", "فحص لوحة التحكم والأعطال الإلكترونية", "Carte électronique", 3000, 7000, "90 دقيقة")
+            )
+        ),
+        ServiceCategory(
+            id = "preventive",
+            titleAr = "أجهزة منزلية أخرى",
+            titleFr = "Autres appareils",
+            descriptionAr = "الأجهزة المنزلية الصغيرة، عقود الصيانة الوقائية وحماية الأجهزة من الحرارة والغبار",
+            descriptionFr = "Petits appareils, contrats préventifs et protection contre chaleur et poussière",
+            keywords = listOf("صيانة", "وقاية", "عقد", "فحص", "تنظيف", "اشتراك", "سنوي", "أخرى", "صغيرة", "autres", "maintenance", "contrat"),
+            minDzd = 2000L,
+            maxDzd = 12000L,
+            subServices = listOf(
+                SubServiceItem("pr_summer", "باقة تحضير الصيف (مكيفان + ثلاجة)", "Pack Été (2 Clims + Frigo)", 4500, 7000, "2 ساعة"),
+                SubServiceItem("pr_annual", "عقد صيانة سنوي (4 زيارات شاملة)", "Contrat Annuel (4 visites)", 9000, 14000, "سنوي"),
+                SubServiceItem("pr_washer", "تنظيف عميق ضد الكلس للغسالة", "Détartrage machine à laver", 2000, 3200, "45 دقيقة"),
+                SubServiceItem("pr_winter", "فحص أمان الشتاء للسخانات والأفران", "Contrôle Hiver gaz", 2200, 3800, "50 دقيقة"),
+                SubServiceItem("pr_dust", "إزالة الغبار الصحراوي عن المبادلات", "Dépoussiérage saharien", 2000, 3500, "45 دقيقة"),
+                SubServiceItem("pr_audit", "تقرير كفاءة استهلاك الكهرباء", "Audit énergétique domicile", 1500, 3000, "45 دقيقة")
             )
         ),
         ServiceCategory(
@@ -143,24 +178,6 @@ object ServiceCatalog {
                 SubServiceItem("el_acline", "سحب خط كهرباء مستقل للمكيف", "Ligne dédiée climatiseur", 2500, 5500, "60 دقيقة"),
                 SubServiceItem("el_ground", "اختبار وتأريض الشبكة المنزلية", "Mise à la terre", 2000, 4500, "60 دقيقة"),
                 SubServiceItem("el_outlets", "استبدال مآخذ الطاقة والمفاتيح", "Prises & interrupteurs", 1500, 3000, "40 دقيقة")
-            )
-        ),
-        ServiceCategory(
-            id = "preventive",
-            titleAr = "أجهزة أخرى وصيانة وقائية",
-            titleFr = "Autres & Maintenance",
-            descriptionAr = "عقود الصيانة السنوية في تندوف لحماية أجهزتك من الحرارة والغبار",
-            descriptionFr = "Contrats annuels Tindouf contre chaleur et poussière",
-            keywords = listOf("صيانة", "وقاية", "عقد", "فحص", "تنظيف", "اشتراك", "سنوي", "أخرى", "autres", "maintenance", "contrat"),
-            minDzd = 2000L,
-            maxDzd = 12000L,
-            subServices = listOf(
-                SubServiceItem("pr_summer", "باقة تحضير الصيف (مكيفان + ثلاجة)", "Pack Été (2 Clims + Frigo)", 4500, 7000, "2 ساعة"),
-                SubServiceItem("pr_annual", "عقد صيانة سنوي (4 زيارات شاملة)", "Contrat Annuel (4 visites)", 9000, 14000, "سنوي"),
-                SubServiceItem("pr_washer", "تنظيف عميق ضد الكلس للغسالة", "Détartrage machine à laver", 2000, 3200, "45 دقيقة"),
-                SubServiceItem("pr_winter", "فحص أمان الشتاء للسخانات والأفران", "Contrôle Hiver gaz", 2200, 3800, "50 دقيقة"),
-                SubServiceItem("pr_dust", "إزالة الغبار الصحراوي عن المبادلات", "Dépoussiérage saharien", 2000, 3500, "45 دقيقة"),
-                SubServiceItem("pr_audit", "تقرير كفاءة استهلاك الكهرباء", "Audit énergétique domicile", 1500, 3000, "45 دقيقة")
             )
         )
     )
