@@ -19,11 +19,13 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 data class UserPrefsState(
     val hasSeenOnboarding: Boolean = false,
     val language: String = "ar",
-    val themeMode: ThemeMode = ThemeMode.AUTO,
+    val themeMode: ThemeMode = ThemeMode.LIGHT,
     val accentId: String = "royal_blue",
     val useDynamicColor: Boolean = false,
     val favoriteServiceIds: Set<String> = emptySet(),
-    val savedAddresses: List<String> = listOf("حي القصابي، تندوف", "حي النصر، تندوف"),
+    val recentServiceIds: List<String> = emptyList(),
+    val savedAddresses: List<String> = listOf("تندوف المركز", "حي القصابي، تندوف"),
+    val defaultAddress: String = "تندوف المركز",
     val prayerLockEnabled: Boolean = false,
     val biometricLockEnabled: Boolean = false,
     val technicianModeActive: Boolean = false,
@@ -40,7 +42,9 @@ class AppPreferences(private val context: Context) {
         val ACCENT_ID = stringPreferencesKey("accent_id")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val FAVORITE_SERVICES = stringSetPreferencesKey("favorite_services")
+        val RECENT_SERVICES = stringPreferencesKey("recent_services_csv")
         val SAVED_ADDRESSES = stringSetPreferencesKey("saved_addresses")
+        val DEFAULT_ADDRESS = stringPreferencesKey("default_address")
         val PRAYER_LOCK = booleanPreferencesKey("prayer_lock")
         val BIOMETRIC_LOCK = booleanPreferencesKey("biometric_lock")
         val TECH_MODE = booleanPreferencesKey("tech_mode")
@@ -50,11 +54,18 @@ class AppPreferences(private val context: Context) {
     }
 
     val prefsFlow: Flow<UserPrefsState> = context.dataStore.data.map { prefs ->
-        val themeStr = prefs[Keys.THEME_MODE] ?: ThemeMode.AUTO.name
-        val theme = ThemeMode.entries.firstOrNull { it.name == themeStr } ?: ThemeMode.AUTO
+        val themeStr = prefs[Keys.THEME_MODE] ?: ThemeMode.LIGHT.name
+        val theme = ThemeMode.entries.firstOrNull { it.name == themeStr } ?: ThemeMode.LIGHT
         val addrs = prefs[Keys.SAVED_ADDRESSES]?.toList()?.ifEmpty {
-            listOf("حي القصابي، تندوف", "حي النصر، تندوف")
-        } ?: listOf("حي القصابي، تندوف", "حي النصر، تندوف")
+            listOf("تندوف المركز", "حي القصابي، تندوف")
+        } ?: listOf("تندوف المركز", "حي القصابي، تندوف")
+        val defAddr = prefs[Keys.DEFAULT_ADDRESS]?.takeIf { it.isNotBlank() } ?: addrs.first()
+        val recent = prefs[Keys.RECENT_SERVICES]
+            ?.split(",")
+            ?.map { it.trim() }
+            ?.filter { it.isNotBlank() }
+            ?.take(6)
+            ?: emptyList()
 
         UserPrefsState(
             hasSeenOnboarding = prefs[Keys.HAS_SEEN_ONBOARDING] ?: false,
@@ -63,7 +74,9 @@ class AppPreferences(private val context: Context) {
             accentId = prefs[Keys.ACCENT_ID] ?: "royal_blue",
             useDynamicColor = prefs[Keys.DYNAMIC_COLOR] ?: false,
             favoriteServiceIds = prefs[Keys.FAVORITE_SERVICES] ?: emptySet(),
+            recentServiceIds = recent,
             savedAddresses = addrs,
+            defaultAddress = defAddr,
             prayerLockEnabled = prefs[Keys.PRAYER_LOCK] ?: false,
             biometricLockEnabled = prefs[Keys.BIOMETRIC_LOCK] ?: false,
             technicianModeActive = prefs[Keys.TECH_MODE] ?: false,
@@ -101,14 +114,47 @@ class AppPreferences(private val context: Context) {
         }
     }
 
+    suspend fun recordRecentService(serviceId: String) {
+        val clean = serviceId.trim()
+        if (clean.isBlank()) return
+        context.dataStore.edit { prefs ->
+            val existing = prefs[Keys.RECENT_SERVICES]
+                ?.split(",")
+                ?.map { it.trim() }
+                ?.filter { it.isNotBlank() && it != clean }
+                ?: emptyList()
+            val updated = (listOf(clean) + existing).take(6)
+            prefs[Keys.RECENT_SERVICES] = updated.joinToString(",")
+        }
+    }
+
     suspend fun addSavedAddress(address: String) {
         val clean = address.trim()
         if (clean.isBlank()) return
         context.dataStore.edit { prefs ->
-            val current = prefs[Keys.SAVED_ADDRESSES]?.toMutableSet() ?: mutableSetOf("حي القصابي، تندوف")
+            val current = prefs[Keys.SAVED_ADDRESSES]?.toMutableSet() ?: mutableSetOf("تندوف المركز")
             current.add(clean)
-            prefs[Keys.SAVED_ADDRESSES] = current.take(8).toSet()
+            prefs[Keys.SAVED_ADDRESSES] = current.take(10).toSet()
+            prefs[Keys.DEFAULT_ADDRESS] = clean
         }
+    }
+
+    suspend fun removeSavedAddress(address: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[Keys.SAVED_ADDRESSES]?.toMutableSet() ?: mutableSetOf()
+            current.remove(address)
+            val finalSet = current.ifEmpty { setOf("تندوف المركز") }
+            prefs[Keys.SAVED_ADDRESSES] = finalSet
+            if (prefs[Keys.DEFAULT_ADDRESS] == address) {
+                prefs[Keys.DEFAULT_ADDRESS] = finalSet.first()
+            }
+        }
+    }
+
+    suspend fun setDefaultAddress(address: String) {
+        val clean = address.trim()
+        if (clean.isBlank()) return
+        context.dataStore.edit { it[Keys.DEFAULT_ADDRESS] = clean }
     }
 
     suspend fun setPrayerLockEnabled(enabled: Boolean) {

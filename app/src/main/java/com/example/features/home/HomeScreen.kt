@@ -4,12 +4,18 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,23 +32,26 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DevicesOther
 import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Help
-import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,20 +62,24 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -79,64 +92,66 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.core.AppStrings
 import com.example.core.HardwareHelpers
+import com.example.core.UiMappers
+import com.example.core.ui.EmptyStateCard
+import com.example.core.ui.SectionHeaderRow
+import com.example.core.ui.StatusBadge
+import com.example.core.ui.SubtleEntranceBox
+import com.example.core.ui.pressScale
 import com.example.data.remote.AladhanTimings
 import com.example.data.remote.OpenMeteoCurrent
 import com.example.domain.AppConfig
 import com.example.domain.ServiceCatalog
 import com.example.domain.ServiceCategory
+import com.example.domain.ServiceOrder
 import com.example.domain.ServiceReview
+import com.example.domain.TechnicianProfile
 import com.example.domain.UiState
+import com.example.ui.theme.BrandBlueDeep
+import com.example.ui.theme.BrandBluePrimary
+import com.example.ui.theme.BrandBlueSoft
 import com.example.ui.theme.BrandGold
-import com.example.ui.theme.BrandGoldLight
-import com.example.ui.theme.BrandNavyDeep
-import com.example.ui.theme.BrandNavyPrimary
+import com.example.ui.theme.BrandGoldSoft
+import com.example.ui.theme.CategoryTileBackdrop
 import com.example.ui.theme.EmergencyRed
 import com.example.ui.theme.SuccessGreen
-import kotlinx.coroutines.delay
+import com.example.ui.theme.WhatsAppGreen
 
 enum class QuickToolDestination {
     REWARDS, MY_DEVICES, AI_DIAGNOSTIC, ERROR_CODES, CALCULATORS, FAQ, TIPS_VIDEOS
 }
 
-private data class HeroSlide(
-    val resId: Int,
-    val titleAr: String,
-    val titleFr: String,
-    val badgeAr: String
-)
-
-private val heroSlides = listOf(
-    HeroSlide(R.drawable.img_hero_banner, "صيانة فورية لجميع الأجهزة في تندوف", "Dépannage express à Tindouf", "ضمان 30 يوماً"),
-    HeroSlide(R.drawable.img_hero_washers, "ثلاجات، غسالات، مكيفات وأفران", "Froid, Lavage & Cuisson", "تشخيص مجاني 100%"),
-    HeroSlide(R.drawable.img_ac_maintenance, "شحن الغاز الأصلي وتنظيف المكيفات", "Recharge gaz & nettoyage clim", "خدمة احترافية")
-)
-
+/**
+ * Écran 3 — Accueil Client (Premium Editorial Arabic RTL Design)
+ * Clean royal-blue, deep navy, crisp white, cool pale-gray surfaces, discreet brass gold accents.
+ * Each category uses its own distinct studio photograph; Yacine uses the single locked photo only.
+ */
 @Composable
 fun HomeScreen(
     language: String,
+    currentAddress: String,
     favoriteServiceIds: Set<String>,
+    recentServiceIds: List<String>,
     weatherState: UiState<OpenMeteoCurrent>,
     prayerState: UiState<AladhanTimings>,
     appConfig: AppConfig?,
+    technicians: List<TechnicianProfile>,
+    orders: List<ServiceOrder>,
     reviews: List<ServiceReview>,
-    referralCode: String?,
+    onChangeAddress: () -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenEmergency: () -> Unit,
     onSelectServiceForBooking: (ServiceCategory) -> Unit,
+    onOpenTechniciansList: () -> Unit,
+    onOpenTechnicianProfile: (TechnicianProfile) -> Unit,
+    onOpenOrderTracking: (ServiceOrder) -> Unit,
     onOpenQuickTool: (QuickToolDestination) -> Unit,
-    onSeeAllReviews: () -> Unit
+    onSeeAllReviews: () -> Unit,
+    onOpenAllServices: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var searchQuery by remember { mutableStateOf("") }
     var voiceFeedback by remember { mutableStateOf<String?>(null) }
-    var heroIndex by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(5000L)
-            heroIndex = (heroIndex + 1) % heroSlides.size
-        }
-    }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -153,7 +168,7 @@ fun HomeScreen(
         }
     }
 
-    val filteredServices = remember(searchQuery) {
+    val filteredCategories = remember(searchQuery) {
         if (searchQuery.isBlank()) ServiceCatalog.serviceCategories
         else {
             val q = searchQuery.trim().lowercase()
@@ -162,379 +177,799 @@ fun HomeScreen(
                     cat.titleFr.lowercase().contains(q) ||
                     cat.descriptionAr.lowercase().contains(q) ||
                     cat.keywords.any { it.lowercase().contains(q) } ||
-                    cat.subServices.any { it.titleAr.lowercase().contains(q) }
+                    cat.subServices.any { it.titleAr.lowercase().contains(q) || it.titleFr.lowercase().contains(q) }
             }
         }
     }
 
-    val openNow = ServiceCatalog.isWorkingHoursNow()
-    val techAvailable = appConfig?.technicianAvailable ?: true
+    val recentCategories = remember(recentServiceIds) {
+        recentServiceIds.mapNotNull { id -> ServiceCatalog.serviceCategories.find { it.id == id } }
+    }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // 1. Emergency Red Banner
-        item {
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = EmergencyRed),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onOpenEmergency)
-                    .testTag("emergency_banner_card")
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.2f), modifier = Modifier.size(44.dp)) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Warning, contentDescription = "طوارئ", tint = Color.White)
+    val nextConfirmedAppointment = remember(orders) {
+        orders
+            .filter { it.status in listOf("accepted", "diagnosing", "onway", "in_progress") }
+            .minByOrNull { "${it.scheduledDate} ${it.timeSlot}" }
+    }
+
+    val latestActiveOrder = remember(orders) {
+        orders.firstOrNull { it.status != "cancelled" }
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useTwoColumns = maxWidth >= 320.dp
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 108.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            // 1. Discreet Service Address Bar (Tindouf)
+            item {
+                SubtleEntranceBox {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onChangeAddress)
+                            .testTag("home_address_selector")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = BrandBlueSoft,
+                                modifier = Modifier.size(38.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = BrandBluePrimary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(11.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    AppStrings.tr(language, "عنوان الخدمة في تندوف", "Adresse d'intervention • Tindouf"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    currentAddress,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Text(
+                                AppStrings.tr(language, "تغيير", "Changer"),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = BrandBluePrimary
+                            )
                         }
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(AppStrings.emergencyTitle.get(language), color = Color.White, style = MaterialTheme.typography.titleMedium)
-                        Text(AppStrings.emergencySub.get(language), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
-        }
 
-        // 2. Hero Carousel (3 slides, auto-rotating every 5s)
-        item {
-            val slide = heroSlides[heroIndex]
-            Card(
-                shape = RoundedCornerShape(22.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(190.dp)
-            ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Image(
-                        painter = painterResource(id = slide.resId),
-                        contentDescription = slide.titleAr,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
+            // 2. Refined Search Bar + Voice Search
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = {
+                            Text(
+                                AppStrings.tr(
+                                    language,
+                                    "ابحث عن جهاز أو عطل: ثلاجة، غسالة، مكيف...",
+                                    "Rechercher : réfrigérateur, lave-linge, clim..."
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null, tint = BrandBluePrimary)
+                        },
+                        trailingIcon = {
+                            IconButton(
+                                onClick = {
+                                    val granted = ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.RECORD_AUDIO
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    if (granted) {
+                                        HardwareHelpers.startVoiceRecognition(
+                                            context = context,
+                                            languageTag = language,
+                                            onResult = { searchQuery = it; voiceFeedback = null },
+                                            onError = { voiceFeedback = it }
+                                        )
+                                    } else {
+                                        audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    }
+                                },
+                                modifier = Modifier.testTag("voice_search_button")
+                            ) {
+                                Icon(
+                                    Icons.Default.Mic,
+                                    contentDescription = "بحث صوتي",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedBorderColor = BrandBluePrimary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline
+                        ),
                         modifier = Modifier
-                            .fillMaxSize()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, BrandNavyDeep.copy(alpha = 0.9f))))
+                            .fillMaxWidth()
+                            .testTag("home_search_input")
                     )
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = BrandGoldLight,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(12.dp)
-                    ) {
-                        Text(
-                            slide.badgeAr,
-                            color = BrandNavyDeep,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                    if (voiceFeedback != null) {
+                        Text(voiceFeedback!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp)
+                }
+            }
+
+            // 3. Premium Royal Blue Hero Request Banner
+            item {
+                SubtleEntranceBox(delayMs = 50) {
+                    Card(
+                        shape = RoundedCornerShape(24.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = AppStrings.tr(language, slide.titleAr, slide.titleFr),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            heroSlides.indices.forEach { i ->
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(
+                                    Brush.linearGradient(
+                                        colors = listOf(BrandBlueDeep, BrandBluePrimary)
+                                    )
+                                )
+                                .drawBehind {
+                                    // Restrained Saharan champagne-gold architectural arcs
+                                    drawCircle(
+                                        color = BrandGold.copy(alpha = 0.14f),
+                                        radius = size.minDimension * 0.92f,
+                                        center = Offset(size.width * 0.92f, size.height * 0.15f),
+                                        style = Stroke(width = 2.dp.toPx())
+                                    )
+                                    drawCircle(
+                                        color = Color.White.copy(alpha = 0.06f),
+                                        radius = size.minDimension * 0.62f,
+                                        center = Offset(size.width * 0.08f, size.height * 1.08f)
+                                    )
+                                }
+                                .padding(horizontal = 20.dp, vertical = 20.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(999.dp),
+                                        color = BrandGold.copy(alpha = 0.18f),
+                                        border = BorderStroke(0.5.dp, BrandGold.copy(alpha = 0.65f))
+                                    ) {
+                                        Text(
+                                            AppStrings.tr(language, "التشخيص والمعاينة 0 دج", "Diagnostic gratuit • 0 DZD"),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.height(10.dp))
+                                    Text(
+                                        AppStrings.tr(
+                                            language,
+                                            "صيانة منزلية موثوقة لأجهزتك في تندوف",
+                                            "Dépannage électroménager fiable à Tindouf"
+                                        ),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        AppStrings.tr(
+                                            language,
+                                            "عرض سعر واضح قبل الإصلاح وفاتورة رقمية منظمة.",
+                                            "Devis approuvé avant intervention et facture numérique."
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.86f)
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Button(
+                                        onClick = { onSelectServiceForBooking(ServiceCatalog.serviceCategories.first()) },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color.White,
+                                            contentColor = BrandBlueDeep
+                                        ),
+                                        shape = RoundedCornerShape(14.dp),
+                                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                                        modifier = Modifier
+                                            .height(48.dp)
+                                            .testTag("hero_book_now_button")
+                                    ) {
+                                        Text(
+                                            AppStrings.tr(language, "اطلب خدمة الآن", "Demander un service"),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowForward,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(12.dp))
                                 Box(
                                     modifier = Modifier
-                                        .height(6.dp)
-                                        .width(if (i == heroIndex) 20.dp else 6.dp)
-                                        .clip(RoundedCornerShape(3.dp))
-                                        .background(if (i == heroIndex) BrandGoldLight else Color.White.copy(alpha = 0.45f))
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .border(1.5.dp, BrandGold.copy(alpha = 0.6f), RoundedCornerShape(20.dp))
+                                        .background(Color.White.copy(alpha = 0.08f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.yacine_pro_icon_fg),
+                                        contentDescription = "شعار YACINE LDF PRO",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(66.dp)
+                                            .clip(RoundedCornerShape(16.dp))
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Dynamic Owner Notice (if published via Admin)
+            if (!appConfig?.ownerNotice.isNullOrBlank()) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = BrandGoldSoft),
+                        border = BorderStroke(1.dp, BrandGold.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Campaign, contentDescription = null, tint = BrandBlueDeep, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                appConfig!!.ownerNotice,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = BrandBlueDeep,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 4. Next Confirmed Appointment (ONLY if one genuinely exists)
+            if (nextConfirmedAppointment != null) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, BrandBluePrimary.copy(alpha = 0.3f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenOrderTracking(nextConfirmedAppointment) }
+                            .testTag("home_next_appointment_card")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = BrandBlueSoft,
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Default.EventAvailable,
+                                        contentDescription = null,
+                                        tint = BrandBluePrimary,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    AppStrings.tr(language, "التدخل المؤكد القادم", "Prochaine intervention confirmée"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = BrandBluePrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    "${nextConfirmedAppointment.scheduledDate} • ${nextConfirmedAppointment.timeSlot}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        nextConfirmedAppointment.deviceType,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    StatusBadge(status = nextConfirmedAppointment.status, language = language)
+                                }
+                            }
+                            Icon(
+                                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = AppStrings.tr(language, "التفاصيل", "Détails"),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else if (latestActiveOrder != null) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenOrderTracking(latestActiveOrder) }
+                            .testTag("home_track_latest_order")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(id = UiMappers.deviceTypeImageRes(latestActiveOrder.deviceType)),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(54.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(CategoryTileBackdrop)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        latestActiveOrder.orderNumber,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = BrandBluePrimary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    StatusBadge(status = latestActiveOrder.status, language = language)
+                                }
+                                Text(
+                                    "${latestActiveOrder.deviceType} • ${latestActiveOrder.faultTitle}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    "${latestActiveOrder.scheduledDate} • ${latestActiveOrder.timeSlot}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(onClick = { onOpenOrderTracking(latestActiveOrder) }) {
+                                Text(AppStrings.tr(language, "تتبع", "Suivre"), fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5. Distinct Illustrated Categories Grid (Responsive 2 cols / 1 col)
+            item {
+                SectionHeaderRow(
+                    title = AppStrings.tr(language, "الأجهزة والأقسام", "Catégories d'appareils"),
+                    subtitle = AppStrings.tr(language, "اختر جهازك لبدء طلب الصيانة", "Sélectionnez votre appareil"),
+                    showGoldAccent = true
+                )
+            }
+
+            if (filteredCategories.isEmpty()) {
+                item {
+                    EmptyStateCard(
+                        icon = Icons.Default.Search,
+                        title = AppStrings.tr(language, "لا توجد نتائج مطابقة", "Aucun service trouvé"),
+                        subtitle = AppStrings.tr(language, "جرّب كلمة أخرى مثل: ثلاجة، غسالة أو مكيف.", "Essayez : réfrigérateur, lave-linge ou climatiseur."),
+                        actionLabel = AppStrings.tr(language, "إظهار كل الأقسام", "Tout afficher"),
+                        onAction = { searchQuery = "" }
+                    )
+                }
+            } else if (useTwoColumns) {
+                val rows = filteredCategories.chunked(2)
+                items(rows) { pair ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        pair.forEach { cat ->
+                            IllustratedCategoryCard(
+                                language = language,
+                                category = cat,
+                                isFavorite = cat.id in favoriteServiceIds,
+                                onClick = { onSelectServiceForBooking(cat) },
+                                onToggleFav = { onToggleFavorite(cat.id) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        if (pair.size == 1) Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            } else {
+                items(filteredCategories, key = { it.id }) { cat ->
+                    IllustratedCategoryCard(
+                        language = language,
+                        category = cat,
+                        isFavorite = cat.id in favoriteServiceIds,
+                        onClick = { onSelectServiceForBooking(cat) },
+                        onToggleFav = { onToggleFavorite(cat.id) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            // 6. Featured « خدماتنا » Carousel with Clean Visuals
+            if (searchQuery.isBlank()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SectionHeaderRow(
+                            title = AppStrings.tr(language, "خدماتنا", "Nos services"),
+                            trailingLabel = AppStrings.tr(language, "عرض الكل", "Voir tout"),
+                            onTrailingClick = onOpenAllServices,
+                            showGoldAccent = true
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            items(ServiceCatalog.serviceCategories.take(5), key = { "feat_${it.id}" }) { cat ->
+                                FeaturedServicePreviewCard(
+                                    language = language,
+                                    category = cat,
+                                    onClick = { onSelectServiceForBooking(cat) }
                                 )
                             }
                         }
                     }
                 }
             }
-        }
 
-        // 3. Live Working Hours + Technician Availability
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (openNow) SuccessGreen.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = if (openNow) {
-                            AppStrings.tr(language, "🟢 مفتوح الآن (08:00 - 19:00)", "🟢 Ouvert (08:00 - 19:00)")
-                        } else {
-                            AppStrings.tr(language, "🕒 مغلق الآن (السبت-الخميس)", "🕒 Fermé (Sam-Jeu)")
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (openNow) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                    )
-                }
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (techAvailable) BrandGoldLight.copy(alpha = 0.25f) else MaterialTheme.colorScheme.errorContainer,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(
-                        text = if (techAvailable) {
-                            AppStrings.tr(language, "🔧 الفني ياسين متاح للتدخل", "🔧 Technicien disponible")
-                        } else {
-                            AppStrings.tr(language, "⏳ الفني في مهمة حالياً", "⏳ Technicien occupé")
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
-                    )
+            // 7. Recently Viewed
+            if (recentCategories.isNotEmpty() && searchQuery.isBlank()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.History, contentDescription = null, tint = BrandBluePrimary, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                AppStrings.tr(language, "شوهدت مؤخراً", "Consultés récemment"),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(recentCategories, key = { "recent_${it.id}" }) { cat ->
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    modifier = Modifier.clickable { onSelectServiceForBooking(cat) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = UiMappers.categoryImageRes(cat.id)),
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(CategoryTileBackdrop)
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            AppStrings.tr(language, cat.titleAr, cat.titleFr),
+                                            style = MaterialTheme.typography.labelLarge
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        // Owner dynamic notice if set
-        if (!appConfig?.ownerNotice.isNullOrBlank()) {
+            // 8. Single Verified Technician Card — YACINE LDF PRO (single locked photo only!)
+            item {
+                val yacineProfile = technicians.firstOrNull { it.availabilityVerified } ?: technicians.firstOrNull()
+                val realAvailable: Boolean? = appConfig?.technicianAvailable ?: yacineProfile?.takeIf { it.availabilityVerified }?.available
+                val yacineReviews = reviews.filter {
+                    yacineProfile == null || it.technicianUid == null || it.technicianUid == yacineProfile.userId
+                }
+                val avgRating = if (yacineReviews.isEmpty()) null else yacineReviews.map { it.rating }.average()
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionHeaderRow(
+                        title = AppStrings.tr(language, "الفني المعتمد: ياسين", "Votre technicien : Yacine"),
+                        trailingLabel = AppStrings.tr(language, "الملف", "Profil"),
+                        onTrailingClick = {
+                            if (yacineProfile != null) onOpenTechnicianProfile(yacineProfile)
+                            else onOpenTechniciansList()
+                        },
+                        showGoldAccent = true
+                    )
+
+                    Card(
+                        shape = RoundedCornerShape(22.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (yacineProfile != null) onOpenTechnicianProfile(yacineProfile)
+                                else onOpenTechniciansList()
+                            }
+                            .testTag("home_see_all_technicians")
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.img_yacine_uniform),
+                                    contentDescription = "ياسين — فني صيانة أجهزة منزلية بتندوف",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .border(1.5.dp, BrandGold.copy(alpha = 0.5f), RoundedCornerShape(18.dp))
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(
+                                            "YACINE LDF PRO",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (yacineProfile?.availabilityVerified == true) {
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Icon(Icons.Default.Verified, contentDescription = "موثق", tint = BrandBluePrimary, modifier = Modifier.size(16.dp))
+                                        }
+                                    }
+                                    Text(
+                                        AppStrings.tr(language, "صيانة أجهزة منزلية • تندوف", "Électroménager à domicile • Tindouf"),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                        val badgeColor = when (realAvailable) {
+                                            true -> SuccessGreen
+                                            false -> EmergencyRed
+                                            null -> MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                        val badgeText = when (realAvailable) {
+                                            true -> AppStrings.tr(language, "متاح الآن", "Disponible")
+                                            false -> AppStrings.tr(language, "غير متاح حالياً", "Indisponible")
+                                            null -> AppStrings.tr(language, "التوفر عند الاتصال", "À confirmer")
+                                        }
+                                        Surface(shape = RoundedCornerShape(999.dp), color = badgeColor.copy(alpha = 0.12f)) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(6.dp)
+                                                        .clip(CircleShape)
+                                                        .background(badgeColor)
+                                                )
+                                                Text(
+                                                    badgeText,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = badgeColor,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                        if (avgRating != null) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Icon(Icons.Default.Star, contentDescription = null, tint = BrandGold, modifier = Modifier.size(14.dp))
+                                                Spacer(modifier = Modifier.width(2.dp))
+                                                Text(
+                                                    "${"%.1f".format(avgRating)} (${yacineReviews.size})",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.Bold
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                                OutlinedButton(
+                                    onClick = { HardwareHelpers.dialYacine(context) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                ) {
+                                    Icon(Icons.Default.Call, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("0669311364", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                }
+                                Button(
+                                    onClick = { HardwareHelpers.openWhatsApp(context, "السلام عليكم ياسين، أحتاج صيانة جهاز منزلي بتندوف.") },
+                                    colors = ButtonDefaults.buttonColors(containerColor = WhatsAppGreen),
+                                    shape = RoundedCornerShape(12.dp),
+                                    modifier = Modifier.weight(1f).height(48.dp)
+                                ) {
+                                    Text(AppStrings.tr(language, "واتساب", "WhatsApp"), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 9. Emergency Safety Banner (Refined, restrained)
             item {
                 Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-                ) {
-                    Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Campaign, contentDescription = null, tint = MaterialTheme.colorScheme.secondary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(appConfig!!.ownerNotice, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-
-        // 4. Tindouf Live Weather + Prayer Times
-        item {
-            TindoufWeatherAndPrayersCard(language = language, weatherState = weatherState, prayerState = prayerState)
-        }
-
-        // 5. Daily Tip
-        item {
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Lightbulb, contentDescription = null, tint = BrandGold)
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            AppStrings.tr(language, "نصيحة اليوم", "Conseil du jour"),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(ServiceCatalog.getTodayTip(), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-
-        // 6. Quick Tools Horizontal Carousel + AI Banner
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    AppStrings.tr(language, "أدوات سريعة وذكية", "Outils intelligents"),
-                    style = MaterialTheme.typography.titleLarge
-                )
-                val tools: List<Triple<QuickToolDestination, String, ImageVector>> = listOf(
-                    Triple(QuickToolDestination.AI_DIAGNOSTIC, AppStrings.tr(language, "تشخيص AI", "Diag IA"), Icons.Default.Psychology),
-                    Triple(QuickToolDestination.MY_DEVICES, AppStrings.tr(language, "سجل أجهزتي", "Appareils"), Icons.Default.DevicesOther),
-                    Triple(QuickToolDestination.REWARDS, AppStrings.tr(language, "مكافآتي", "Fidélité"), Icons.Default.EmojiEvents),
-                    Triple(QuickToolDestination.ERROR_CODES, AppStrings.tr(language, "رموز الأعطال", "Codes"), Icons.Default.Code),
-                    Triple(QuickToolDestination.CALCULATORS, AppStrings.tr(language, "الحاسبات", "Calculs"), Icons.Default.Calculate),
-                    Triple(QuickToolDestination.FAQ, AppStrings.tr(language, "الأسئلة", "FAQ"), Icons.Default.Help),
-                    Triple(QuickToolDestination.TIPS_VIDEOS, AppStrings.tr(language, "دروس الفيديو", "Vidéos"), Icons.Default.PlayCircle)
-                )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(tools) { (dest, label, icon) ->
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 2.dp,
-                            modifier = Modifier
-                                .width(102.dp)
-                                .clickable { onOpenQuickTool(dest) }
-                                .testTag("quick_tool_${dest.name.lowercase()}")
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.primary)
-                                    }
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 7. Search & Voice Search
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = {
-                        Text(AppStrings.tr(language, "ابحث عن عطل (لا يبرد، تسريب ماء، غسالة)...", "Rechercher une panne..."))
-                    },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "بحث") },
-                    trailingIcon = {
-                        IconButton(
-                            onClick = {
-                                val granted = ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.RECORD_AUDIO
-                                ) == PackageManager.PERMISSION_GRANTED
-                                if (granted) {
-                                    HardwareHelpers.startVoiceRecognition(
-                                        context = context,
-                                        languageTag = language,
-                                        onResult = { searchQuery = it; voiceFeedback = null },
-                                        onError = { voiceFeedback = it }
-                                    )
-                                } else {
-                                    audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                }
-                            },
-                            modifier = Modifier.testTag("voice_search_button")
-                        ) {
-                            Icon(Icons.Default.Mic, contentDescription = "بحث صوتي", tint = MaterialTheme.colorScheme.primary)
-                        }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = EmergencyRed),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("home_search_input")
-                )
-                if (voiceFeedback != null) {
-                    Text(voiceFeedback!!, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                }
-            }
-        }
-
-        // 8. Services Grid List
-        item {
-            Text(
-                AppStrings.tr(language, "خدماتنا في تندوف (${filteredServices.size})", "Nos Services (${filteredServices.size})"),
-                style = MaterialTheme.typography.titleLarge
-            )
-        }
-        items(filteredServices, key = { it.id }) { cat ->
-            val isFav = cat.id in favoriteServiceIds
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateContentSize()
-                    .clickable { onSelectServiceForBooking(cat) }
-                    .testTag("service_card_${cat.id}")
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .clickable(onClick = onOpenEmergency)
+                        .testTag("emergency_banner_card")
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier.size(52.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Build, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(AppStrings.tr(language, cat.titleAr, cat.titleFr), style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            AppStrings.tr(language, cat.descriptionAr, cat.descriptionFr),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = AppStrings.tr(language, "التشخيص والمعاينة مجاناً • اضغط للحجز", "Diagnostic gratuit • Réserver"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    IconButton(onClick = { onToggleFavorite(cat.id) }) {
-                        Icon(
-                            imageVector = if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = "مفضلة",
-                            tint = if (isFav) EmergencyRed else MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-
-        // 9. Before / After Interactive Slider
-        item {
-            BeforeAfterComparisonCard(language = language)
-        }
-
-        // 10. Reviews Preview Strip
-        if (reviews.isNotEmpty()) {
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(AppStrings.tr(language, "آراء زبائن تندوف", "Avis Clients"), style = MaterialTheme.typography.titleLarge)
-                        OutlinedButton(onClick = onSeeAllReviews, shape = RoundedCornerShape(12.dp)) {
-                            Text(AppStrings.tr(language, "كل التقييمات", "Voir tout"))
+                        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.2f), modifier = Modifier.size(40.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Warning, contentDescription = "طوارئ", tint = Color.White, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(AppStrings.emergencyTitle.get(language), color = Color.White, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(AppStrings.emergencySub.get(language), color = Color.White.copy(alpha = 0.9f), style = MaterialTheme.typography.bodySmall)
                         }
                     }
+                }
+            }
+
+            // 10. Smart Tools Row
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        AppStrings.tr(language, "أدوات مساعدة", "Outils utiles"),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    val tools: List<Triple<QuickToolDestination, String, ImageVector>> = listOf(
+                        Triple(QuickToolDestination.AI_DIAGNOSTIC, AppStrings.tr(language, "تشخيص ذكي", "Diag IA"), Icons.Default.Psychology),
+                        Triple(QuickToolDestination.MY_DEVICES, AppStrings.tr(language, "أجهزتي", "Appareils"), Icons.Default.DevicesOther),
+                        Triple(QuickToolDestination.REWARDS, AppStrings.tr(language, "مكافآتي", "Fidélité"), Icons.Default.EmojiEvents),
+                        Triple(QuickToolDestination.ERROR_CODES, AppStrings.tr(language, "رموز الأعطال", "Codes"), Icons.Default.Code),
+                        Triple(QuickToolDestination.CALCULATORS, AppStrings.tr(language, "الحاسبات", "Calculs"), Icons.Default.Calculate),
+                        Triple(QuickToolDestination.FAQ, AppStrings.tr(language, "الأسئلة", "FAQ"), Icons.Default.HelpOutline)
+                    )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(reviews.take(5), key = { it.id }) { rev ->
-                            Card(
+                        items(tools) { (dest, label, icon) ->
+                            Surface(
                                 shape = RoundedCornerShape(16.dp),
-                                modifier = Modifier.width(240.dp)
+                                color = MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                modifier = Modifier
+                                    .width(96.dp)
+                                    .clickable { onOpenQuickTool(dest) }
+                                    .testTag("quick_tool_${dest.name.lowercase()}")
                             ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Default.Star, contentDescription = null, tint = BrandGold, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("${rev.rating}/5 • ${rev.authorName}", style = MaterialTheme.typography.labelLarge)
+                                Column(
+                                    modifier = Modifier.padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = BrandBlueSoft,
+                                        modifier = Modifier.size(40.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(icon, contentDescription = label, tint = BrandBluePrimary, modifier = Modifier.size(20.dp))
+                                        }
                                     }
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(rev.comment, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 11. Tindouf Live Weather + Prayer Times
+            item {
+                TindoufWeatherAndPrayersCard(language = language, weatherState = weatherState, prayerState = prayerState)
+            }
+
+            // 12. Authentic Reviews Preview
+            if (reviews.isNotEmpty()) {
+                item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SectionHeaderRow(
+                            title = AppStrings.tr(language, "آراء العملاء الموثقة", "Avis vérifiés"),
+                            trailingLabel = AppStrings.tr(language, "الكل", "Tout voir"),
+                            onTrailingClick = onSeeAllReviews,
+                            showGoldAccent = true
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(reviews.take(5), key = { it.id }) { rev ->
+                                Card(
+                                    shape = RoundedCornerShape(18.dp),
+                                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                    modifier = Modifier.width(240.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(Icons.Default.Star, contentDescription = null, tint = BrandGold, modifier = Modifier.size(16.dp))
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text("${rev.rating}/5 • ${rev.authorName}", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
+                                        Text(
+                                            rev.comment,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -542,44 +977,170 @@ fun HomeScreen(
                 }
             }
         }
+    }
+}
 
-        // 11. Location & Share Card
-        item {
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                modifier = Modifier.fillMaxWidth()
+@Composable
+private fun IllustratedCategoryCard(
+    language: String,
+    category: ServiceCategory,
+    isFavorite: Boolean,
+    onClick: () -> Unit,
+    onToggleFav: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val favScale by animateFloatAsState(
+        targetValue = if (isFavorite) 1.15f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "fav_pop"
+    )
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        modifier = modifier
+            .pressScale(interactionSource)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(interactionSource = interactionSource, indication = androidx.compose.material3.ripple(), onClick = onClick)
+            .testTag("service_card_${category.id}")
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(108.dp)
+                    .background(CategoryTileBackdrop)
             ) {
-                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        AppStrings.tr(language, "موقع الورشة ومشاركة التطبيق", "Atelier Tindouf & Partage"),
-                        style = MaterialTheme.typography.titleMedium
-                    )
-                    Text(
-                        "تندوف، الجزائر (27.6797, -8.1255) • هاتف: 0669311364",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { HardwareHelpers.openGoogleMapsLocation(context) },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(AppStrings.tr(language, "خرائط Google", "Maps"))
-                        }
-                        OutlinedButton(
-                            onClick = { HardwareHelpers.shareApp(context, referralCode) },
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(AppStrings.tr(language, "مشاركة", "Partager"))
+                Image(
+                    painter = painterResource(id = UiMappers.categoryImageRes(category.id)),
+                    contentDescription = AppStrings.tr(language, category.titleAr, category.titleFr),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                IconButton(
+                    onClick = onToggleFav,
+                    modifier = Modifier.align(Alignment.TopEnd)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier
+                            .size(30.dp)
+                            .graphicsLayer { scaleX = favScale; scaleY = favScale }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = AppStrings.tr(language, "إضافة للمفضلة", "Favori"),
+                                tint = if (isFavorite) EmergencyRed else Color(0xFF64748B),
+                                modifier = Modifier.size(16.dp)
+                            )
                         }
                     }
+                }
+            }
+            Column(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    AppStrings.tr(language, category.titleAr, category.titleFr),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        AppStrings.tr(language, "تشخيص 0 دج", "Diag 0 DZD"),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = BrandBluePrimary,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = BrandBluePrimary.copy(alpha = 0.7f),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeaturedServicePreviewCard(
+    language: String,
+    category: ServiceCategory,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier
+            .width(216.dp)
+            .pressScale(interactionSource)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(interactionSource = interactionSource, indication = androidx.compose.material3.ripple(), onClick = onClick)
+    ) {
+        Column {
+            Image(
+                painter = painterResource(id = UiMappers.categoryImageRes(category.id)),
+                contentDescription = AppStrings.tr(language, category.titleAr, category.titleFr),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(104.dp)
+                    .background(CategoryTileBackdrop)
+            )
+            Column(
+                modifier = Modifier.padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    AppStrings.tr(language, category.titleAr, category.titleFr),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    AppStrings.tr(language, category.descriptionAr, category.descriptionFr),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(shape = RoundedCornerShape(8.dp), color = BrandBlueSoft) {
+                        Text(
+                            AppStrings.tr(language, "${category.subServices.size} خدمات", "${category.subServices.size} prestations"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = BrandBluePrimary,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                        )
+                    }
+                    Text(
+                        AppStrings.tr(language, "اطلب", "Demander"),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = BrandBluePrimary,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }

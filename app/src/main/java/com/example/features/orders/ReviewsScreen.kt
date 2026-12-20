@@ -57,7 +57,7 @@ fun ReviewsScreen(
     var price by remember { mutableFloatStateOf(5f) }
     var cleanliness by remember { mutableFloatStateOf(5f) }
 
-    val avgOverall = if (reviews.isEmpty()) 5.0 else reviews.map { it.rating }.average()
+    val avgOverall = if (reviews.isEmpty()) null else reviews.map { it.rating }.average()
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -71,24 +71,28 @@ fun ReviewsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             AppStrings.tr(language, "تقييمات زبائن تندوف", "Avis des clients"),
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            AppStrings.tr(language, "إجمالي التقييمات: ${reviews.size}", "Total avis : ${reviews.size}"),
+                            AppStrings.tr(language, "إجمالي التقييمات الموثقة: ${reviews.size}", "Avis vérifiés : ${reviews.size}"),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Star, contentDescription = null, tint = BrandGold)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("${"%.1f".format(avgOverall)} / 5", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
+                        Text(
+                            if (avgOverall == null) "—" else "${"%.1f".format(avgOverall)} / 5",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Black
+                        )
                     }
                 }
             }

@@ -192,7 +192,10 @@ class MainViewModel @JvmOverloads constructor(
     fun setAccentId(id: String) = viewModelScope.launch { prefs.setAccentId(id) }
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { prefs.setUseDynamicColor(enabled) }
     fun toggleFavoriteService(id: String) = viewModelScope.launch { prefs.toggleFavoriteService(id) }
+    fun recordRecentService(id: String) = viewModelScope.launch { prefs.recordRecentService(id) }
     fun addSavedAddress(address: String) = viewModelScope.launch { prefs.addSavedAddress(address) }
+    fun removeSavedAddress(address: String) = viewModelScope.launch { prefs.removeSavedAddress(address) }
+    fun setDefaultAddress(address: String) = viewModelScope.launch { prefs.setDefaultAddress(address) }
     fun setPrayerLock(enabled: Boolean) = viewModelScope.launch { prefs.setPrayerLockEnabled(enabled) }
     fun setBiometricLock(enabled: Boolean) = viewModelScope.launch { prefs.setBiometricLockEnabled(enabled) }
     fun setTechnicianMode(active: Boolean) = viewModelScope.launch { prefs.setTechnicianModeActive(active) }

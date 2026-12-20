@@ -8,11 +8,13 @@ import com.example.data.local.PendingOrderEntity
 import com.example.data.remote.OperationType
 import com.example.data.remote.handleFirestoreError
 import com.example.domain.AppConfig
+import com.example.domain.BookedSlot
 import com.example.domain.CustomerDevice
 import com.example.domain.InventoryPart
 import com.example.domain.OrderMessage
 import com.example.domain.ServiceOrder
 import com.example.domain.ServiceReview
+import com.example.domain.TechnicianProfile
 import com.example.domain.UserProfile
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
@@ -29,6 +31,11 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class SlotAlreadyBookedException(message: String = "هذا الموعد محجوز بالفعل، يرجى اختيار فترة أخرى") : Exception(message)
 
 class YacineRepository(
     private val db: FirebaseFirestore,
@@ -48,6 +55,17 @@ class YacineRepository(
             ?: throw IllegalStateException("يجب تسجيل الدخول أولاً للوصول إلى قاعدة البيانات")
     }
 
+    private fun buildSlotId(scheduledDate: String, timeSlot: String): String {
+        val cleanDate = scheduledDate.trim().replace(Regex("[^0-9\\-]"), "")
+        val cleanSlot = timeSlot.trim().replace(Regex("[^a-zA-Z0-9]+"), "_").trim('_')
+        return "${cleanDate}_${cleanSlot}".take(80)
+    }
+
+    private fun historyEntry(status: String, label: String): String {
+        val ts = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
+        return "$status|$label|$ts"
+    }
+
     suspend fun checkIsAdmin(): Boolean {
         val user = auth.currentUser ?: return false
         if (user.email == "ninidztdf20@gmail.com" && user.isEmailVerified) {
@@ -55,6 +73,18 @@ class YacineRepository(
         }
         return try {
             val snap = db.collection("admins").document(user.uid).get().await()
+            snap.exists()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    suspend fun checkIsVerifiedTechnician(): Boolean {
+        val user = auth.currentUser ?: return false
+        return try {
+            val snap = db.collection("technicians").document(user.uid).get().await()
             snap.exists()
         } catch (e: CancellationException) {
             throw e
@@ -130,9 +160,7 @@ class YacineRepository(
             db.collection("users").document(uid)
                 .snapshots()
                 .map { snap -> snap.toObject(UserProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.GET, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.GET, path, uid) }
         )
     }
 
@@ -144,9 +172,7 @@ class YacineRepository(
                 .limit(100)
                 .snapshots()
                 .map { snap -> snap.toObjects(UserProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -166,6 +192,115 @@ class YacineRepository(
         }
     }
 
+    // --- Technicians ---
+    fun observeTechnicians(): Flow<List<TechnicianProfile>> = flow {
+        val uid = requireUserId()
+        val path = "technicians"
+        emitAll(
+            db.collection("technicians")
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(TechnicianProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.availabilityVerified && it.available }
+                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
+        )
+    }
+
+    suspend fun upsertTechnicianAdmin(tech: TechnicianProfile): Result<Unit> {
+        val docId = tech.id.ifBlank { tech.userId.trim() }.replace(Regex("[^a-zA-Z0-9_\\-]"), "")
+        val path = "technicians/$docId"
+        return try {
+            requireUserId()
+            if (docId.isBlank()) return Result.failure(IllegalArgumentException("معرّف الفني (UID) مطلوب"))
+            val docRef = db.collection("technicians").document(docId)
+            val existing = docRef.get().await()
+            val payload = mutableMapOf<String, Any?>(
+                "userId" to docId,
+                "displayName" to tech.displayName.trim().ifBlank { "فني صيانة" }.take(60),
+                "phone" to tech.phone?.trim()?.takeIf { it.isNotBlank() }?.take(25),
+                "photoUrl" to tech.photoUrl?.trim()?.takeIf { it.isNotBlank() }?.take(400),
+                "specialties" to tech.specialties.take(12),
+                "bio" to tech.bio.trim().take(400),
+                "experienceYears" to tech.experienceYears.coerceIn(0L, 60L),
+                "completedCount" to tech.completedCount.coerceIn(0L, 100000L),
+                "available" to tech.available,
+                "availabilityVerified" to tech.availabilityVerified,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            if (existing.exists()) {
+                docRef.update(payload).await()
+            } else {
+                payload["createdAt"] = FieldValue.serverTimestamp()
+                docRef.set(payload.filterValues { it != null }).await()
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun deleteTechnicianAdmin(techUid: String): Result<Unit> {
+        val path = "technicians/$techUid"
+        return try {
+            requireUserId()
+            db.collection("technicians").document(techUid).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun toggleMyTechAvailability(techUid: String, available: Boolean): Result<Unit> {
+        val path = "technicians/$techUid"
+        return try {
+            requireUserId()
+            db.collection("technicians").document(techUid)
+                .update(mapOf("available" to available, "updatedAt" to FieldValue.serverTimestamp()))
+                .await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    // --- Booked Slots (server-side double-booking protection) ---
+    fun observeBookedSlots(): Flow<List<BookedSlot>> = flow {
+        val uid = requireUserId()
+        val path = "booked_slots"
+        emitAll(
+            db.collection("booked_slots")
+                .limit(200)
+                .snapshots()
+                .map { snap -> snap.toObjects(BookedSlot::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
+        )
+    }
+
+    suspend fun releaseBookedSlot(slotId: String): Result<Unit> {
+        val path = "booked_slots/$slotId"
+        return try {
+            requireUserId()
+            db.collection("booked_slots").document(slotId).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    // --- Orders ---
     fun observeMyOrders(): Flow<List<ServiceOrder>> = flow {
         val uid = requireUserId()
         val path = "orders"
@@ -177,9 +312,22 @@ class YacineRepository(
                     snap.toObjects(ServiceOrder::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                         .sortedByDescending { it.createdAt?.seconds ?: 0L }
                 }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
+        )
+    }
+
+    fun observeTechAssignedOrders(): Flow<List<ServiceOrder>> = flow {
+        val uid = requireUserId()
+        val path = "orders"
+        emitAll(
+            db.collection("orders")
+                .whereEqualTo("assignedTechUid", uid)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(ServiceOrder::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt?.seconds ?: 0L }
                 }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -194,19 +342,25 @@ class YacineRepository(
                 .map { snap ->
                     snap.toObjects(ServiceOrder::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                 }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
-    suspend fun createOrder(draft: PendingOrderEntity): Result<String> {
+    suspend fun createOrder(
+        draft: PendingOrderEntity,
+        requestedTechUid: String? = null,
+        requestedTechName: String? = null
+    ): Result<String> {
         var path = "orders"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("orders").document()
-            path = docRef.path
-            val payload = mapOf(
+            val orderRef = db.collection("orders").document()
+            val slotId = buildSlotId(draft.scheduledDate, draft.timeSlot)
+            val slotRef = db.collection("booked_slots").document(slotId)
+            path = orderRef.path
+
+            val initialHistory = listOf(historyEntry("pending", "تم إرسال طلب الصيانة"))
+            val orderPayload = mapOf(
                 "orderNumber" to draft.orderNumber.take(24),
                 "userId" to uid,
                 "customerName" to draft.customerName.trim().ifBlank { "عميل" }.take(80),
@@ -222,30 +376,55 @@ class YacineRepository(
                 "description" to draft.description.take(500),
                 "scheduledDate" to draft.scheduledDate.take(16),
                 "timeSlot" to draft.timeSlot.take(40),
+                "slotId" to slotId,
                 "urgency" to draft.urgency,
                 "couponCode" to draft.couponCode?.takeIf { it.isNotBlank() }?.take(24),
                 "discountPercent" to draft.discountPercent.coerceIn(0L, 50L),
-                "estimatedMinDzd" to draft.estimatedMinDzd.coerceAtLeast(0L),
-                "estimatedMaxDzd" to draft.estimatedMaxDzd.coerceAtLeast(0L),
+                "estimatedMinDzd" to 0L,
+                "estimatedMaxDzd" to 0L,
                 "finalPriceDzd" to 0L,
+                "quoteAmountDzd" to 0L,
+                "quoteStatus" to "none",
+                "statusHistory" to initialHistory,
                 "status" to "pending",
+                "assignedTechUid" to requestedTechUid?.takeIf { it.isNotBlank() },
+                "assignedTechName" to requestedTechName?.takeIf { it.isNotBlank() },
                 "paid" to false,
                 "warrantyFromOrderId" to draft.warrantyFromOrderId?.takeIf { it.isNotBlank() }?.take(64),
                 "createdAt" to FieldValue.serverTimestamp(),
                 "updatedAt" to FieldValue.serverTimestamp()
             ).filterValues { it != null }
 
-            docRef.set(payload).await()
+            val slotPayload = mapOf(
+                "scheduledDate" to draft.scheduledDate.take(16),
+                "timeSlot" to draft.timeSlot.take(40),
+                "orderId" to orderRef.id,
+                "userId" to uid,
+                "createdAt" to FieldValue.serverTimestamp()
+            )
+
+            // Atomic server-side slot reservation + order creation
+            db.runTransaction { tx ->
+                val slotSnap = tx.get(slotRef)
+                if (slotSnap.exists()) {
+                    throw SlotAlreadyBookedException()
+                }
+                tx.set(slotRef, slotPayload)
+                tx.set(orderRef, orderPayload)
+            }.await()
+
             localDb.localNotificationDao().insert(
                 LocalNotificationEntity(
                     title = "تم استلام طلبك ${draft.orderNumber}",
-                    body = "سيتم مراجعة طلب صيانة ${draft.deviceType} والتواصل معك قريباً.",
+                    body = "موعدك ${draft.scheduledDate} (${draft.timeSlot}) — التشخيص مجاني 0 دج.",
                     category = "order"
                 )
             )
-            Result.success(docRef.id)
+            Result.success(orderRef.id)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: SlotAlreadyBookedException) {
+            Result.failure(e)
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.CREATE, path)
             Result.failure(e)
@@ -266,16 +445,21 @@ class YacineRepository(
         return synced
     }
 
-    suspend fun cancelOrderCustomer(orderId: String): Result<Unit> {
+    suspend fun cancelOrderCustomer(orderId: String, slotId: String?, currentHistory: List<String>): Result<Unit> {
         val path = "orders/$orderId"
         return try {
             requireUserId()
+            val newHistory = (currentHistory + historyEntry("cancelled", "تم إلغاء الطلب من طرف العميل")).takeLast(30)
             db.collection("orders").document(orderId).update(
                 mapOf(
                     "status" to "cancelled",
+                    "statusHistory" to newHistory,
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
             ).await()
+            if (!slotId.isNullOrBlank()) {
+                runCatching { db.collection("booked_slots").document(slotId).delete().await() }
+            }
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -285,13 +469,21 @@ class YacineRepository(
         }
     }
 
-    suspend fun rescheduleOrderCustomer(orderId: String, newDate: String, newSlot: String, notes: String?): Result<Unit> {
+    suspend fun rescheduleOrderCustomer(
+        orderId: String,
+        newDate: String,
+        newSlot: String,
+        notes: String?,
+        currentHistory: List<String>
+    ): Result<Unit> {
         val path = "orders/$orderId"
         return try {
             requireUserId()
+            val newHistory = (currentHistory + historyEntry("pending", "تعديل الموعد إلى $newDate ($newSlot)")).takeLast(30)
             val updates = mutableMapOf<String, Any>(
                 "scheduledDate" to newDate.take(16),
                 "timeSlot" to newSlot.take(40),
+                "statusHistory" to newHistory,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             if (!notes.isNullOrBlank()) {
@@ -307,30 +499,352 @@ class YacineRepository(
         }
     }
 
-    suspend fun updateOrderAdmin(
+    suspend fun respondToQuoteCustomer(
         orderId: String,
-        status: String,
-        assignedTechName: String,
-        finalPriceDzd: Long,
-        paid: Boolean,
-        etaText: String?,
-        techLat: Double? = null,
-        techLng: Double? = null
+        approved: Boolean,
+        currentHistory: List<String>
+    ): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            requireUserId()
+            val nextStatus = if (approved) "in_progress" else "cancelled"
+            val label = if (approved) "وافق العميل على عرض السعر" else "رفض العميل عرض السعر"
+            val newHistory = (currentHistory + historyEntry(nextStatus, label)).takeLast(30)
+            db.collection("orders").document(orderId).update(
+                mapOf(
+                    "quoteStatus" to (if (approved) "approved" else "rejected"),
+                    "status" to nextStatus,
+                    "statusHistory" to newHistory,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun acceptOrderAtomically(
+        orderId: String,
+        techName: String,
+        isAdmin: Boolean
     ): Result<Unit> {
         val path = "orders/$orderId"
         return try {
             val uid = requireUserId()
+            val orderRef = db.collection("orders").document(orderId)
+            db.runTransaction { tx ->
+                val snap = tx.get(orderRef)
+                if (!snap.exists()) throw IllegalStateException("الطلب غير موجود على الخادم")
+                val curStatus = snap.getString("status").orEmpty()
+                if (curStatus != "pending") {
+                    throw IllegalStateException("تمت معالجة هذا الطلب مسبقاً ($curStatus)")
+                }
+                val date = snap.getString("scheduledDate").orEmpty()
+                val slot = snap.getString("timeSlot").orEmpty()
+                val existingSlotId = snap.getString("slotId")?.takeIf { it.isNotBlank() } ?: buildSlotId(date, slot)
+                val ownerUid = snap.getString("userId").orEmpty()
+                val slotRef = db.collection("booked_slots").document(existingSlotId)
+                val slotSnap = tx.get(slotRef)
+                if (slotSnap.exists() && slotSnap.getString("orderId") != orderId) {
+                    throw SlotAlreadyBookedException("الفترة ($date $slot) محجوزة لطلب آخر — اقترح موعداً بديلاً")
+                }
+                if (!slotSnap.exists() && date.isNotBlank() && slot.isNotBlank() && ownerUid.isNotBlank()) {
+                    tx.set(
+                        slotRef,
+                        mapOf(
+                            "scheduledDate" to date.take(16),
+                            "timeSlot" to slot.take(40),
+                            "orderId" to orderId,
+                            "userId" to ownerUid,
+                            "createdAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                }
+                @Suppress("UNCHECKED_CAST")
+                val curHistory = (snap.get("statusHistory") as? List<String>).orEmpty()
+                val newHistory = (curHistory + historyEntry("accepted", "قبول الطلب وتأكيد الموعد")).takeLast(30)
+                val updates = mutableMapOf<String, Any>(
+                    "status" to "accepted",
+                    "statusHistory" to newHistory,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                if (isAdmin) {
+                    updates["assignedTechUid"] = snap.getString("assignedTechUid")?.takeIf { it.isNotBlank() } ?: uid
+                    updates["assignedTechName"] = snap.getString("assignedTechName")?.takeIf { it.isNotBlank() } ?: techName.take(60)
+                }
+                tx.update(orderRef, updates)
+            }.await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SlotAlreadyBookedException) {
+            Result.failure(e)
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun refuseOrderAtomically(
+        orderId: String,
+        reason: String
+    ): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            requireUserId()
+            val cleanReason = reason.trim().take(300)
+            if (cleanReason.length < 3) {
+                return Result.failure(IllegalArgumentException("يرجى إدخال سبب واضح للرفض"))
+            }
+            val orderRef = db.collection("orders").document(orderId)
+            var slotIdToDelete: String? = null
+            db.runTransaction { tx ->
+                val snap = tx.get(orderRef)
+                if (!snap.exists()) throw IllegalStateException("الطلب غير موجود")
+                val curStatus = snap.getString("status").orEmpty()
+                if (curStatus in listOf("done", "cancelled", "rejected")) {
+                    throw IllegalStateException("لا يمكن رفض طلب في هذه الحالة ($curStatus)")
+                }
+                slotIdToDelete = snap.getString("slotId")?.takeIf { it.isNotBlank() }
+                @Suppress("UNCHECKED_CAST")
+                val curHistory = (snap.get("statusHistory") as? List<String>).orEmpty()
+                val newHistory = (curHistory + historyEntry("rejected", "تم رفض الطلب: $cleanReason")).takeLast(30)
+                tx.update(
+                    orderRef,
+                    mapOf(
+                        "status" to "rejected",
+                        "rejectionReason" to cleanReason,
+                        "statusHistory" to newHistory,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }.await()
+            slotIdToDelete?.let { sid ->
+                runCatching { db.collection("booked_slots").document(sid).delete().await() }
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun proposeAlternativeSlot(
+        orderId: String,
+        newDate: String,
+        newSlot: String,
+        note: String,
+        currentHistory: List<String>
+    ): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            requireUserId()
+            val proposedSlotId = buildSlotId(newDate, newSlot)
+            val slotSnap = db.collection("booked_slots").document(proposedSlotId).get().await()
+            if (slotSnap.exists() && slotSnap.getString("orderId") != orderId) {
+                return Result.failure(SlotAlreadyBookedException("الفترة المقترحة ($newDate $newSlot) محجوزة بالفعل"))
+            }
+            val cleanNote = note.trim().take(300)
+            val histMsg = buildString {
+                append("اقتراح موعد بديل: $newDate ($newSlot)")
+                if (cleanNote.isNotBlank()) append(" — $cleanNote")
+            }
+            val newHistory = (currentHistory + historyEntry("pending", histMsg)).takeLast(30)
+            val updates = mutableMapOf<String, Any>(
+                "proposedDate" to newDate.take(16),
+                "proposedTimeSlot" to newSlot.take(40),
+                "proposedNote" to cleanNote,
+                "statusHistory" to newHistory,
+                "updatedAt" to FieldValue.serverTimestamp()
+            )
+            db.collection("orders").document(orderId).update(updates).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun confirmProposedSlotCustomer(orderId: String): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            val uid = requireUserId()
+            val orderRef = db.collection("orders").document(orderId)
+            var oldSlotId: String? = null
+            db.runTransaction { tx ->
+                val snap = tx.get(orderRef)
+                if (!snap.exists()) throw IllegalStateException("الطلب غير موجود")
+                val propDate = snap.getString("proposedDate")?.takeIf { it.isNotBlank() }
+                    ?: throw IllegalStateException("لا يوجد موعد بديل مقترح حالياً")
+                val propSlot = snap.getString("proposedTimeSlot")?.takeIf { it.isNotBlank() }
+                    ?: throw IllegalStateException("فترة الموعد البديل غير مكتملة")
+                val newSlotId = buildSlotId(propDate, propSlot)
+                oldSlotId = snap.getString("slotId")?.takeIf { it.isNotBlank() && it != newSlotId }
+                val newSlotRef = db.collection("booked_slots").document(newSlotId)
+                val newSlotSnap = tx.get(newSlotRef)
+                if (newSlotSnap.exists() && newSlotSnap.getString("orderId") != orderId) {
+                    throw SlotAlreadyBookedException("للأسف تم حجز هذا الموعد للتو، تواصل مع ياسين لاقتراح وقت آخر")
+                }
+                if (!newSlotSnap.exists()) {
+                    tx.set(
+                        newSlotRef,
+                        mapOf(
+                            "scheduledDate" to propDate.take(16),
+                            "timeSlot" to propSlot.take(40),
+                            "orderId" to orderId,
+                            "userId" to uid,
+                            "createdAt" to FieldValue.serverTimestamp()
+                        )
+                    )
+                }
+                @Suppress("UNCHECKED_CAST")
+                val curHistory = (snap.get("statusHistory") as? List<String>).orEmpty()
+                val newHistory = (curHistory + historyEntry("accepted", "أكد العميل الموعد البديل: $propDate ($propSlot)")).takeLast(30)
+                tx.update(
+                    orderRef,
+                    mapOf(
+                        "scheduledDate" to propDate.take(16),
+                        "timeSlot" to propSlot.take(40),
+                        "slotId" to newSlotId,
+                        "proposedDate" to null,
+                        "proposedTimeSlot" to null,
+                        "proposedNote" to null,
+                        "status" to "accepted",
+                        "statusHistory" to newHistory,
+                        "updatedAt" to FieldValue.serverTimestamp()
+                    )
+                )
+            }.await()
+            oldSlotId?.let { sid ->
+                runCatching { db.collection("booked_slots").document(sid).delete().await() }
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateOrderTechnician(
+        orderId: String,
+        status: String,
+        diagnosisNotes: String?,
+        usedParts: String?,
+        quoteAmountDzd: Long?,
+        quoteNotes: String?,
+        etaText: String?,
+        techLat: Double?,
+        techLng: Double?,
+        currentHistory: List<String>,
+        statusLabel: String
+    ): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            requireUserId()
+            val orderRef = db.collection("orders").document(orderId)
+            db.runTransaction { tx ->
+                val snap = tx.get(orderRef)
+                if (!snap.exists()) throw IllegalStateException("الطلب غير موجود")
+                val curStatus = snap.getString("status").orEmpty()
+                val curQuoteStatus = snap.getString("quoteStatus").orEmpty()
+                if (curStatus in listOf("done", "cancelled", "rejected")) {
+                    throw IllegalStateException("تم إغلاق هذا الطلب مسبقاً ($curStatus)")
+                }
+                if (status == "in_progress" && curQuoteStatus != "approved") {
+                    throw IllegalStateException("لا يمكن بدء الإصلاح المدفوع قبل موافقة العميل على عرض السعر")
+                }
+                @Suppress("UNCHECKED_CAST")
+                val serverHistory = (snap.get("statusHistory") as? List<String>) ?: currentHistory
+                val newHistory = (serverHistory + historyEntry(status, statusLabel)).takeLast(30)
+                val updates = mutableMapOf<String, Any>(
+                    "status" to status,
+                    "statusHistory" to newHistory,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+                if (diagnosisNotes != null) updates["diagnosisNotes"] = diagnosisNotes.trim().take(600)
+                if (usedParts != null) updates["usedParts"] = usedParts.trim().take(400)
+                if (quoteAmountDzd != null && quoteAmountDzd > 0L) {
+                    updates["quoteAmountDzd"] = quoteAmountDzd.coerceIn(1L, 1000000L)
+                    updates["quoteStatus"] = "pending"
+                    if (quoteNotes != null) updates["quoteNotes"] = quoteNotes.trim().take(400)
+                }
+                if (!etaText.isNullOrBlank()) updates["etaText"] = etaText.trim().take(40)
+                if (techLat != null && techLng != null) {
+                    updates["techLat"] = techLat
+                    updates["techLng"] = techLng
+                }
+                if (status == "done") updates["completedAt"] = FieldValue.serverTimestamp()
+                tx.update(orderRef, updates)
+            }.await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateOrderAdmin(
+        orderId: String,
+        status: String,
+        assignedTechName: String,
+        assignedTechUid: String?,
+        finalPriceDzd: Long,
+        paid: Boolean,
+        etaText: String?,
+        currentHistory: List<String> = emptyList(),
+        quoteAmountDzd: Long? = null,
+        quoteNotes: String? = null,
+        techLat: Double? = null,
+        techLng: Double? = null,
+        scheduledDate: String? = null,
+        timeSlot: String? = null
+    ): Result<Unit> {
+        val path = "orders/$orderId"
+        return try {
+            val uid = requireUserId()
+            val statusAr = when (status) {
+                "accepted" -> "قبول الطلب وتعيين الفني"
+                "diagnosing" -> "بدء التشخيص"
+                "onway" -> "الفني في الطريق"
+                "in_progress" -> "جاري الإصلاح"
+                "quote_pending" -> "تم إرسال عرض سعر للموافقة"
+                "done" -> "اكتملت الصيانة"
+                "rejected" -> "تم رفض الطلب"
+                "cancelled" -> "تم إلغاء الطلب"
+                else -> "تحديث الطلب"
+            }
+            val newHistory = (currentHistory + historyEntry(status, if (!scheduledDate.isNullOrBlank()) "$statusAr ($scheduledDate $timeSlot)" else statusAr)).takeLast(30)
             val updates = mutableMapOf<String, Any?>(
                 "status" to status,
                 "assignedTechName" to assignedTechName.take(60),
-                "assignedTechUid" to uid,
+                "assignedTechUid" to (assignedTechUid?.takeIf { it.isNotBlank() } ?: uid),
                 "finalPriceDzd" to finalPriceDzd.coerceAtLeast(0L),
                 "paid" to paid,
                 "etaText" to etaText?.takeIf { it.isNotBlank() }?.take(40),
                 "techLat" to techLat,
                 "techLng" to techLng,
+                "statusHistory" to newHistory,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
+            if (!scheduledDate.isNullOrBlank()) updates["scheduledDate"] = scheduledDate.take(16)
+            if (!timeSlot.isNullOrBlank()) updates["timeSlot"] = timeSlot.take(40)
+            if (quoteAmountDzd != null && quoteAmountDzd > 0L) {
+                updates["quoteAmountDzd"] = quoteAmountDzd.coerceIn(1L, 1000000L)
+                updates["quoteStatus"] = "pending"
+                updates["quoteNotes"] = quoteNotes?.trim()?.take(400)
+            }
             if (status == "done") {
                 updates["completedAt"] = FieldValue.serverTimestamp()
             }
@@ -350,20 +864,14 @@ class YacineRepository(
         val uid = requireUserId()
         val path = "orders/$orderId/messages"
         val baseCol = db.collection("orders").document(orderId).collection("messages")
-        val query = if (isAdmin) {
-            baseCol
-        } else {
-            baseCol.whereEqualTo("orderOwnerUid", uid)
-        }
+        val query = if (isAdmin) baseCol else baseCol.whereEqualTo("orderOwnerUid", uid)
         emitAll(
             query.snapshots()
                 .map { snap ->
                     snap.toObjects(OrderMessage::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
                         .sortedBy { it.createdAt?.seconds ?: Long.MAX_VALUE }
                 }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -403,9 +911,7 @@ class YacineRepository(
             db.collection("users").document(uid).collection("devices")
                 .snapshots()
                 .map { snap -> snap.toObjects(CustomerDevice::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -458,12 +964,10 @@ class YacineRepository(
         emitAll(
             db.collection("reviews")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(50)
+                .limit(100)
                 .snapshots()
                 .map { snap -> snap.toObjects(ServiceReview::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -475,16 +979,28 @@ class YacineRepository(
         priceRating: Long,
         cleanlinessRating: Long,
         comment: String,
-        orderId: String? = null
+        orderId: String? = null,
+        technicianUid: String? = null
     ): Result<Unit> {
         val path = "reviews"
         return try {
             val uid = requireUserId()
-            val docRef = db.collection("reviews").document()
-            // NOTE: firestore.rules forbids replyText on review creation
+            val cleanOrderId = orderId?.trim()?.replace(Regex("[^a-zA-Z0-9_\\-]"), "")?.takeIf { it.isNotBlank() }
+            val docRef = if (cleanOrderId != null) {
+                db.collection("reviews").document("rev_$cleanOrderId")
+            } else {
+                db.collection("reviews").document()
+            }
+            if (cleanOrderId != null) {
+                val existing = docRef.get().await()
+                if (existing.exists()) {
+                    return Result.failure(IllegalStateException("تم تقييم هذا الطلب مسبقاً"))
+                }
+            }
             val payload = mapOf(
                 "userId" to uid,
                 "authorName" to authorName.ifBlank { "عميل ياسين" }.take(60),
+                "technicianUid" to technicianUid?.takeIf { it.isNotBlank() }?.take(128),
                 "rating" to rating.coerceIn(1L, 5L),
                 "qualityRating" to qualityRating.coerceIn(1L, 5L),
                 "speedRating" to speedRating.coerceIn(1L, 5L),
@@ -531,9 +1047,7 @@ class YacineRepository(
             db.collection("inventory")
                 .snapshots()
                 .map { snap -> snap.toObjects(InventoryPart::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.LIST, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.LIST, path, uid) }
         )
     }
 
@@ -586,9 +1100,7 @@ class YacineRepository(
             db.collection("app_config").document("global")
                 .snapshots()
                 .map { snap -> snap.toObject(AppConfig::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
-                .catch { error ->
-                    unwrapAndHandleStreamError(error, OperationType.GET, path, uid)
-                }
+                .catch { error -> unwrapAndHandleStreamError(error, OperationType.GET, path, uid) }
         )
     }
 
@@ -617,19 +1129,15 @@ class YacineRepository(
         val user = auth.currentUser ?: return Result.failure(IllegalStateException("Not signed in"))
         val uid = user.uid
         return try {
-            // Delete devices under users/{uid}/devices
             val devices = db.collection("users").document(uid).collection("devices").get().await()
             devices.documents.forEach { it.reference.delete().await() }
-            // Delete cancelled orders owned by user
             val orders = db.collection("orders").whereEqualTo("userId", uid).get().await()
             orders.documents.forEach { doc ->
                 if (doc.getString("status") == "cancelled") {
                     doc.reference.delete().await()
                 }
             }
-            // Delete user profile doc
             db.collection("users").document(uid).delete().await()
-            // Clear local Room tables
             localDb.pendingOrderDao().clearAll()
             localDb.localDeviceDao().clearAll()
             localDb.localNotificationDao().clearAll()

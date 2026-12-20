@@ -24,6 +24,35 @@ data class UserProfile(
 
 @Keep
 @IgnoreExtraProperties
+data class TechnicianProfile(
+    @DocumentId val id: String = "",
+    val userId: String = "",
+    val displayName: String = "",
+    val phone: String? = null,
+    val photoUrl: String? = null,
+    val specialties: List<String> = emptyList(),
+    val bio: String = "",
+    val experienceYears: Long = 0L,
+    val completedCount: Long = 0L,
+    val available: Boolean = false,
+    val availabilityVerified: Boolean = false,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
+data class BookedSlot(
+    @DocumentId val id: String = "",
+    val scheduledDate: String = "",
+    val timeSlot: String = "",
+    val orderId: String = "",
+    val userId: String = "",
+    @ServerTimestamp val createdAt: Timestamp? = null
+)
+
+@Keep
+@IgnoreExtraProperties
 data class ServiceOrder(
     @DocumentId val id: String = "",
     val orderNumber: String = "",
@@ -31,7 +60,7 @@ data class ServiceOrder(
     val customerName: String = "",
     val customerPhone: String = "",
     val wilaya: String = "37 - تندوف",
-    val commune: String = "تندوف",
+    val commune: String = "تندوف المركز",
     val address: String = "",
     val latitude: Double? = null,
     val longitude: Double? = null,
@@ -41,13 +70,24 @@ data class ServiceOrder(
     val description: String = "",
     val scheduledDate: String = "",
     val timeSlot: String = "",
+    val slotId: String? = null,
     val urgency: String = "normal",
     val couponCode: String? = null,
     val discountPercent: Long = 0L,
     val estimatedMinDzd: Long = 0L,
     val estimatedMaxDzd: Long = 0L,
     val finalPriceDzd: Long = 0L,
-    val status: String = "pending",
+    val quoteAmountDzd: Long = 0L,
+    val quoteNotes: String? = null,
+    val quoteStatus: String = "none", // none | pending | approved | rejected
+    val diagnosisNotes: String? = null,
+    val usedParts: String? = null,
+    val statusHistory: List<String> = emptyList(),
+    val status: String = "pending", // pending | accepted | diagnosing | onway | in_progress | quote_pending | done | rejected | cancelled
+    val rejectionReason: String? = null,
+    val proposedDate: String? = null,
+    val proposedTimeSlot: String? = null,
+    val proposedNote: String? = null,
     val assignedTechName: String = "",
     val assignedTechUid: String? = null,
     val techLat: Double? = null,
@@ -97,6 +137,7 @@ data class ServiceReview(
     @DocumentId val id: String = "",
     val userId: String = "",
     val authorName: String = "",
+    val technicianUid: String? = null,
     val rating: Long = 5L,
     val qualityRating: Long = 5L,
     val speedRating: Long = 5L,

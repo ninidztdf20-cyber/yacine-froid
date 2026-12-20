@@ -32,6 +32,14 @@ service cloud.firestore {
       );
     }
 
+    function isVerifiedTechnician() {
+      return isSignedIn() && exists(/databases/$(database)/documents/technicians/$(request.auth.uid));
+    }
+
+    function isAssignedTechOf(data) {
+      return isVerifiedTechnician() && 'assignedTechUid' in data && data.assignedTechUid == request.auth.uid;
+    }
+
     function isValidUserProfile(data) {
       return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
              data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
@@ -45,6 +53,68 @@ service cloud.firestore {
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 
+    function isValidTechnicianProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             (!('phone' in data) || data.phone == null || (data.phone is string && data.phone.size() <= 25)) &&
+             (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 400)) &&
+             data.specialties is list && data.specialties.size() <= 12 && (data.specialties.size() == 0 || data.specialties[0] is string) &&
+             data.bio is string && data.bio.size() <= 400 &&
+             data.experienceYears is int && data.experienceYears >= 0 && data.experienceYears <= 60 &&
+             data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 100000 &&
+             data.available is bool &&
+             data.availabilityVerified is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookedSlot(data) {
+      return data.scheduledDate is string && data.scheduledDate.size() >= 8 && data.scheduledDate.size() <= 16 &&
+             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+             data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 128 &&
+             data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function optStrOk(data, k, maxLen) {
+      return !(k in data) || data[k] == null || (data[k] is string && data[k].size() <= maxLen);
+    }
+
+    function optIntOk(data, k, maxVal) {
+      return !(k in data) || data[k] == null || (data[k] is int && data[k] >= 0 && data[k] <= maxVal);
+    }
+
+    function optNumOk(data, k) {
+      return !(k in data) || data[k] == null || data[k] is number;
+    }
+
+    function isValidOrderMutableFields(data) {
+      return data.status in ['pending', 'accepted', 'diagnosing', 'onway', 'in_progress', 'quote_pending', 'done', 'rejected', 'cancelled'] &&
+             data.paid is bool &&
+             data.finalPriceDzd is int && data.finalPriceDzd >= 0 && data.finalPriceDzd <= 1000000 &&
+             optIntOk(data, 'quoteAmountDzd', 1000000) &&
+             optStrOk(data, 'quoteNotes', 400) &&
+             (!( 'quoteStatus' in data ) || data.quoteStatus == null || data.quoteStatus in ['none', 'pending', 'approved', 'rejected']) &&
+             optStrOk(data, 'diagnosisNotes', 600) &&
+             optStrOk(data, 'usedParts', 400) &&
+             optStrOk(data, 'rejectionReason', 300) &&
+             optStrOk(data, 'proposedDate', 16) &&
+             optStrOk(data, 'proposedTimeSlot', 40) &&
+             optStrOk(data, 'proposedNote', 300) &&
+             optStrOk(data, 'assignedTechName', 60) &&
+             optStrOk(data, 'assignedTechUid', 128) &&
+             optNumOk(data, 'techLat') &&
+             optNumOk(data, 'techLng') &&
+             optStrOk(data, 'etaText', 40) &&
+             optStrOk(data, 'customerNotes', 300) &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 8 && data.scheduledDate.size() <= 16 &&
+             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+             optStrOk(data, 'slotId', 80) &&
+             (!('statusHistory' in data) || data.statusHistory == null || (data.statusHistory is list && data.statusHistory.size() <= 30)) &&
+             (!('completedAt' in data) || data.completedAt == null || (data.completedAt is timestamp && data.completedAt <= request.time)) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
     function isValidOrder(data) {
       return data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 24 &&
              data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
@@ -52,33 +122,69 @@ service cloud.firestore {
              data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 25 &&
              data.wilaya is string && data.wilaya.size() >= 1 && data.wilaya.size() <= 40 &&
              data.commune is string && data.commune.size() >= 1 && data.commune.size() <= 60 &&
-             (!('address' in data) || data.address == null || (data.address is string && data.address.size() <= 200)) &&
-             (!('latitude' in data) || data.latitude == null || data.latitude is number) &&
-             (!('longitude' in data) || data.longitude == null || data.longitude is number) &&
+             optStrOk(data, 'address', 200) &&
+             optNumOk(data, 'latitude') &&
+             optNumOk(data, 'longitude') &&
              data.deviceType is string && data.deviceType.size() >= 1 && data.deviceType.size() <= 60 &&
              data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 40 &&
              data.faultTitle is string && data.faultTitle.size() >= 1 && data.faultTitle.size() <= 120 &&
-             (!('description' in data) || data.description == null || (data.description is string && data.description.size() <= 500)) &&
-             data.scheduledDate is string && data.scheduledDate.size() >= 8 && data.scheduledDate.size() <= 16 &&
-             data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 40 &&
+             optStrOk(data, 'description', 500) &&
+             optStrOk(data, 'slotId', 80) &&
              data.urgency in ['normal', 'urgent', 'emergency'] &&
-             (!('couponCode' in data) || data.couponCode == null || (data.couponCode is string && data.couponCode.size() <= 24)) &&
+             optStrOk(data, 'couponCode', 24) &&
              data.discountPercent is int && data.discountPercent >= 0 && data.discountPercent <= 50 &&
              data.estimatedMinDzd is int && data.estimatedMinDzd >= 0 && data.estimatedMinDzd <= 1000000 &&
              data.estimatedMaxDzd is int && data.estimatedMaxDzd >= 0 && data.estimatedMaxDzd <= 1000000 &&
-             data.finalPriceDzd is int && data.finalPriceDzd >= 0 && data.finalPriceDzd <= 1000000 &&
-             data.status in ['pending', 'accepted', 'onway', 'done', 'cancelled'] &&
-             (!('assignedTechName' in data) || data.assignedTechName == null || (data.assignedTechName is string && data.assignedTechName.size() <= 60)) &&
-             (!('assignedTechUid' in data) || data.assignedTechUid == null || (data.assignedTechUid is string && data.assignedTechUid.size() <= 128)) &&
-             (!('techLat' in data) || data.techLat == null || data.techLat is number) &&
-             (!('techLng' in data) || data.techLng == null || data.techLng is number) &&
-             (!('etaText' in data) || data.etaText == null || (data.etaText is string && data.etaText.size() <= 40)) &&
-             data.paid is bool &&
-             (!('customerNotes' in data) || data.customerNotes == null || (data.customerNotes is string && data.customerNotes.size() <= 300)) &&
-             (!('warrantyFromOrderId' in data) || data.warrantyFromOrderId == null || (data.warrantyFromOrderId is string && data.warrantyFromOrderId.size() <= 64)) &&
-             (!('completedAt' in data) || data.completedAt == null || (data.completedAt is timestamp && data.completedAt <= request.time)) &&
+             optStrOk(data, 'warrantyFromOrderId', 64) &&
              data.createdAt is timestamp && data.createdAt <= request.time &&
-             data.updatedAt is timestamp && data.updatedAt <= request.time;
+             isValidOrderMutableFields(data);
+    }
+
+    function canAssignedTechUpdateOrder(changed) {
+      return isAssignedTechOf(existing()) &&
+             !(existing().status in ['done', 'cancelled', 'rejected']) &&
+             incoming().paid == existing().paid &&
+             incoming().assignedTechUid == existing().assignedTechUid &&
+             changed.hasOnly([
+               'status', 'diagnosisNotes', 'usedParts', 'quoteAmountDzd', 'quoteNotes',
+               'quoteStatus', 'rejectionReason', 'proposedDate', 'proposedTimeSlot', 'proposedNote',
+               'etaText', 'techLat', 'techLng', 'statusHistory', 'completedAt', 'updatedAt'
+             ]) &&
+             (!changed.hasAny(['quoteStatus']) || incoming().quoteStatus == 'pending') &&
+             (!changed.hasAny(['status']) || incoming().status != 'in_progress' || ('quoteStatus' in existing() && existing().quoteStatus == 'approved'));
+    }
+
+    function canOwnerUpdateOrder(changed) {
+      return existing().userId == request.auth.uid &&
+             !(existing().status in ['done', 'cancelled', 'rejected']) &&
+             (
+               (
+                 changed.hasOnly(['customerNotes', 'status', 'scheduledDate', 'timeSlot', 'slotId', 'statusHistory', 'updatedAt']) &&
+                 (incoming().status == existing().status || incoming().status == 'cancelled')
+               ) ||
+               (
+                 'proposedDate' in existing() && existing().proposedDate != null &&
+                 'proposedTimeSlot' in existing() && existing().proposedTimeSlot != null &&
+                 changed.hasOnly(['scheduledDate', 'timeSlot', 'slotId', 'proposedDate', 'proposedTimeSlot', 'proposedNote', 'status', 'statusHistory', 'updatedAt']) &&
+                 incoming().scheduledDate == existing().proposedDate &&
+                 incoming().timeSlot == existing().proposedTimeSlot &&
+                 incoming().proposedDate == null &&
+                 incoming().proposedTimeSlot == null &&
+                 incoming().proposedNote == null &&
+                 incoming().status == 'accepted'
+               ) ||
+               (
+                 'quoteStatus' in existing() && existing().quoteStatus == 'pending' &&
+                 'quoteAmountDzd' in existing() && existing().quoteAmountDzd > 0 &&
+                 changed.hasOnly(['quoteStatus', 'status', 'statusHistory', 'updatedAt']) &&
+                 incoming().quoteStatus in ['approved', 'rejected'] &&
+                 incoming().status in ['in_progress', 'accepted', 'cancelled', 'quote_pending']
+               )
+             );
+    }
+
+    function canNonAdminUpdateOrder(changed) {
+      return isAdmin() || canAssignedTechUpdateOrder(changed) || canOwnerUpdateOrder(changed);
     }
 
     function isValidOrderMessage(data) {
@@ -108,6 +214,7 @@ service cloud.firestore {
     function isValidReview(data) {
       return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
              data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+             (!('technicianUid' in data) || data.technicianUid == null || (data.technicianUid is string && data.technicianUid.size() <= 128)) &&
              data.rating is int && data.rating >= 1 && data.rating <= 5 &&
              data.qualityRating is int && data.qualityRating >= 1 && data.qualityRating <= 5 &&
              data.speedRating is int && data.speedRating >= 1 && data.speedRating <= 5 &&
@@ -141,6 +248,33 @@ service cloud.firestore {
     match /admins/{uid} {
       allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
       allow list, create, update, delete: if isAdmin();
+    }
+
+    match /technicians/{techUid} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin() && isValidId(techUid) && isValidTechnicianProfile(incoming());
+      allow delete: if isAdmin() && isValidId(techUid);
+      allow update: if isSignedIn() && isValidId(techUid) &&
+                       isValidTechnicianProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (isAdmin() || (request.auth.uid == techUid &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['available', 'updatedAt'])));
+    }
+
+    match /booked_slots/{slotId} {
+      allow get, list: if isSignedIn();
+      allow create: if isSignedIn() && isValidId(slotId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['scheduledDate', 'timeSlot', 'orderId', 'userId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['scheduledDate', 'timeSlot', 'orderId', 'userId', 'createdAt']) &&
+                       isValidBookedSlot(incoming());
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(slotId) && (
+        isAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        (isVerifiedTechnician() && get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.assignedTechUid == request.auth.uid)
+      );
     }
 
     match /users/{userId} {
@@ -183,30 +317,44 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
-      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && isValidId(orderId) && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin() ||
+        isAssignedTechOf(resource.data)
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid ||
+        isAdmin() ||
+        isAssignedTechOf(resource.data)
+      );
       allow create: if isSignedIn() && isValidId(orderId) &&
                        incoming().userId == request.auth.uid &&
                        incoming().status == 'pending' &&
                        incoming().paid == false &&
+                       incoming().finalPriceDzd == 0 &&
+                       (!('quoteStatus' in incoming()) || incoming().quoteStatus == 'none') &&
+                       (!('quoteAmountDzd' in incoming()) || incoming().quoteAmountDzd == 0) &&
                        incoming().keys().hasAll(['orderNumber', 'userId', 'customerName', 'customerPhone', 'wilaya', 'commune', 'deviceType', 'brand', 'faultTitle', 'scheduledDate', 'timeSlot', 'urgency', 'discountPercent', 'estimatedMinDzd', 'estimatedMaxDzd', 'finalPriceDzd', 'status', 'paid', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['orderNumber', 'userId', 'customerName', 'customerPhone', 'wilaya', 'commune', 'address', 'latitude', 'longitude', 'deviceType', 'brand', 'faultTitle', 'description', 'scheduledDate', 'timeSlot', 'urgency', 'couponCode', 'discountPercent', 'estimatedMinDzd', 'estimatedMaxDzd', 'finalPriceDzd', 'status', 'assignedTechName', 'assignedTechUid', 'techLat', 'techLng', 'etaText', 'paid', 'customerNotes', 'warrantyFromOrderId', 'completedAt', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['orderNumber', 'userId', 'customerName', 'customerPhone', 'wilaya', 'commune', 'address', 'latitude', 'longitude', 'deviceType', 'brand', 'faultTitle', 'description', 'scheduledDate', 'timeSlot', 'slotId', 'urgency', 'couponCode', 'discountPercent', 'estimatedMinDzd', 'estimatedMaxDzd', 'finalPriceDzd', 'quoteAmountDzd', 'quoteNotes', 'quoteStatus', 'diagnosisNotes', 'usedParts', 'statusHistory', 'status', 'assignedTechName', 'assignedTechUid', 'techLat', 'techLng', 'etaText', 'paid', 'customerNotes', 'warrantyFromOrderId', 'completedAt', 'createdAt', 'updatedAt']) &&
                        isValidOrder(incoming());
       allow update: if isSignedIn() && isValidId(orderId) &&
-                       isValidOrder(incoming()) &&
                        incoming().userId == existing().userId &&
                        incoming().createdAt == existing().createdAt &&
-                       (isAdmin() || (
-                         existing().userId == request.auth.uid &&
-                         !(existing().status in ['done', 'cancelled']) &&
-                         incoming().diff(existing()).affectedKeys().hasOnly(['customerNotes', 'status', 'scheduledDate', 'timeSlot', 'updatedAt']) &&
-                         (incoming().status == existing().status || incoming().status == 'cancelled')
-                       ));
-      allow delete: if isSignedIn() && isValidId(orderId) && (isAdmin() || (resource.data.userId == request.auth.uid && resource.data.status == 'cancelled'));
+                       isValidOrderMutableFields(incoming()) &&
+                       canNonAdminUpdateOrder(incoming().diff(existing()).affectedKeys());
+      allow delete: if isSignedIn() && isValidId(orderId) && (isAdmin() || (resource.data.userId == request.auth.uid && resource.data.status in ['cancelled', 'rejected']));
 
       match /messages/{messageId} {
-        allow get: if isSignedIn() && isValidId(orderId) && isValidId(messageId) && (resource.data.orderOwnerUid == request.auth.uid || isAdmin());
-        allow list: if isSignedIn() && (resource.data.orderOwnerUid == request.auth.uid || isAdmin());
+        allow get: if isSignedIn() && isValidId(orderId) && isValidId(messageId) && (
+          resource.data.orderOwnerUid == request.auth.uid ||
+          isAdmin() ||
+          (isVerifiedTechnician() && get(/databases/$(database)/documents/orders/$(orderId)).data.assignedTechUid == request.auth.uid)
+        );
+        allow list: if isSignedIn() && (
+          resource.data.orderOwnerUid == request.auth.uid ||
+          isAdmin() ||
+          (isVerifiedTechnician() && get(/databases/$(database)/documents/orders/$(orderId)).data.assignedTechUid == request.auth.uid)
+        );
         allow create: if isSignedIn() && isValidId(orderId) && isValidId(messageId) &&
                          incoming().senderUid == request.auth.uid &&
                          incoming().keys().hasAll(['orderOwnerUid', 'senderUid', 'senderName', 'senderRole', 'text', 'createdAt']) &&
@@ -216,7 +364,8 @@ service cloud.firestore {
                          ((incoming().senderRole == 'customer' &&
                            get(/databases/$(database)/documents/orders/$(orderId)).data.userId == request.auth.uid &&
                            incoming().orderOwnerUid == request.auth.uid) ||
-                          (incoming().senderRole == 'technician' && isAdmin() &&
+                          (incoming().senderRole == 'technician' &&
+                           (isAdmin() || get(/databases/$(database)/documents/orders/$(orderId)).data.assignedTechUid == request.auth.uid) &&
                            incoming().orderOwnerUid == get(/databases/$(database)/documents/orders/$(orderId)).data.userId));
         allow update, delete: if isAdmin();
       }
@@ -227,8 +376,9 @@ service cloud.firestore {
       allow create: if isSignedIn() && isValidId(reviewId) &&
                        incoming().userId == request.auth.uid &&
                        !('replyText' in incoming()) &&
+                       (!('orderId' in incoming()) || incoming().orderId == null || reviewId == ('rev_' + incoming().orderId)) &&
                        incoming().keys().hasAll(['userId', 'authorName', 'rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['userId', 'authorName', 'rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'replyText', 'orderId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'authorName', 'technicianUid', 'rating', 'qualityRating', 'speedRating', 'priceRating', 'cleanlinessRating', 'comment', 'replyText', 'orderId', 'createdAt', 'updatedAt']) &&
                        isValidReview(incoming());
       allow update: if isSignedIn() && isValidId(reviewId) &&
                        isValidReview(incoming()) &&

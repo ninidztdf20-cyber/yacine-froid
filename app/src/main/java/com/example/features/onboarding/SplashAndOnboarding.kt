@@ -1,374 +1,473 @@
 package com.example.features.onboarding
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.InstallMobile
-import androidx.compose.material.icons.filled.RocketLaunch
-import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.core.AppStrings
-import com.example.ui.theme.BrandGold
-import com.example.ui.theme.BrandGoldLight
-import com.example.ui.theme.BrandNavyDeep
-import com.example.ui.theme.BrandNavyPrimary
 import kotlinx.coroutines.delay
 
+// Exact locked palette matched seamlessly to img_splash_sahara.jpg sky tone
+private val SplashRoyalBlueTop = Color(0xFF062C78)
+private val SplashRoyalBlueMid = Color(0xFF0A3E99)
+private val SplashRoyalBlueBlend = Color(0xFF0A3D94)
+private val SplashGoldPrimary = Color(0xFFE7BD4F)
+private val SplashGoldHighlight = Color(0xFFF9DE88)
+
+private val WelcomeAccentBlue = Color(0xFF1562EA)
+private val WelcomeDeepNavy = Color(0xFF0D2859)
+private val WelcomeTextBlack = Color(0xFF121A26)
+private val WelcomeDotInactive = Color(0xFFD5DEEC)
+
+/**
+ * Écran 1 — Splash Screen (Exact Reference Visual Match)
+ * - Intense royal blue gradient background
+ * - Crisp white house + wrench logo surrounded by a golden arc
+ * - "YACINE" in white, "LDF PRO" in gold
+ * - Exact slogan: "خدمتكم هي سر تميزنا"
+ * - White loading circle animated only during actual initialization delay
+ * - Full-width local Tindouf Saharan landscape (flat-topped plateau mountain, palm trees,
+ *   Saharan houses, dark desert ground) seamlessly blended into the royal blue sky.
+ */
 @Composable
 fun NativeSplashScreen(onFinished: () -> Unit) {
-    val transition = rememberInfiniteTransition(label = "splash")
-    val ringRotation by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing)),
-        label = "ring"
-    )
-    val pulseScale by transition.animateFloat(
-        initialValue = 0.94f,
-        targetValue = 1.06f,
-        animationSpec = infiniteRepeatable(tween(950), RepeatMode.Reverse),
-        label = "pulse"
-    )
+    var isLoading by remember { mutableStateOf(true) }
 
     LaunchedEffect(Unit) {
-        delay(2200L)
+        delay(1800L)
+        isLoading = false
+        delay(180L)
         onFinished()
     }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(BrandNavyDeep, BrandNavyPrimary)))
-            .safeDrawingPadding(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(24.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(168.dp)) {
-                Box(
-                    modifier = Modifier
-                        .size(164.dp)
-                        .rotate(ringRotation)
-                        .border(2.5.dp, Brush.sweepGradient(listOf(BrandGoldLight, Color.Transparent, BrandGold)), CircleShape)
+            .background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.0f to SplashRoyalBlueTop,
+                        0.38f to SplashRoyalBlueMid,
+                        0.68f to SplashRoyalBlueBlend,
+                        1.0f to Color(0xFF041432)
+                    )
                 )
-                Box(
-                    modifier = Modifier
-                        .size(144.dp)
-                        .scale(pulseScale)
-                        .clip(CircleShape)
-                        .border(3.dp, BrandGold, CircleShape)
+            )
+    ) {
+        val landscapeHeight = (maxHeight * 0.44f).coerceAtLeast(220.dp)
+        val logoSize = (minWidth * 0.34f).coerceIn(112.dp, 148.dp)
+
+        // Mandatory Full-Width Local Saharan Landscape (mountain plateau, palms, houses, desert ground)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(landscapeHeight)
+                .align(Alignment.BottomCenter)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_splash_sahara),
+                contentDescription = "مشهد صحراوي لتندوف بجبل وهضبة ونخيل ومنازل صحراوية",
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.BottomCenter,
+                modifier = Modifier.fillMaxSize()
+            )
+            // Seamless top edge fade into the royal blue splash background
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(landscapeHeight * 0.46f)
+                    .align(Alignment.TopCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                SplashRoyalBlueMid,
+                                SplashRoyalBlueMid.copy(alpha = 0.72f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
+        }
+
+        // Upper-center Logo, Brand Typography, Slogan & White Loading Spinner
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = (maxHeight * 0.14f).coerceAtLeast(48.dp), start = 24.dp, end = 24.dp)
+                .align(Alignment.TopCenter),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            YacineHouseWrenchEmblem(size = logoSize)
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Force LTR so "YACINE" (white) and "LDF PRO" (gold) always sit cleanly side-by-side
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_yacine_tech),
-                        contentDescription = "شعار YACINE LDF PRO",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                    Text(
+                        text = "YACINE ",
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontSize = 31.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.2.sp
+                        ),
+                        color = Color.White
+                    )
+                    Text(
+                        text = "LDF PRO",
+                        style = MaterialTheme.typography.headlineLarge.copy(
+                            fontSize = 31.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 1.2.sp
+                        ),
+                        color = SplashGoldPrimary
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(22.dp))
-            Text(
-                text = "YACINE LDF PRO",
-                style = MaterialTheme.typography.headlineLarge,
-                color = BrandGoldLight,
-                fontWeight = FontWeight.Black
-            )
-            Spacer(modifier = Modifier.height(6.dp))
+
+            Spacer(modifier = Modifier.height(8.dp))
+
             Text(
                 text = "خدمتكم هي سر تميزنا",
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White.copy(alpha = 0.9f)
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                color = Color.White.copy(alpha = 0.94f),
+                textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(24.dp))
-            LinearProgressIndicator(
-                color = BrandGoldLight,
-                trackColor = Color.White.copy(alpha = 0.18f),
-                modifier = Modifier
-                    .width(200.dp)
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(4.dp))
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            AnimatedVisibility(visible = isLoading, exit = fadeOut()) {
+                CircularProgressIndicator(
+                    color = Color.White,
+                    trackColor = Color.White.copy(alpha = 0.24f),
+                    strokeWidth = 3.dp,
+                    modifier = Modifier
+                        .size(30.dp)
+                        .testTag("splash_loading_spinner")
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Vector emblem: white house outline + white wrench centered, framed by an elegant golden arc.
+ */
+@Composable
+private fun YacineHouseWrenchEmblem(size: Dp) {
+    Canvas(modifier = Modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val cx = w / 2f
+        val cy = h / 2f
+
+        // Golden sweeping arc around the house emblem
+        val arcInset = w * 0.06f
+        val arcDiameter = w - arcInset * 2f
+        drawArc(
+            brush = Brush.linearGradient(
+                colors = listOf(SplashGoldHighlight, SplashGoldPrimary, Color(0xFFC8982A))
+            ),
+            startAngle = 148f,
+            sweepAngle = 258f,
+            useCenter = false,
+            topLeft = Offset(arcInset, arcInset),
+            size = Size(arcDiameter, arcDiameter),
+            style = Stroke(width = w * 0.055f, cap = StrokeCap.Round)
+        )
+        // Secondary fine inner gold accent arc
+        val innerInset = w * 0.135f
+        val innerDiameter = w - innerInset * 2f
+        drawArc(
+            color = SplashGoldHighlight.copy(alpha = 0.65f),
+            startAngle = 200f,
+            sweepAngle = 120f,
+            useCenter = false,
+            topLeft = Offset(innerInset, innerInset),
+            size = Size(innerDiameter, innerDiameter),
+            style = Stroke(width = w * 0.016f, cap = StrokeCap.Round)
+        )
+
+        // Crisp white house silhouette (roof + walls)
+        val houseStroke = w * 0.068f
+        val roofPath = Path().apply {
+            moveTo(cx - w * 0.29f, cy + h * 0.00f)
+            lineTo(cx, cy - h * 0.25f)
+            lineTo(cx + w * 0.29f, cy + h * 0.00f)
+        }
+        drawPath(
+            path = roofPath,
+            color = Color.White,
+            style = Stroke(width = houseStroke, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+
+        val wallsPath = Path().apply {
+            moveTo(cx - w * 0.20f, cy + h * 0.01f)
+            lineTo(cx - w * 0.20f, cy + h * 0.24f)
+            lineTo(cx + w * 0.20f, cy + h * 0.24f)
+            lineTo(cx + w * 0.20f, cy + h * 0.01f)
+        }
+        drawPath(
+            path = wallsPath,
+            color = Color.White,
+            style = Stroke(width = w * 0.058f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+
+        // Crisp white wrench angled cleanly inside the house
+        rotate(degrees = -42f, pivot = Offset(cx, cy + h * 0.085f)) {
+            val shaftW = w * 0.068f
+            val shaftTop = cy - h * 0.045f
+            val shaftBottom = cy + h * 0.205f
+            drawLine(
+                color = Color.White,
+                start = Offset(cx, shaftTop),
+                end = Offset(cx, shaftBottom),
+                strokeWidth = shaftW,
+                cap = StrokeCap.Round
+            )
+            // Upper open-jaw wrench head
+            drawArc(
+                color = Color.White,
+                startAngle = 305f,
+                sweepAngle = 290f,
+                useCenter = false,
+                topLeft = Offset(cx - w * 0.072f, shaftTop - w * 0.095f),
+                size = Size(w * 0.144f, w * 0.144f),
+                style = Stroke(width = w * 0.046f, cap = StrokeCap.Round)
+            )
+            // Bottom rounded handle collar
+            drawCircle(
+                color = Color.White,
+                radius = w * 0.042f,
+                center = Offset(cx, shaftBottom)
             )
         }
     }
 }
 
-private data class OnboardingSlide(
-    val titleAr: String,
-    val titleFr: String,
-    val bodyAr: String,
-    val bodyFr: String,
-    val quoteAr: String,
-    val icon: ImageVector?,
-    val showYacinePortrait: Boolean = false
-)
-
-private val onboardingSlides = listOf(
-    OnboardingSlide(
-        titleAr = "مرحباً بك في YACINE LDF PRO",
-        titleFr = "Bienvenue sur YACINE LDF PRO",
-        bodyAr = "الرفيق الأول لصيانة جميع أجهزتك المنزلية والتكييف في تندوف بسرعة واحترافية.",
-        bodyFr = "Votre expert électroménager et climatisation à Tindouf avec rapidité et garantie.",
-        quoteAr = "\"خدمتكم هي سر تميزنا — جودة وموثوقية تليق ببيتك في تندوف\"",
-        icon = null,
-        showYacinePortrait = true
-    ),
-    OnboardingSlide(
-        titleAr = "مستويات الولاء والهدايا",
-        titleFr = "Niveaux de Fidélité & Cadeaux",
-        bodyAr = "اكسب 50 نقطة عن كل طلب وارتقِ من البرونزي إلى الماسي VIP مع كوبونات خصم تلقائية.",
-        bodyFr = "Gagnez 50 points par intervention et débloquez des coupons cadeaux automatiques.",
-        quoteAr = "كوبونات تلقائية عند 3 و5 و10 و20 طلباً مكتملاً!",
-        icon = Icons.Default.EmojiEvents
-    ),
-    OnboardingSlide(
-        titleAr = "أدوات التشخيص الذكية",
-        titleFr = "Outils de Diagnostic Intelligents",
-        bodyAr = "استكشف رموز الأعطال (LG, Samsung, Condor, Beko)، احسب استهلاك الكهرباء، واستشر Gemini AI بالصور.",
-        bodyFr = "Codes erreur, calculateurs kWh et assistant diagnostic IA Gemini par texte ou photo.",
-        quoteAr = "تشخيص فوري قبل حتى وصول الفني!",
-        icon = Icons.Default.Build
-    ),
-    OnboardingSlide(
-        titleAr = "طقس تندوف ومواقيت الصلاة",
-        titleFr = "Météo Tindouf & Horaires de Prière",
-        bodyAr = "متابعة حية لحرارة تندوف وتنبيهات موجات الحر لحماية المكيفات، مع مواقيت الصلاة لحظياً.",
-        bodyFr = "Température Tindouf en direct avec alertes chaleur et horaires de prière.",
-        quoteAr = "مصمم خصيصاً لظروف مناخ تندوف الصحراوي",
-        icon = Icons.Default.WbSunny
-    ),
-    OnboardingSlide(
-        titleAr = "أوفلاين وبدون تعقيد",
-        titleFr = "Mode Hors-Ligne & Synchronisation",
-        bodyAr = "يمكنك تسجيل الطلبات وإدارة أجهزتك حتى بدون إنترنت، وتتم المزامنة تلقائياً فور توفر الشبكة.",
-        bodyFr = "Vos réservations hors-ligne sont enregistrées localement et synchronisées dès que possible.",
-        quoteAr = "ضمان رسمي لمدة 30 يوماً مع فاتورة PDF ورمز QR",
-        icon = Icons.Default.InstallMobile
-    ),
-    OnboardingSlide(
-        titleAr = "جاهز للبدء!",
-        titleFr = "Prêt à commencer !",
-        bodyAr = "احجز موعدك القادم خلال ثوانٍ وتابع موقع الفني ومراحل الصيانة مباشرة من هاتفك.",
-        bodyFr = "Réservez en quelques secondes et suivez l'intervention en temps réel.",
-        quoteAr = "دعم مباشر بالواتساب والاتصال على 0669311364",
-        icon = Icons.Default.RocketLaunch
-    )
-)
-
+/**
+ * Écran 2 — Bienvenue chez YACINE LDF PRO (Exact Reference Visual Match)
+ * - Single local photorealistic photo of Yacine (navy uniform, cap, YACINE LDF PRO logo on back)
+ *   repairing an open front-loading washing machine in a bright clean interior.
+ * - Seamless white vertical gradient into the bottom pure white area.
+ * - Exact text hierarchy:
+ *   Large blue: "مرحبا بك في"
+ *   Bold dark navy: "YACINE LDF PRO"
+ *   Two lines black body: "نقدم لك خدمة صيانة منزلية" / "باحترافية في تندوف"
+ * - Large rounded blue button "ابدأ الآن" with arrow.
+ * - 4 static visual progress dots (1st blue, 3 light gray; non-interactive).
+ */
 @Composable
 fun OnboardingScreen(
     language: String,
     onComplete: () -> Unit
 ) {
-    var index by remember { mutableIntStateOf(0) }
-    val slide = onboardingSlides[index]
-    val progress = (index + 1).toFloat() / onboardingSlides.size.toFloat()
-
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(BrandNavyDeep, BrandNavyPrimary)))
-            .safeDrawingPadding()
-            .padding(20.dp)
+            .background(Color.White)
     ) {
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${index + 1} / ${onboardingSlides.size}",
-                    color = BrandGoldLight,
-                    style = MaterialTheme.typography.labelLarge
-                )
-                TextButton(
-                    onClick = onComplete,
-                    modifier = Modifier.testTag("onboarding_skip_button")
-                ) {
-                    Text(AppStrings.tr(language, "تخطي", "Passer"), color = Color.White)
-                }
-            }
+        val photoHeight = maxHeight * 0.59f
 
-            LinearProgressIndicator(
-                progress = { progress },
-                color = BrandGoldLight,
-                trackColor = Color.White.copy(alpha = 0.2f),
+        // Upper single photorealistic Yacine photograph
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(photoHeight)
+                .align(Alignment.TopCenter)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.img_yacine_uniform),
+                contentDescription = "ياسين يقوم بصيانة غسالة مفتوحة بملابس العمل الرسمية",
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            )
+            // Smooth white gradient transition into lower white text area
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(4.dp))
+                    .height(photoHeight * 0.36f)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.55f),
+                                Color.White
+                            )
+                        )
+                    )
+            )
+        }
+
+        // Bottom crisp white section — exact locked hierarchy
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(Color.White)
+                .navigationBarsPadding()
+                .padding(horizontal = 28.dp)
+                .padding(top = 6.dp, bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "مرحبا بك في",
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    lineHeight = 34.sp
+                ),
+                color = WelcomeAccentBlue,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
 
-            AnimatedContent(targetState = slide, label = "onboarding_slide") { current ->
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
+            Spacer(modifier = Modifier.height(2.dp))
+
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = "YACINE LDF PRO",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 26.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.8.sp,
+                        lineHeight = 32.sp
+                    ),
+                    color = WelcomeDeepNavy,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    if (current.showYacinePortrait) {
-                        Image(
-                            painter = painterResource(id = R.drawable.img_yacine_tech),
-                            contentDescription = "الفني ياسين",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(170.dp)
-                                .clip(CircleShape)
-                                .border(3.dp, BrandGoldLight, CircleShape)
-                        )
-                    } else if (current.icon != null) {
-                        Box(
-                            modifier = Modifier
-                                .size(140.dp)
-                                .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.12f))
-                                .border(2.dp, BrandGoldLight, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = current.icon,
-                                contentDescription = null,
-                                tint = BrandGoldLight,
-                                modifier = Modifier.size(64.dp)
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = AppStrings.tr(language, current.titleAr, current.titleFr),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        text = AppStrings.tr(language, current.bodyAr, current.bodyFr),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = Color.White.copy(alpha = 0.9f),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Card(
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.12f))
-                    ) {
-                        Text(
-                            text = current.quoteAr,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = BrandGoldLight,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
-                }
+                )
             }
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    onboardingSlides.indices.forEach { i ->
-                        Box(
-                            modifier = Modifier
-                                .height(8.dp)
-                                .width(if (i == index) 24.dp else 8.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(if (i == index) BrandGoldLight else Color.White.copy(alpha = 0.35f))
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(18.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    if (index > 0) {
-                        OutlinedButton(
-                            onClick = { index-- },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(50.dp)
-                        ) {
-                            Text(AppStrings.tr(language, "السابق", "Précédent"))
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            if (index < onboardingSlides.lastIndex) index++ else onComplete()
-                        },
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = BrandGoldLight,
-                            contentColor = BrandNavyDeep
-                        ),
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Text(
+                text = "نقدم لك خدمة صيانة منزلية\nباحترافية في تندوف",
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 26.sp
+                ),
+                color = WelcomeTextBlack,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(26.dp))
+
+            Button(
+                onClick = onComplete,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = WelcomeAccentBlue,
+                    contentColor = Color.White
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .shadow(
+                        elevation = 10.dp,
+                        shape = RoundedCornerShape(16.dp),
+                        ambientColor = WelcomeAccentBlue.copy(alpha = 0.35f),
+                        spotColor = WelcomeAccentBlue.copy(alpha = 0.35f)
+                    )
+                    .testTag("welcome_start_button")
+            ) {
+                Text(
+                    text = "ابدأ الآن",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(22.dp))
+
+            // 4 static visual indicator dots (non-interactive)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(4) { index ->
+                    val isFirst = index == 0
+                    Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp)
-                            .testTag("onboarding_next_button")
-                    ) {
-                        Text(
-                            text = if (index < onboardingSlides.lastIndex) {
-                                AppStrings.tr(language, "التالي", "Suivant")
-                            } else {
-                                AppStrings.tr(language, "لنبدأ!", "Commencer !")
-                            },
-                            fontWeight = FontWeight.Black
-                        )
-                    }
+                            .height(7.dp)
+                            .width(if (isFirst) 22.dp else 7.dp)
+                            .clip(CircleShape)
+                            .background(if (isFirst) WelcomeAccentBlue else WelcomeDotInactive)
+                    )
                 }
             }
         }

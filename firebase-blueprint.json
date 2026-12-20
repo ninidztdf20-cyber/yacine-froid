@@ -18,9 +18,42 @@
       },
       "required": ["userId", "displayName", "referralCode", "loyaltyPoints", "streakDays", "vipMember", "createdAt", "updatedAt"]
     },
+    "TechnicianProfile": {
+      "title": "TechnicianProfile",
+      "description": "Verified technician profile with specialties, authorized contact info, and admin-verified availability",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phone": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "specialties": { "type": "array" },
+        "bio": { "type": "string" },
+        "experienceYears": { "type": "integer" },
+        "completedCount": { "type": "integer" },
+        "available": { "type": "boolean" },
+        "availabilityVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "specialties", "bio", "experienceYears", "completedCount", "available", "availabilityVerified", "createdAt", "updatedAt"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Server-side slot lock preventing double bookings for the same date and time slot",
+      "type": "object",
+      "properties": {
+        "scheduledDate": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "orderId": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scheduledDate", "timeSlot", "orderId", "userId", "createdAt"]
+    },
     "ServiceOrder": {
       "title": "ServiceOrder",
-      "description": "Home appliance repair service booking and live tracking order",
+      "description": "Home appliance repair service booking, quotes, diagnosis, and live tracking order",
       "type": "object",
       "properties": {
         "orderNumber": { "type": "string" },
@@ -38,13 +71,20 @@
         "description": { "type": "string" },
         "scheduledDate": { "type": "string" },
         "timeSlot": { "type": "string" },
+        "slotId": { "type": "string" },
         "urgency": { "type": "string", "enum": ["normal", "urgent", "emergency"] },
         "couponCode": { "type": "string" },
         "discountPercent": { "type": "integer" },
         "estimatedMinDzd": { "type": "integer" },
         "estimatedMaxDzd": { "type": "integer" },
         "finalPriceDzd": { "type": "integer" },
-        "status": { "type": "string", "enum": ["pending", "accepted", "onway", "done", "cancelled"] },
+        "quoteAmountDzd": { "type": "integer" },
+        "quoteNotes": { "type": "string" },
+        "quoteStatus": { "type": "string", "enum": ["none", "pending", "approved", "rejected"] },
+        "diagnosisNotes": { "type": "string" },
+        "usedParts": { "type": "string" },
+        "statusHistory": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "onway", "in_progress", "quote_pending", "done", "cancelled"] },
         "assignedTechName": { "type": "string" },
         "assignedTechUid": { "type": "string" },
         "techLat": { "type": "number" },
@@ -95,11 +135,12 @@
     },
     "ServiceReview": {
       "title": "ServiceReview",
-      "description": "Customer service review with multi-dimensional ratings",
+      "description": "Authentic customer service review linked optionally to an order and verified technician",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
         "authorName": { "type": "string" },
+        "technicianUid": { "type": "string" },
         "rating": { "type": "integer" },
         "qualityRating": { "type": "integer" },
         "speedRating": { "type": "integer" },
@@ -150,6 +191,14 @@
     "/users/{userId}/devices/{deviceId}": {
       "schema": { "$ref": "#/entities/CustomerDevice" },
       "description": "Customer registered appliances"
+    },
+    "/technicians/{techUid}": {
+      "schema": { "$ref": "#/entities/TechnicianProfile" },
+      "description": "Admin-verified technician profiles and availability"
+    },
+    "/booked_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Atomic slot lock preventing double bookings"
     },
     "/orders/{orderId}": {
       "schema": { "$ref": "#/entities/ServiceOrder" },

@@ -39,9 +39,29 @@ object HardwareHelpers {
         runCatching { context.startActivity(intent) }
     }
 
+    fun dialPhone(context: Context, phone: String) {
+        val cleaned = phone.trim().replace(Regex("[^0-9+]"), "")
+        if (cleaned.isBlank()) return
+        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$cleaned")).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+
     fun openWhatsApp(context: Context, message: String) {
+        openWhatsAppToPhone(context, WHATSAPP_NUMBER, message)
+    }
+
+    fun openWhatsAppToPhone(context: Context, rawPhone: String, message: String) {
+        val digits = rawPhone.replace(Regex("[^0-9]"), "")
+        val normalized = when {
+            digits.startsWith("213") -> digits
+            digits.startsWith("0") && digits.length == 10 -> "213" + digits.drop(1)
+            digits.isNotBlank() -> digits
+            else -> WHATSAPP_NUMBER
+        }
         val encoded = URLEncoder.encode(message, "UTF-8")
-        val uri = Uri.parse("https://wa.me/$WHATSAPP_NUMBER?text=$encoded")
+        val uri = Uri.parse("https://wa.me/$normalized?text=$encoded")
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

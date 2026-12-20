@@ -22,8 +22,15 @@ object AppStrings {
     val navHome = LocalizedText("الرئيسية", "Accueil")
     val navServices = LocalizedText("الخدمات", "Services")
     val navOrders = LocalizedText("طلباتي", "Commandes")
+    val navNotifications = LocalizedText("الإشعارات", "Alertes")
     val navReviews = LocalizedText("التقييمات", "Avis")
     val navAccount = LocalizedText("حسابي", "Compte")
+
+    val proNavHome = LocalizedText("الرئيسية", "Tableau")
+    val proNavOrders = LocalizedText("الطلبات", "Demandes")
+    val proNavSchedule = LocalizedText("المواعيد", "Agenda")
+    val proNavClients = LocalizedText("العملاء", "Clients")
+    val proNavMore = LocalizedText("المزيد", "Plus")
 
     val offlineBanner = LocalizedText(
         "أنت غير متصل بالإنترنت — يتم حفظ الطلبات محلياً ومزامنتها تلقائياً",

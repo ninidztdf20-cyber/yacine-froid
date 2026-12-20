@@ -76,6 +76,22 @@ object ServiceCatalog {
             )
         ),
         ServiceCategory(
+            id = "freezer",
+            titleAr = "المجمدات",
+            titleFr = "Congélateurs",
+            descriptionAr = "صيانة المجمدات الأفقية والعمودية، شحن الغاز، الثيرموستات وإذابة الجليد",
+            descriptionFr = "Congélateurs coffre et armoire, recharge gaz, thermostat et dégivrage",
+            keywords = listOf("مجمد", "كونجيلاتور", "تجميد", "ثلاجة", "ثلج", "congel", "congélateur"),
+            minDzd = 2000L,
+            maxDzd = 8500L,
+            subServices = listOf(
+                SubServiceItem("fz_gas", "شحن غاز المجمد ومعالجة التسرب", "Recharge gaz congélateur", 3500, 6500, "60 دقيقة"),
+                SubServiceItem("fz_thermo", "تبديل الثيرموستات وحساس الحرارة", "Thermostat & sonde", 2000, 3800, "45 دقيقة"),
+                SubServiceItem("fz_comp", "فحص وتبديل ضاغط التجميد", "Compresseur congélateur", 6500, 14000, "2 ساعة"),
+                SubServiceItem("fz_seal", "تبديل جوان الغطاء لعزل أفضل", "Joint d'étanchéité", 2000, 4200, "40 دقيقة")
+            )
+        ),
+        ServiceCategory(
             id = "washer",
             titleAr = "الغسالات الأوتوماتيك",
             titleFr = "Machines à laver",
@@ -131,11 +147,11 @@ object ServiceCatalog {
         ),
         ServiceCategory(
             id = "preventive",
-            titleAr = "الصيانة الوقائية والسنوية",
-            titleFr = "Maintenance Préventive",
+            titleAr = "أجهزة أخرى وصيانة وقائية",
+            titleFr = "Autres & Maintenance",
             descriptionAr = "عقود الصيانة السنوية في تندوف لحماية أجهزتك من الحرارة والغبار",
             descriptionFr = "Contrats annuels Tindouf contre chaleur et poussière",
-            keywords = listOf("صيانة", "وقاية", "عقد", "فحص", "تنظيف", "اشتراك", "سنوي", "maintenance", "contrat"),
+            keywords = listOf("صيانة", "وقاية", "عقد", "فحص", "تنظيف", "اشتراك", "سنوي", "أخرى", "autres", "maintenance", "contrat"),
             minDzd = 2000L,
             maxDzd = 12000L,
             subServices = listOf(
