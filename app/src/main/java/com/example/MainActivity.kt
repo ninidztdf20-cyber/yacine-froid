@@ -17,6 +17,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LightMode
@@ -52,6 +54,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
@@ -89,6 +92,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -115,6 +119,7 @@ import com.example.domain.UiState
 import com.example.features.CloudSessionViewModel
 import com.example.features.MainViewModel
 import com.example.features.account.AccountScreen
+import com.example.features.auth.PremiumLoginScreen
 import com.example.features.auth.attemptAutoSignIn
 import com.example.features.auth.signOutUser
 import com.example.features.devices.AiDiagnosticSheet
@@ -164,7 +169,8 @@ private enum class AppRoute {
     TECHNICIANS_LIST,
     TECHNICIAN_PROFILE,
     TECH_WORKSPACE,
-    ADMIN_DASHBOARD
+    ADMIN_DASHBOARD,
+    LOGIN
 }
 
 class MainActivity : ComponentActivity() {
@@ -321,11 +327,18 @@ private fun MainAppShell(
     var route by remember {
         mutableStateOf(if (initialAction == "com.example.ACTION_OPEN_BOOKING") AppRoute.BOOKING else AppRoute.MAIN_TABS)
     }
+    var previousRouteBeforeLogin by remember { mutableStateOf(AppRoute.MAIN_TABS) }
     var selectedTab by remember { mutableIntStateOf(0) }
     var adminInitialTab by remember { mutableIntStateOf(0) }
 
+    fun openLoginScreen() {
+        previousRouteBeforeLogin = route
+        route = AppRoute.LOGIN
+    }
+
     var showEmergencySheet by remember { mutableStateOf(initialAction == "com.example.ACTION_OPEN_EMERGENCY") }
     var showAddressPickerDialog by remember { mutableStateOf(false) }
+    var showContactMenu by remember { mutableStateOf(false) }
     var activeToolSheet by remember { mutableStateOf<QuickToolDestination?>(null) }
     var showNotificationsSheet by remember { mutableStateOf(false) }
     var showConfetti by remember { mutableStateOf(false) }
@@ -385,6 +398,7 @@ private fun MainAppShell(
             route = when (route) {
                 AppRoute.TECHNICIAN_PROFILE -> AppRoute.TECHNICIANS_LIST
                 AppRoute.BOOKING_CONFIRMATION -> AppRoute.MAIN_TABS
+                AppRoute.LOGIN -> previousRouteBeforeLogin
                 else -> AppRoute.MAIN_TABS
             }
         }
@@ -413,17 +427,25 @@ private fun MainAppShell(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 if (route == AppRoute.MAIN_TABS) {
+                    val currentLocationText = prefs.defaultAddress
+                        .ifBlank { prefs.savedAddresses.firstOrNull().orEmpty() }
+                        .ifBlank { AppStrings.tr(prefs.language, "تندوف، الجزائر", "Tindouf, Algérie") }
                     val greetName = (userProfile?.displayName ?: displayName).trim().substringBefore(" ")
                     val subtitle = if (isSignedIn && greetName.isNotBlank()) {
-                        AppStrings.tr(prefs.language, "مرحباً، $greetName • تندوف", "Bonjour, $greetName • Tindouf")
+                        AppStrings.tr(prefs.language, "مرحباً، $greetName • خدمتكم هي سر تميزنا", "Bonjour, $greetName • Votre confort")
                     } else {
-                        AppStrings.tr(prefs.language, "خدمتكم هي سر تميزنا • تندوف", "Votre confort, notre excellence • Tindouf")
+                        AppStrings.tr(prefs.language, "خدمتكم هي سر تميزنا", "Votre confort, notre excellence")
                     }
                     com.example.core.ui.CurvedBrandHeader(
                         title = "YACINE LDF PRO",
                         subtitle = subtitle,
                         logoRes = R.drawable.yacine_pro_icon_fg,
-                        showBottomCurve = selectedTab == 0
+                        showBottomCurve = selectedTab == 0,
+                        locationLabel = if (selectedTab == 0) currentLocationText else null,
+                        locationActionLabel = if (selectedTab == 0) AppStrings.tr(prefs.language, "تعديل", "Modifier") else null,
+                        onLocationClick = if (selectedTab == 0) {
+                            { showAddressPickerDialog = true }
+                        } else null
                     ) {
                         IconButton(
                             onClick = { selectedTab = 3 },
@@ -469,38 +491,77 @@ private fun MainAppShell(
             },
             bottomBar = {
                 if (route == AppRoute.MAIN_TABS) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        androidx.compose.material3.HorizontalDivider(
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 0.dp
-                        ) {
-                            navItems.forEachIndexed { idx, (label, icon) ->
-                                NavigationBarItem(
-                                    selected = selectedTab == idx,
-                                    onClick = { selectedTab = idx },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                    ),
-                                    icon = {
-                                        if (idx == 3 && unreadCount > 0) {
-                                            BadgedBox(badge = { Badge { Text(unreadCount.toString()) } }) {
-                                                Icon(icon, contentDescription = label)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shadowElevation = 8.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            androidx.compose.material3.HorizontalDivider(
+                                thickness = 0.6.dp,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                tonalElevation = 0.dp
+                            ) {
+                                navItems.forEachIndexed { idx, (label, icon) ->
+                                    val selected = selectedTab == idx
+                                    NavigationBarItem(
+                                        selected = selected,
+                                        onClick = {
+                                            showContactMenu = false
+                                            selectedTab = idx
+                                        },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            selectedIconColor = BrandBluePrimary,
+                                            selectedTextColor = BrandBluePrimary,
+                                            indicatorColor = BrandBlueSoft,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        ),
+                                        icon = {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                // Restrained gold active indicator pill above selected destination
+                                                androidx.compose.animation.AnimatedVisibility(
+                                                    visible = selected,
+                                                    enter = androidx.compose.animation.scaleIn(tween(180)) + fadeIn(tween(160)),
+                                                    exit = androidx.compose.animation.scaleOut(tween(140)) + fadeOut(tween(120))
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .padding(bottom = 3.dp)
+                                                            .size(width = 18.dp, height = 2.5.dp)
+                                                            .clip(RoundedCornerShape(999.dp))
+                                                            .background(com.example.ui.theme.LoginGold)
+                                                    )
+                                                }
+                                                if (idx == 3 && unreadCount > 0) {
+                                                    BadgedBox(
+                                                        badge = {
+                                                            Badge(containerColor = BrandGold, contentColor = BrandBlueDeep) {
+                                                                Text(unreadCount.toString(), fontWeight = FontWeight.Bold)
+                                                            }
+                                                        }
+                                                    ) {
+                                                        Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
+                                                    }
+                                                } else {
+                                                    Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
+                                                }
                                             }
-                                        } else {
-                                            Icon(icon, contentDescription = label)
-                                        }
-                                    },
-                                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                    modifier = Modifier.testTag("bottom_nav_$idx")
-                                )
+                                        },
+                                        label = {
+                                            Text(
+                                                text = label,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        },
+                                        modifier = Modifier.testTag("bottom_nav_$idx")
+                                    )
+                                }
                             }
                         }
                     }
@@ -508,19 +569,105 @@ private fun MainAppShell(
             },
             floatingActionButton = {
                 if (route == AppRoute.MAIN_TABS && selectedTab == 0) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.End) {
-                        SmallFloatingActionButton(
-                            onClick = { HardwareHelpers.dialYacine(context) },
-                            containerColor = BrandBluePrimary,
-                            contentColor = Color.White,
-                            modifier = Modifier.testTag("fab_call_yacine")
-                        ) { Icon(Icons.Default.Call, contentDescription = "اتصال بياسين") }
+                    val animEnabled = com.example.core.ui.rememberAnimationsEnabled()
+                    val fabRotation by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (showContactMenu) 90f else 0f,
+                        animationSpec = tween(durationMillis = if (animEnabled) 220 else 0, easing = FastOutSlowInEasing),
+                        label = "contact_fab_rotate"
+                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        AnimatedVisibility(
+                            visible = showContactMenu,
+                            enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(tween(220)) { it / 3 },
+                            exit = fadeOut(tween(140)) + androidx.compose.animation.slideOutVertically(tween(160)) { it / 3 }
+                        ) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalAlignment = Alignment.End
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = BrandBluePrimary,
+                                    shadowElevation = 6.dp,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable {
+                                            showContactMenu = false
+                                            HardwareHelpers.dialYacine(context)
+                                        }
+                                        .testTag("fab_call_yacine")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Call,
+                                            contentDescription = AppStrings.tr(prefs.language, "اتصال مباشر", "Appeler"),
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = AppStrings.tr(prefs.language, "اتصال: 0669311364", "Appeler"),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = WhatsAppGreen,
+                                    shadowElevation = 6.dp,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable {
+                                            showContactMenu = false
+                                            HardwareHelpers.openWhatsApp(context, "السلام عليكم ياسين، أحتاج مساعدة في صيانة جهاز بتندوف.")
+                                        }
+                                        .testTag("fab_whatsapp_yacine")
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Chat,
+                                            contentDescription = AppStrings.tr(prefs.language, "واتساب", "WhatsApp"),
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Text(
+                                            text = AppStrings.tr(prefs.language, "واتساب", "WhatsApp"),
+                                            color = Color.White,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         FloatingActionButton(
-                            onClick = { HardwareHelpers.openWhatsApp(context, "السلام عليكم ياسين، أحتاج مساعدة في صيانة جهاز بتندوف.") },
-                            containerColor = WhatsAppGreen,
+                            onClick = { showContactMenu = !showContactMenu },
+                            containerColor = if (showContactMenu) BrandBlueDeep else BrandBluePrimary,
                             contentColor = Color.White,
-                            modifier = Modifier.testTag("fab_whatsapp_yacine")
-                        ) { Icon(Icons.Default.Chat, contentDescription = "واتساب ياسين") }
+                            shape = CircleShape,
+                            modifier = Modifier
+                                .border(1.dp, com.example.ui.theme.LoginGold.copy(alpha = 0.55f), CircleShape)
+                                .testTag("fab_contact_menu")
+                        ) {
+                            Icon(
+                                imageVector = if (showContactMenu) Icons.Default.Close else Icons.Default.SupportAgent,
+                                contentDescription = AppStrings.tr(prefs.language, "خيارات التواصل السريع", "Contacter"),
+                                modifier = Modifier.graphicsLayer { rotationZ = fabRotation }
+                            )
+                        }
                     }
                 }
             }
@@ -588,6 +735,9 @@ private fun MainAppShell(
                                     technicians = technicians,
                                     orders = myOrders,
                                     reviews = reviews,
+                                    isOrdersLoading = myOrdersUi is UiState.Loading,
+                                    ordersErrorMessage = (myOrdersUi as? UiState.Error)?.message,
+                                    onRetryOrders = { cloudVm?.syncOfflineNow() },
                                     onChangeAddress = { showAddressPickerDialog = true },
                                     onToggleFavorite = { mainVm.toggleFavoriteService(it) },
                                     onOpenEmergency = { showEmergencySheet = true },
@@ -604,7 +754,8 @@ private fun MainAppShell(
                                     },
                                     onOpenQuickTool = { activeToolSheet = it },
                                     onSeeAllReviews = { route = AppRoute.REVIEWS },
-                                    onOpenAllServices = { selectedTab = 1 }
+                                    onOpenAllServices = { selectedTab = 1 },
+                                    onOpenOrders = { selectedTab = 2 }
                                 )
 
                                 1 -> ServicesScreen(
@@ -623,8 +774,9 @@ private fun MainAppShell(
                                     isLoading = myOrdersUi is UiState.Loading,
                                     errorMessage = (myOrdersUi as? UiState.Error)?.message,
                                     onRetry = { cloudVm?.syncOfflineNow() },
-                                    onReauth = { selectedTab = 4 },
+                                    onReauth = { openLoginScreen() },
                                     onSignedIn = {},
+                                    onOpenLoginScreen = { openLoginScreen() },
                                     onSyncPending = { cloudVm?.syncOfflineNow() },
                                     onOpenTracking = { order ->
                                         trackingOrderId = order.id
@@ -705,7 +857,8 @@ private fun MainAppShell(
                                                 }
                                             }
                                         }
-                                    }
+                                    },
+                                    onOpenLoginScreen = { openLoginScreen() }
                                 )
                                 }
                             }
@@ -879,7 +1032,8 @@ private fun MainAppShell(
                                     onSignedIn = {},
                                     onAddReview = { author, r, q, s, p, c, msg ->
                                         cloudVm?.addReview(author, r, q, s, p, c, msg, null, null)
-                                    }
+                                    },
+                                    onOpenLoginScreen = { openLoginScreen() }
                                 )
                             }
 
@@ -953,6 +1107,16 @@ private fun MainAppShell(
                                 onSaveAppConfig = { cloudVm?.saveAppConfigAdmin(it) },
                                 onReplyReview = { rid, reply -> cloudVm?.replyReviewAdmin(rid, reply) },
                                 onBack = { route = AppRoute.MAIN_TABS }
+                            )
+
+                            AppRoute.LOGIN -> PremiumLoginScreen(
+                                language = prefs.language,
+                                onSignedIn = {
+                                    route = previousRouteBeforeLogin
+                                },
+                                onBack = {
+                                    route = previousRouteBeforeLogin
+                                }
                             )
                         }
                     }

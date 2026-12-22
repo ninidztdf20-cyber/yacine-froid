@@ -40,6 +40,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.LockReset
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -84,6 +85,7 @@ import com.example.ui.theme.BrandBluePrimary
 import com.example.ui.theme.BrandBlueSoft
 import com.example.ui.theme.BrandGold
 import com.example.ui.theme.EmergencyRed
+import com.example.ui.theme.LoginGold
 
 /**
  * Respects Android's global animator duration scale (reduced-motion accessibility preference).
@@ -752,7 +754,8 @@ fun GoldAccentButton(
 
 /**
  * Curved Royal-Blue & Premium Gold marketplace header matching the reference visual language.
- * Handles edge-to-edge statusBarsPadding cleanly and hosts brand mark, greeting, and actions.
+ * Handles edge-to-edge statusBarsPadding cleanly and hosts brand mark, greeting, actions,
+ * and an optional integrated service-location pill (e.g. "تندوف، الجزائر").
  */
 @Composable
 fun CurvedBrandHeader(
@@ -761,9 +764,22 @@ fun CurvedBrandHeader(
     @DrawableRes logoRes: Int,
     modifier: Modifier = Modifier,
     showBottomCurve: Boolean = true,
+    locationLabel: String? = null,
+    locationActionLabel: String? = null,
+    onLocationClick: (() -> Unit)? = null,
     actions: @Composable () -> Unit = {}
 ) {
     val bgColor = MaterialTheme.colorScheme.background
+    val animEnabled = rememberAnimationsEnabled()
+    var entered by remember { mutableStateOf(!animEnabled) }
+    LaunchedEffect(Unit) { entered = true }
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(durationMillis = if (animEnabled) 320 else 0, easing = FastOutSlowInEasing),
+        label = "header_fade"
+    )
+    val goldAccent = LoginGold
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -775,32 +791,32 @@ fun CurvedBrandHeader(
             .drawBehind {
                 val w = size.width
                 val h = size.height
-                // Subtle golden architectural ring in corner
+                // Restrained decorative geometry
                 drawCircle(
-                    color = BrandGold.copy(alpha = 0.16f),
-                    radius = h * 0.95f,
-                    center = Offset(w * 0.08f, h * 0.12f),
-                    style = Stroke(width = 2.dp.toPx())
+                    color = goldAccent.copy(alpha = 0.14f),
+                    radius = h * 0.90f,
+                    center = Offset(w * 0.06f, h * 0.10f),
+                    style = Stroke(width = 1.6.dp.toPx())
                 )
                 drawCircle(
-                    color = Color.White.copy(alpha = 0.06f),
-                    radius = h * 0.72f,
-                    center = Offset(w * 0.94f, h * 0.08f)
+                    color = Color.White.copy(alpha = 0.055f),
+                    radius = h * 0.68f,
+                    center = Offset(w * 0.95f, h * 0.06f)
                 )
                 if (showBottomCurve) {
-                    val curveDepth = 18.dp.toPx()
+                    val curveDepth = 16.dp.toPx()
                     val goldBandPath = Path().apply {
-                        moveTo(0f, h - curveDepth - 3.dp.toPx())
-                        quadraticTo(w * 0.5f, h + 6.dp.toPx(), w, h - curveDepth - 3.dp.toPx())
+                        moveTo(0f, h - curveDepth - 2.5.dp.toPx())
+                        quadraticTo(w * 0.5f, h + 5.dp.toPx(), w, h - curveDepth - 2.5.dp.toPx())
                     }
                     drawPath(
                         path = goldBandPath,
-                        color = BrandGold,
-                        style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                        color = goldAccent,
+                        style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
                     )
                     val bottomCutPath = Path().apply {
                         moveTo(0f, h - curveDepth)
-                        quadraticTo(w * 0.5f, h + 9.dp.toPx(), w, h - curveDepth)
+                        quadraticTo(w * 0.5f, h + 8.dp.toPx(), w, h - curveDepth)
                         lineTo(w, h + 2.dp.toPx())
                         lineTo(0f, h + 2.dp.toPx())
                         close()
@@ -812,50 +828,135 @@ fun CurvedBrandHeader(
             .padding(
                 start = 16.dp,
                 end = 10.dp,
-                top = 12.dp,
-                bottom = if (showBottomCurve) 26.dp else 14.dp
+                top = 10.dp,
+                bottom = if (showBottomCurve) 24.dp else 12.dp
             )
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer { alpha = contentAlpha },
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Image(
-                    painter = painterResource(id = logoRes),
-                    contentDescription = title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .padding(1.dp)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.88f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.White.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.7f)),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Image(
+                                painter = painterResource(id = logoRes),
+                                contentDescription = title,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(30.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        if (title == "YACINE LDF PRO") {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "YACINE",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    text = "LDF PRO",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = goldAccent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.86f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    actions()
                 }
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                actions()
+
+            if (!locationLabel.isNullOrBlank() && onLocationClick != null) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White.copy(alpha = 0.13f),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(end = 6.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(onClick = onLocationClick)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.LocationOn,
+                                contentDescription = null,
+                                tint = goldAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = locationLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (!locationActionLabel.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = locationActionLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = goldAccent,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
             }
         }
     }

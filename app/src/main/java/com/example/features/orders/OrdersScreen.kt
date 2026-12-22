@@ -131,7 +131,8 @@ fun OrdersScreen(
     onRequestWarrantyOrder: (ServiceOrder) -> Unit,
     onSubmitDetailedReview: (ServiceOrder, Long, Long, Long, Long, Long, String) -> Unit,
     observeChat: ((String, String) -> Flow<List<OrderMessage>>)?,
-    onSendChat: ((String, String, String) -> Unit)?
+    onSendChat: ((String, String, String) -> Unit)?,
+    onOpenLoginScreen: () -> Unit = {}
 ) {
     val context = LocalContext.current
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -171,7 +172,11 @@ fun OrdersScreen(
     ) {
         if (!isSignedIn) {
             item {
-                GoogleSignInCard(language = language, onSignedIn = onSignedIn)
+                GoogleSignInCard(
+                    language = language,
+                    onSignedIn = onSignedIn,
+                    onOpenLoginScreen = onOpenLoginScreen
+                )
             }
         }
 

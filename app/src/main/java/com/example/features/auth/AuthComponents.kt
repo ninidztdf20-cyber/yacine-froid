@@ -50,14 +50,124 @@ import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+import android.util.Patterns
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.outlined.Email
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.UserProfileChangeRequest
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+
+/**
+ * Maps FirebaseAuth errors to clear, honest Arabic/French user-facing messages.
+ */
+fun mapAuthErrorToMessage(error: Throwable, language: String = "ar"): String {
+    if (error is FirebaseNetworkException) {
+        return AppStrings.tr(
+            language,
+            "تعذر الاتصال بالخادم. تأكد من اتصال الإنترنت وحاول مجدداً.",
+            "Impossible de contacter le serveur. Vérifiez votre connexion internet."
+        )
+    }
+    if (error is FirebaseAuthException) {
+        return when (error.errorCode) {
+            "ERROR_INVALID_EMAIL" -> AppStrings.tr(
+                language,
+                "صيغة البريد الإلكتروني غير صحيحة.",
+                "Format d'adresse e-mail invalide."
+            )
+            "ERROR_WRONG_PASSWORD",
+            "ERROR_INVALID_CREDENTIAL",
+            "ERROR_USER_NOT_FOUND" -> AppStrings.tr(
+                language,
+                "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+                "Adresse e-mail ou mot de passe incorrect."
+            )
+            "ERROR_EMAIL_ALREADY_IN_USE" -> AppStrings.tr(
+                language,
+                "هذا البريد الإلكتروني مسجل مسبقاً. يمكنك تسجيل الدخول بدلاً من ذلك.",
+                "Cette adresse e-mail est déjà utilisée. Veuillez vous connecter."
+            )
+            "ERROR_WEAK_PASSWORD" -> AppStrings.tr(
+                language,
+                "كلمة المرور ضعيفة، يجب أن تتكون من 6 أحرف على الأقل.",
+                "Mot de passe trop faible (6 caractères minimum)."
+            )
+            "ERROR_USER_DISABLED" -> AppStrings.tr(
+                language,
+                "تم تعطيل هذا الحساب. يرجى التواصل مع خدمة العملاء.",
+                "Ce compte a été désactivé. Contactez le support."
+            )
+            "ERROR_TOO_MANY_REQUESTS" -> AppStrings.tr(
+                language,
+                "محاولات كثيرة متتالية. يرجى الانتظار قليلاً ثم المحاولة مجدداً.",
+                "Trop de tentatives. Veuillez patienter avant de réessayer."
+            )
+            "ERROR_OPERATION_NOT_ALLOWED" -> AppStrings.tr(
+                language,
+                "تسجيل الدخول بالبريد الإلكتروني غير مفعّل حالياً في Firebase. يمكنك المتابعة عبر حساب Google.",
+                "La connexion par e-mail n'est pas encore activée dans Firebase. Utilisez Google."
+            )
+            else -> AppStrings.tr(
+                language,
+                error.localizedMessage ?: "حدث خطأ أثناء المصادقة. حاول مرة أخرى.",
+                error.localizedMessage ?: "Erreur d'authentification. Veuillez réessayer."
+            )
+        }
+    }
+    return AppStrings.tr(
+        language,
+        error.localizedMessage ?: "حدث خطأ غير متوقع. حاول مرة أخرى.",
+        error.localizedMessage ?: "Erreur inattendue. Veuillez réessayer."
+    )
+}
+
+fun isValidEmail(input: String): Boolean =
+    input.isNotBlank() && Patterns.EMAIL_ADDRESS.matcher(input.trim()).matches()
+
+fun looksLikePhoneNumber(input: String): Boolean {
+    val trimmed = input.trim()
+    if (trimmed.isEmpty() || trimmed.contains("@")) return false
+    val digitsOnly = trimmed.replace(Regex("[\\s\\-+()]"), "")
+    return digitsOnly.length >= 6 && digitsOnly.all { it.isDigit() }
+}
+
+suspend fun signInWithEmailPassword(
+    email: String,
+    password: String
+): Result<Unit> = runCatching {
+    Firebase.auth.signInWithEmailAndPassword(email.trim(), password).await()
+    Unit
+}
+
+suspend fun registerWithEmailPassword(
+    fullName: String,
+    email: String,
+    password: String
+): Result<Unit> = runCatching {
+    val result = Firebase.auth.createUserWithEmailAndPassword(email.trim(), password).await()
+    val cleanName = fullName.trim()
+    if (cleanName.isNotEmpty()) {
+        val updates = UserProfileChangeRequest.Builder()
+            .setDisplayName(cleanName)
+            .build()
+        result.user?.updateProfile(updates)?.await()
+    }
+    Unit
+}
+
+suspend fun sendPasswordResetEmailReal(email: String): Result<Unit> = runCatching {
+    Firebase.auth.sendPasswordResetEmail(email.trim()).await()
+    Unit
+}
 
 fun attemptAutoSignIn(
     context: Context,
@@ -164,7 +274,8 @@ fun GoogleSignInCard(
     titleFr: String = "Connectez-vous avec Google pour la synchronisation",
     subtitleAr: String = "لحفظ طلباتك وفواتيرك الرسمية وضمان 30 يوماً ونقاط الولاء والدردشة المباشرة مع الفني.",
     subtitleFr: String = "Pour sauvegarder vos commandes, factures PDF, garantie 30 jours et chat technicien.",
-    onSignedIn: () -> Unit
+    onSignedIn: () -> Unit,
+    onOpenLoginScreen: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -244,6 +355,35 @@ fun GoogleSignInCard(
                     Text(
                         text = AppStrings.tr(language, "تسجيل الدخول عبر Google", "Connexion avec Google"),
                         fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            if (onOpenLoginScreen != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = onOpenLoginScreen,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("open_full_login_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Email,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = AppStrings.tr(language, "تسجيل الدخول بالبريد الإلكتروني", "Connexion par e-mail"),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
                     )
                 }
             }

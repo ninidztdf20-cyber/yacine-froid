@@ -129,7 +129,8 @@ fun AccountScreen(
     onOpenQuickTool: (QuickToolDestination) -> Unit,
     onOpenTechWorkspace: () -> Unit,
     onOpenAdminDashboard: () -> Unit,
-    onDeleteAccountData: () -> Unit
+    onDeleteAccountData: () -> Unit,
+    onOpenLoginScreen: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lang = prefs.language
@@ -230,7 +231,11 @@ fun AccountScreen(
                     onSignedOut = onSignedOut
                 )
             } else {
-                GoogleSignInCard(language = lang, onSignedIn = onSignedIn)
+                GoogleSignInCard(
+                    language = lang,
+                    onSignedIn = onSignedIn,
+                    onOpenLoginScreen = onOpenLoginScreen
+                )
             }
         }
 

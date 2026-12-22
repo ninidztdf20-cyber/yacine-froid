@@ -38,6 +38,16 @@ val WhatsAppGreen = Color(0xFF1DA851)
 
 val CategoryTileBackdrop = Color(0xFFEFF5FF)
 
+// Login Screen Palette Tokens
+val LoginRoyalBlue = Color(0xFF0757D9)
+val LoginDeepNavy = Color(0xFF071B3D)
+val LoginBrightBlue = Color(0xFF2864F5)
+val LoginGold = Color(0xFFD9AD45)
+val LoginFieldBackground = Color(0xFFF7F9FC)
+val LoginTextPrimary = Color(0xFF142238)
+val LoginTextSecondary = Color(0xFF7A8596)
+val LoginBorder = Color(0xFFE0E6EF)
+
 data class AccentPalette(
     val id: String,
     val labelAr: String,

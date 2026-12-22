@@ -48,7 +48,8 @@ fun ReviewsScreen(
     defaultAuthorName: String,
     reviews: List<ServiceReview>,
     onSignedIn: () -> Unit,
-    onAddReview: (String, Long, Long, Long, Long, Long, String) -> Unit
+    onAddReview: (String, Long, Long, Long, Long, Long, String) -> Unit,
+    onOpenLoginScreen: () -> Unit = {}
 ) {
     var authorName by remember(defaultAuthorName) { mutableStateOf(defaultAuthorName) }
     var comment by remember { mutableStateOf("") }
@@ -104,7 +105,8 @@ fun ReviewsScreen(
                     language = language,
                     titleAr = "سجّل الدخول لنشر تقييمك",
                     titleFr = "Connectez-vous pour publier un avis",
-                    onSignedIn = onSignedIn
+                    onSignedIn = onSignedIn,
+                    onOpenLoginScreen = onOpenLoginScreen
                 )
             }
         } else {
