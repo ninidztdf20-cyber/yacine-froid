@@ -2,26 +2,27 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Core Brand Identity — Reference Match (Royal Blue, Deep Navy, Crisp White, Premium Gold)
-val BrandBluePrimary = Color(0xFF0757D9)
-val BrandBlueBright = Color(0xFF3D82F6)
-val BrandBlueDeep = Color(0xFF082B70)
-val BrandBlueSoft = Color(0xFFEFF5FF)
-val BrandBlueTint = Color(0xFFD9E7FF)
+// Core Brand Identity — High-Priority Design Direction (Royal Blue #1565C0, Warm Gold-Orange #D9931F, White, Light Grey #F6F7F9)
+val BrandBluePrimary = Color(0xFF1565C0)
+val BrandBlueBright = Color(0xFF1E88E5)
+val BrandBlueDeep = Color(0xFF0D47A1)
+val BrandBlueSoft = Color(0xFFE8F1FB)
+val BrandBlueTint = Color(0xFFCCE0F7)
 
 // Legacy aliases kept compatible across existing brand components
-val BrandNavyPrimary = Color(0xFF0757D9)
-val BrandNavyDeep = Color(0xFF082B70)
-val BrandGold = Color(0xFFD9A928)
-val BrandGoldLight = Color(0xFFF3DE9C)
-val BrandGoldSoft = Color(0xFFFBF5E5)
+val BrandNavyPrimary = Color(0xFF1565C0)
+val BrandNavyDeep = Color(0xFF0D47A1)
+val BrandGold = Color(0xFFD9931F)
+val BrandGoldLight = Color(0xFFF5D89C)
+val BrandGoldSoft = Color(0xFFFDF4E3)
+val BannerCharcoal = Color(0xFF262B33)
 
-val LightBackground = Color(0xFFF5F7FB)
+val LightBackground = Color(0xFFF6F7F9)
 val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFECF1F9)
-val LightBorder = Color(0xFFE7ECF4)
-val LightTextPrimary = Color(0xFF17243B)
-val LightTextSecondary = Color(0xFF738096)
+val LightSurfaceVariant = Color(0xFFEEF1F5)
+val LightBorder = Color(0xFFE6EAF0)
+val LightTextPrimary = Color(0xFF182230)
+val LightTextSecondary = Color(0xFF6B7686)
 
 val DarkBackground = Color(0xFF050B18)
 val DarkSurface = Color(0xFF0D182D)

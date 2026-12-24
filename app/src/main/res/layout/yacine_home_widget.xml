@@ -23,7 +23,17 @@
         android:layout_marginTop="4dp"
         android:text="خدمتكم هي سر تميزنا • تندوف"
         android:textColor="#FFFFFF"
-        android:textSize="13sp" />
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widget_order_meta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="لا يوجد طلب نشط حالياً"
+        android:textColor="#DCE8FF"
+        android:textSize="11sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

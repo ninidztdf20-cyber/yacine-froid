@@ -82,30 +82,36 @@ fun ConfettiOverlay(
     onFinished: () -> Unit
 ) {
     if (!visible) return
+    val animEnabled = com.example.core.ui.rememberAnimationsEnabled()
     val progress = remember { Animatable(0f) }
     val particles = remember {
-        val colors = listOf(BrandGoldLight, BrandGold, BrandNavyPrimary, WhatsAppGreen, Color(0xFF38BDF8), EmergencyRed)
-        List(45) {
+        val colors = listOf(Color(0xFFF7D47A), BrandGold, Color(0xFFD9931F), Color(0xFFFFE7A3), Color.White, BrandNavyPrimary)
+        List(52) {
             Triple(
                 Random.nextFloat(),
-                Random.nextFloat() * 0.4f + 0.6f,
+                Random.nextFloat() * 0.45f + 0.65f,
                 colors[it % colors.size]
             )
         }
     }
     LaunchedEffect(visible) {
+        if (!animEnabled) {
+            onFinished()
+            return@LaunchedEffect
+        }
         progress.snapTo(0f)
-        progress.animateTo(1f, animationSpec = tween(2100, easing = LinearEasing))
+        progress.animateTo(1f, animationSpec = tween(2200, easing = LinearEasing))
         onFinished()
     }
+    if (!animEnabled) return
     Canvas(modifier = Modifier.fillMaxSize()) {
         val t = progress.value
         particles.forEachIndexed { idx, (xFrac, speed, color) ->
-            val x = xFrac * size.width + sin((t * 10f + idx).toDouble()).toFloat() * 18f
-            val y = (-40f) + t * (size.height + 100f) * speed
+            val x = xFrac * size.width + sin((t * 11f + idx).toDouble()).toFloat() * 20f
+            val y = (-40f) + t * (size.height + 120f) * speed
             drawCircle(
                 color = color.copy(alpha = (1f - t).coerceIn(0f, 1f)),
-                radius = 7f + (idx % 5),
+                radius = 6f + (idx % 6),
                 center = Offset(x, y)
             )
         }

@@ -364,7 +364,7 @@ class YacineRepository(
                 "orderNumber" to draft.orderNumber.take(24),
                 "userId" to uid,
                 "customerName" to draft.customerName.trim().ifBlank { "عميل" }.take(80),
-                "customerPhone" to draft.customerPhone.trim().ifBlank { "0660000000" }.take(25),
+                "customerPhone" to draft.customerPhone.trim().take(25),
                 "wilaya" to draft.wilaya.take(40),
                 "commune" to draft.commune.take(60),
                 "address" to draft.address.take(200),
@@ -1108,11 +1108,28 @@ class YacineRepository(
         val path = "app_config/global"
         return try {
             requireUserId()
+            val cleanApkUrl = config.apkDownloadUrl.trim().take(300).let { url ->
+                if (url.isBlank() || url.startsWith("https://")) url else ""
+            }
+            val cleanTheme = config.seasonalTheme.trim().lowercase().let {
+                if (it in listOf("default", "ramadan", "eid", "summer")) it else "default"
+            }
             val payload = mapOf(
                 "technicianAvailable" to config.technicianAvailable,
                 "ownerNotice" to config.ownerNotice.trim().take(300),
                 "inspectionFeeDzd" to config.inspectionFeeDzd.coerceIn(0L, 50000L),
                 "laborMinDzd" to config.laborMinDzd.coerceIn(0L, 100000L),
+                "latestVersionCode" to config.latestVersionCode.coerceIn(1L, 99999L),
+                "latestVersionName" to config.latestVersionName.trim().take(24).ifBlank { "1.0" },
+                "minSupportedVersionCode" to config.minSupportedVersionCode.coerceIn(1L, 99999L),
+                "updateHighlights" to config.updateHighlights.trim().take(600),
+                "apkDownloadUrl" to cleanApkUrl,
+                "maintenanceMode" to config.maintenanceMode,
+                "maintenanceMessage" to config.maintenanceMessage.trim().take(300),
+                "seasonalTheme" to cleanTheme,
+                "bannerTitleAr" to config.bannerTitleAr.trim().take(120),
+                "bannerOfferAr" to config.bannerOfferAr.trim().take(160),
+                "workingHoursAr" to config.workingHoursAr.trim().take(100),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
             db.collection("app_config").document("global").set(payload).await()

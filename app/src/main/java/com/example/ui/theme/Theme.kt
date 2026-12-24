@@ -39,6 +39,7 @@ fun YacineLdfProTheme(
     themeMode: ThemeMode = ThemeMode.LIGHT,
     accentId: String = "royal_blue",
     useDynamicColor: Boolean = false,
+    seasonalTheme: String = "default",
     typography: androidx.compose.material3.Typography = YacineTypography,
     content: @Composable () -> Unit
 ) {
@@ -48,6 +49,24 @@ fun YacineLdfProTheme(
         ThemeMode.LIGHT -> false
     }
     val accent = AppAccentPalettes.find { it.id == accentId } ?: AppAccentPalettes.first()
+    val seasonalPrimary = when (seasonalTheme.lowercase()) {
+        "ramadan" -> Color(0xFF0F4C5C)
+        "eid" -> Color(0xFF0D6E5E)
+        "summer" -> Color(0xFF0284C7)
+        else -> accent.primary
+    }
+    val seasonalSecondary = when (seasonalTheme.lowercase()) {
+        "ramadan" -> Color(0xFFE0A42B)
+        "eid" -> Color(0xFFD9931F)
+        "summer" -> Color(0xFFF59E0B)
+        else -> accent.secondary
+    }
+    val seasonalPrimaryContainer = when (seasonalTheme.lowercase()) {
+        "ramadan" -> Color(0xFFE0F2F1)
+        "eid" -> Color(0xFFE3F5EE)
+        "summer" -> Color(0xFFE0F2FE)
+        else -> BrandBlueSoft
+    }
     val context = LocalContext.current
     val view = LocalView.current
 
@@ -61,36 +80,36 @@ fun YacineLdfProTheme(
         }
     }
 
-    val targetScheme = if (useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    val targetScheme = if (useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && seasonalTheme == "default") {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else if (darkTheme) {
         darkColorScheme(
-            primary = BrandBlueBright,
+            primary = if (seasonalTheme == "default") Color(0xFF3B82F6) else seasonalPrimary,
             onPrimary = Color.White,
             primaryContainer = Color(0xFF102A5C),
             onPrimaryContainer = Color(0xFFDCE8FF),
-            secondary = BrandGold,
-            onSecondary = DarkBackground,
-            secondaryContainer = Color(0xFF2B2410),
-            onSecondaryContainer = BrandGoldLight,
+            secondary = if (seasonalTheme == "default") Color(0xFFF0B429) else seasonalSecondary,
+            onSecondary = Color(0xFF0A1428),
+            secondaryContainer = Color(0xFF332609),
+            onSecondaryContainer = Color(0xFFFCE39D),
             tertiary = WhatsAppGreen,
-            background = DarkBackground,
-            onBackground = Color(0xFFF1F5F9),
-            surface = DarkSurface,
-            onSurface = Color(0xFFF1F5F9),
-            surfaceVariant = DarkSurfaceVariant,
-            onSurfaceVariant = Color(0xFFA2B2CD),
+            background = Color(0xFF061024),
+            onBackground = Color(0xFFF2F6FC),
+            surface = Color(0xFF0D1D3B),
+            onSurface = Color(0xFFF2F6FC),
+            surfaceVariant = Color(0xFF15294E),
+            onSurfaceVariant = Color(0xFFA8B9D6),
             error = Color(0xFFF87171),
             errorContainer = Color(0xFF450A0A),
-            outline = DarkBorder
+            outline = Color(0xFF253C68)
         )
     } else {
         lightColorScheme(
-            primary = accent.primary,
+            primary = seasonalPrimary,
             onPrimary = Color.White,
-            primaryContainer = BrandBlueSoft,
+            primaryContainer = seasonalPrimaryContainer,
             onPrimaryContainer = accent.primaryDark,
-            secondary = accent.secondary,
+            secondary = seasonalSecondary,
             onSecondary = Color(0xFF1F1600),
             secondaryContainer = BrandGoldSoft,
             onSecondaryContainer = Color(0xFF6B4F00),

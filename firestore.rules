@@ -242,6 +242,17 @@ service cloud.firestore {
              (!('ownerNotice' in data) || data.ownerNotice == null || (data.ownerNotice is string && data.ownerNotice.size() <= 300)) &&
              data.inspectionFeeDzd is int && data.inspectionFeeDzd >= 0 && data.inspectionFeeDzd <= 50000 &&
              data.laborMinDzd is int && data.laborMinDzd >= 0 && data.laborMinDzd <= 100000 &&
+             optIntOk(data, 'latestVersionCode', 99999) &&
+             optStrOk(data, 'latestVersionName', 24) &&
+             optIntOk(data, 'minSupportedVersionCode', 99999) &&
+             optStrOk(data, 'updateHighlights', 600) &&
+             (!('apkDownloadUrl' in data) || data.apkDownloadUrl == null || data.apkDownloadUrl == '' || (data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 300 && data.apkDownloadUrl.matches('^https://.*'))) &&
+             (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
+             optStrOk(data, 'maintenanceMessage', 300) &&
+             (!('seasonalTheme' in data) || data.seasonalTheme == null || data.seasonalTheme in ['default', 'ramadan', 'eid', 'summer']) &&
+             optStrOk(data, 'bannerTitleAr', 120) &&
+             optStrOk(data, 'bannerOfferAr', 160) &&
+             optStrOk(data, 'workingHoursAr', 100) &&
              data.updatedAt is timestamp && data.updatedAt <= request.time;
     }
 

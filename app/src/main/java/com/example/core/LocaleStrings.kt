@@ -4,27 +4,36 @@ import androidx.compose.ui.unit.LayoutDirection
 
 data class LocalizedText(
     val ar: String,
-    val fr: String
+    val fr: String,
+    val dz: String = ar
 ) {
-    fun get(lang: String): String = if (lang == "fr") fr else ar
+    fun get(lang: String): String = when (lang) {
+        "fr" -> fr
+        "dz" -> dz
+        else -> ar
+    }
 }
 
 object AppStrings {
     fun layoutDirection(lang: String): LayoutDirection =
         if (lang == "fr") LayoutDirection.Ltr else LayoutDirection.Rtl
 
-    fun tr(lang: String, ar: String, fr: String): String = if (lang == "fr") fr else ar
+    fun tr(lang: String, ar: String, fr: String, dz: String = ar): String = when (lang) {
+        "fr" -> fr
+        "dz" -> dz
+        else -> ar
+    }
 
     val appName = "YACINE LDF PRO"
-    val slogan = LocalizedText("خدمتكم هي سر تميزنا", "Votre service est notre excellence")
-    val city = LocalizedText("تندوف، الجزائر", "Tindouf, Algérie")
+    val slogan = LocalizedText("خدمتكم هي سر تميزنا", "Votre service est notre excellence", "خدمتكم هي سر تميزنا")
+    val city = LocalizedText("تندوف، الجزائر", "Tindouf, Algérie", "تندوف، الدزاير")
 
-    val navHome = LocalizedText("الرئيسية", "Accueil")
-    val navServices = LocalizedText("الخدمات", "Services")
-    val navOrders = LocalizedText("طلباتي", "Commandes")
-    val navNotifications = LocalizedText("الإشعارات", "Alertes")
-    val navReviews = LocalizedText("التقييمات", "Avis")
-    val navAccount = LocalizedText("حسابي", "Compte")
+    val navHome = LocalizedText("الرئيسية", "Accueil", "الدار")
+    val navServices = LocalizedText("الخدمات", "Services", "الخدمات")
+    val navOrders = LocalizedText("طلباتي", "Commandes", "لي كوموند")
+    val navNotifications = LocalizedText("الإشعارات", "Alertes", "الإشعارات")
+    val navReviews = LocalizedText("التقييمات", "Avis", "الآراء")
+    val navAccount = LocalizedText("حسابي", "Compte", "كونتي")
 
     val proNavHome = LocalizedText("الرئيسية", "Tableau")
     val proNavOrders = LocalizedText("الطلبات", "Demandes")

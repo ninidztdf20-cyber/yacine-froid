@@ -6,7 +6,13 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,8 +31,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
@@ -35,12 +43,15 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudQueue
+import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocalOffer
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.rounded.Call
+import androidx.compose.material.icons.rounded.Chat
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -56,6 +67,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,7 +77,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -76,9 +92,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import coil.compose.SubcomposeAsyncImage
+import com.example.core.ui.GoldGradientBrush
 import com.example.core.ui.ImageErrorPlaceholder
+import com.example.core.ui.depthLevel2
+import com.example.core.ui.depthLevel3
+import com.example.core.ui.rememberAnimationsEnabled
 import com.example.core.AppStrings
 import com.example.core.HardwareHelpers
 import com.example.core.UiMappers
@@ -88,8 +109,10 @@ import com.example.domain.ServiceCatalog
 import com.example.domain.ServiceCategory
 import com.example.domain.SubServiceItem
 import com.example.domain.TechnicianProfile
+import com.example.features.home.lightSweepShimmer
 import com.example.ui.theme.BrandBluePrimary
 import com.example.ui.theme.BrandBlueSoft
+import com.example.ui.theme.BrandGold
 import com.example.ui.theme.EmergencyRed
 import com.example.ui.theme.SuccessGreen
 import com.example.ui.theme.WarningAmber
@@ -306,6 +329,7 @@ fun BookingScreen(
     isOnline: Boolean,
     isSignedIn: Boolean,
     isSubmitting: Boolean,
+    initialDescription: String = "",
     onOpenAiDiagnostic: () -> Unit,
     onSubmitOrder: (draft: PendingOrderEntity, requestedTech: TechnicianProfile?, openWhatsApp: Boolean) -> Unit,
     onBack: () -> Unit
@@ -325,7 +349,7 @@ fun BookingScreen(
     var faultTitle by remember { mutableStateOf(initialSubService?.titleAr ?: selectedCategory.subServices.first().titleAr) }
     var selectedBrand by remember { mutableStateOf(ServiceCatalog.brands.first()) }
     var customBrand by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf(initialDescription) }
     var urgency by remember { mutableStateOf("normal") }
 
     val dateOptions = remember {
@@ -873,8 +897,8 @@ fun BookingScreen(
                         val resolvedBrand = if (selectedBrand.startsWith("أخرى") && customBrand.isNotBlank()) customBrand else selectedBrand
                         val draft = PendingOrderEntity(
                             orderNumber = orderNum,
-                            customerName = customerName.ifBlank { "عميل" },
-                            customerPhone = customerPhone.ifBlank { "0660000000" },
+                            customerName = customerName.trim().ifBlank { "عميل" },
+                            customerPhone = customerPhone.trim(),
                             wilaya = wilaya,
                             commune = commune,
                             address = address.ifBlank { commune },
@@ -908,7 +932,7 @@ fun BookingScreen(
 }
 
 /**
- * Écran 7 — Confirmation de réservation
+ * Écran 7 — Confirmation de réservation (Golden Ticket sliding out)
  */
 @Composable
 fun BookingConfirmationScreen(
@@ -921,73 +945,238 @@ fun BookingConfirmationScreen(
     onOpenOrders: () -> Unit,
     onGoHome: () -> Unit
 ) {
+    val context = LocalContext.current
+    val animEnabled = rememberAnimationsEnabled()
+    val backdropColor = MaterialTheme.colorScheme.background
+
+    var ticketRevealed by remember { mutableStateOf(!animEnabled) }
+    LaunchedEffect(Unit) {
+        if (animEnabled) {
+            ticketRevealed = true
+        }
+    }
+    val slideProgress by animateFloatAsState(
+        targetValue = if (ticketRevealed) 1f else 0f,
+        animationSpec = if (animEnabled) {
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+        } else {
+            tween(0)
+        },
+        label = "golden_ticket_slide"
+    )
+    val ticketAlpha by animateFloatAsState(
+        targetValue = if (ticketRevealed) 1f else 0f,
+        animationSpec = tween(durationMillis = if (animEnabled) 320 else 0, easing = FastOutSlowInEasing),
+        label = "golden_ticket_alpha"
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(22.dp),
+            .background(backdropColor)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Printer slot bar from which the golden ticket slides out
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.76f)
+                .height(8.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            BrandBluePrimary.copy(alpha = 0.25f),
+                            BrandGold.copy(alpha = 0.55f),
+                            BrandBluePrimary.copy(alpha = 0.25f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Sliding Golden Ticket Card
         Surface(
-            shape = CircleShape,
-            color = if (syncedToCloud) SuccessGreen.copy(alpha = 0.12f) else WarningAmber.copy(alpha = 0.14f),
-            border = BorderStroke(
-                1.5.dp,
-                if (syncedToCloud) SuccessGreen.copy(alpha = 0.35f) else WarningAmber.copy(alpha = 0.35f)
-            ),
-            modifier = Modifier.size(84.dp)
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.2.dp, BrandGold.copy(alpha = 0.55f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    alpha = ticketAlpha
+                    translationY = (1f - slideProgress) * -90.dp.toPx()
+                    scaleX = 0.94f + 0.06f * slideProgress
+                    scaleY = 0.94f + 0.06f * slideProgress
+                }
+                .depthLevel3(RoundedCornerShape(24.dp))
+                .testTag("golden_confirmation_ticket")
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = if (syncedToCloud) Icons.Default.CloudDone else Icons.Default.CloudQueue,
-                    contentDescription = null,
-                    tint = if (syncedToCloud) SuccessGreen else WarningAmber,
-                    modifier = Modifier.size(40.dp)
-                )
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Metallic Gold Header Stub with shimmer sweep
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(GoldGradientBrush)
+                        .lightSweepShimmer(enabled = animEnabled)
+                        .padding(horizontal = 20.dp, vertical = 20.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.24f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.55f)),
+                            modifier = Modifier.size(64.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = if (syncedToCloud) Icons.Default.CloudDone else Icons.Default.CloudQueue,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(32.dp)
+                                )
+                            }
+                        }
+                        Text(
+                            text = if (syncedToCloud) AppStrings.tr(language, "تذكرة تأكيد الطلب الذهبية", "Billet doré de confirmation")
+                            else AppStrings.tr(language, "مسودة طلب محفوظة محلياً", "Brouillon enregistré localement"),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White.copy(alpha = 0.94f)
+                        )
+                        Text(
+                            text = if (syncedToCloud) AppStrings.tr(language, "تم إرسال طلب الصيانة بنجاح", "Demande envoyée avec succès")
+                            else AppStrings.tr(language, "تم حفظ طلبك بانتظار المزامنة", "En attente de synchronisation"),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.White,
+                            textAlign = TextAlign.Center
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = Color.White.copy(alpha = 0.92f)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ConfirmationNumber,
+                                    contentDescription = null,
+                                    tint = BrandGold,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = draft.orderNumber,
+                                    color = BrandBluePrimary,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Perforated side notches + dashed golden tear line
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(24.dp)
+                        .background(MaterialTheme.colorScheme.surface)
+                ) {
+                    val cy = size.height / 2f
+                    val notchRadius = 11.dp.toPx()
+                    drawLine(
+                        color = BrandGold.copy(alpha = 0.65f),
+                        start = Offset(notchRadius + 6.dp.toPx(), cy),
+                        end = Offset(size.width - notchRadius - 6.dp.toPx(), cy),
+                        strokeWidth = 1.6.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 10f), 0f)
+                    )
+                    drawCircle(color = backdropColor, radius = notchRadius, center = Offset(0f, cy))
+                    drawCircle(color = backdropColor, radius = notchRadius, center = Offset(size.width, cy))
+                }
+
+                // Ticket Details Body
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text(
+                        text = syncMessage ?: if (syncedToCloud) {
+                            AppStrings.tr(language, "تم حجز الموعد والتحقق منه على الخادم بانتظار تأكيد ياسين.", "Créneau verrouillé sur le serveur en attente de confirmation.")
+                        } else {
+                            AppStrings.tr(language, "ستتم مزامنته تلقائياً فور تسجيل الدخول وتوفر الاتصال.", "Synchronisation automatique dès connexion.")
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    SummaryRow(AppStrings.tr(language, "الجهاز", "Appareil"), "${draft.deviceType} (${draft.brand})")
+                    SummaryRow(AppStrings.tr(language, "العطل", "Panne"), draft.faultTitle)
+                    SummaryRow(AppStrings.tr(language, "العنوان", "Adresse"), "${draft.commune} • ${draft.address}")
+                    SummaryRow(AppStrings.tr(language, "الموعد", "Rendez-vous"), "${draft.scheduledDate} (${draft.timeSlot})")
+                    SummaryRow(AppStrings.tr(language, "التشخيص", "Diagnostic"), AppStrings.tr(language, "0 دج (مجاناً)", "0 DZD (Gratuit)"))
+                    SummaryRow(
+                        AppStrings.tr(language, "الحالة الحقيقية", "État réel"),
+                        if (syncedToCloud) AppStrings.tr(language, "مرسل إلى الخادم (بانتظار التأكيد)", "Confirmé serveur (en attente)")
+                        else AppStrings.tr(language, "مسودة محلية غير مزامنة", "Brouillon local"),
+                        highlight = syncedToCloud
+                    )
+                }
             }
         }
+
         Spacer(modifier = Modifier.height(16.dp))
-        Text(
-            text = if (syncedToCloud) AppStrings.tr(language, "تم إرسال طلب الصيانة بنجاح", "Demande envoyée avec succès")
-            else AppStrings.tr(language, "تم حفظ طلبك كمسودة محلية", "Demande enregistrée localement"),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = syncMessage ?: if (syncedToCloud) AppStrings.tr(language, "تم حجز الموعد والتحقق منه على الخادم بانتظار تأكيد ياسين.", "Créneau verrouillé sur le serveur en attente de confirmation.")
-            else AppStrings.tr(language, "ستتم مزامنته تلقائياً فور تسجيل الدخول وتوفر الاتصال.", "Synchronisation automatique dès connexion."),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Card(
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.fillMaxWidth()
+        // Real direct Call & WhatsApp contact row for this ticket
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SummaryRow(AppStrings.tr(language, "رقم الطلب", "N° demande"), draft.orderNumber, true)
-                SummaryRow(AppStrings.tr(language, "الجهاز", "Appareil"), "${draft.deviceType} (${draft.brand})")
-                SummaryRow(AppStrings.tr(language, "العطل", "Panne"), draft.faultTitle)
-                SummaryRow(AppStrings.tr(language, "العنوان", "Adresse"), "${draft.commune} • ${draft.address}")
-                SummaryRow(AppStrings.tr(language, "الموعد", "Rendez-vous"), "${draft.scheduledDate} (${draft.timeSlot})")
-                SummaryRow(AppStrings.tr(language, "التشخيص", "Diagnostic"), AppStrings.tr(language, "0 دج (مجاناً)", "0 DZD (Gratuit)"))
-                SummaryRow(
-                    AppStrings.tr(language, "الحالة الحقيقية", "État réel"),
-                    if (syncedToCloud) AppStrings.tr(language, "مرسل إلى الخادم (بانتظار التأكيد)", "Confirmé serveur (en attente)")
-                    else AppStrings.tr(language, "مسودة محلية غير مزامنة", "Brouillon local")
-                )
+            OutlinedButton(
+                onClick = { HardwareHelpers.dialYacine(context) },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .testTag("confirmation_call_button")
+            ) {
+                Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(18.dp), tint = BrandBluePrimary)
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(AppStrings.tr(language, "اتصال مباشر", "Appeler"), fontWeight = FontWeight.Bold)
+            }
+            OutlinedButton(
+                onClick = {
+                    val waMsg = "مرحباً ياسين LDF PRO، رقم طلبي: ${draft.orderNumber} (${draft.deviceType} - ${draft.faultTitle}) في ${draft.commune}."
+                    HardwareHelpers.openWhatsApp(context, waMsg)
+                },
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = WhatsAppGreen),
+                border = BorderStroke(1.dp, WhatsAppGreen.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(48.dp)
+                    .testTag("confirmation_whatsapp_button")
+            ) {
+                Icon(Icons.Rounded.Chat, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+                Text("واتساب", fontWeight = FontWeight.Bold)
             }
         }
 
-        Spacer(modifier = Modifier.height(22.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         if (syncedToCloud && !syncedOrderId.isNullOrBlank()) {
             Button(
@@ -996,6 +1185,7 @@ fun BookingConfirmationScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
+                    .depthLevel2(RoundedCornerShape(14.dp))
                     .testTag("confirmation_track_button")
             ) {
                 Text(AppStrings.tr(language, "تتبع التدخل", "Suivre l'intervention"), fontWeight = FontWeight.Bold)
@@ -1008,6 +1198,7 @@ fun BookingConfirmationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(50.dp)
+                .testTag("confirmation_orders_button")
         ) {
             Text(AppStrings.tr(language, "عرض طلباتي", "Mes demandes"), fontWeight = FontWeight.Bold)
         }
@@ -1018,6 +1209,7 @@ fun BookingConfirmationScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp)
+                .testTag("confirmation_home_button")
         ) {
             Text(AppStrings.tr(language, "العودة للرئيسية", "Retour à l'accueil"))
         }

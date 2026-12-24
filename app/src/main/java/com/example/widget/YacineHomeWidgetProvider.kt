@@ -11,6 +11,7 @@ import com.example.MainActivity
 import com.example.R
 import com.example.core.HardwareHelpers
 import com.example.domain.ServiceCatalog
+import com.example.features.updates.AppUpdateAndWidgetStore
 
 class YacineHomeWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -18,19 +19,22 @@ class YacineHomeWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
+        val orderSummary = AppUpdateAndWidgetStore.readWidgetOrderSummary(context)
         val openNow = ServiceCatalog.isWorkingHoursNow()
-        val statusText = if (openNow) {
+        val mainText = orderSummary?.first ?: if (openNow) {
             "متاح الآن في تندوف • 08:00 - 19:00"
         } else {
             "خارج أوقات العمل • خدمة الطوارئ متاحة"
         }
+        val subText = orderSummary?.second ?: "لا يوجد طلب نشط حالياً — اضغط للحجز السريع"
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.yacine_home_widget)
-            views.setTextViewText(R.id.widget_status, statusText)
+            views.setTextViewText(R.id.widget_status, mainText)
+            views.setTextViewText(R.id.widget_order_meta, subText)
 
             val bookIntent = Intent(context, MainActivity::class.java).apply {
-                action = "com.example.ACTION_OPEN_BOOKING"
+                action = if (orderSummary != null) Intent.ACTION_MAIN else "com.example.ACTION_OPEN_BOOKING"
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
             val bookPendingIntent = PendingIntent.getActivity(
@@ -40,6 +44,7 @@ class YacineHomeWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_btn_book, bookPendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_root, bookPendingIntent)
 
             val dialIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${HardwareHelpers.PHONE_DISPLAY}"))
             val dialPendingIntent = PendingIntent.getActivity(

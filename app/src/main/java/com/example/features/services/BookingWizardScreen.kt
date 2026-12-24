@@ -97,6 +97,7 @@ import com.example.core.AppStrings
 import com.example.core.HardwareHelpers
 import com.example.core.UiMappers
 import com.example.core.ui.ImageErrorPlaceholder
+import com.example.core.ui.applianceAccentColor
 import com.example.core.ui.pressScale
 import com.example.core.ui.rememberAnimationsEnabled
 import com.example.data.local.PendingOrderEntity
@@ -150,6 +151,7 @@ fun BookingWizardScreen(
     isOnline: Boolean,
     isSignedIn: Boolean,
     isSubmitting: Boolean,
+    initialDescription: String = "",
     onOpenAiDiagnostic: () -> Unit,
     onSubmitOrder: (draft: PendingOrderEntity, requestedTech: TechnicianProfile?, openWhatsApp: Boolean) -> Unit,
     onBack: () -> Unit
@@ -167,7 +169,7 @@ fun BookingWizardScreen(
     var faultTitle by remember { mutableStateOf(initialSubService?.titleAr ?: selectedCategory.subServices.first().titleAr) }
     var selectedBrand by remember { mutableStateOf(ServiceCatalog.brands.first()) }
     var customBrand by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf(initialDescription) }
 
     var diagPowerOn by remember { mutableStateOf<String?>(null) }
     var diagErrorCode by remember { mutableStateOf("") }
@@ -283,7 +285,7 @@ fun BookingWizardScreen(
         return PendingOrderEntity(
             orderNumber = orderNum,
             customerName = customerName.trim().ifBlank { "عميل" },
-            customerPhone = customerPhone.trim().ifBlank { "0660000000" },
+            customerPhone = customerPhone.trim(),
             wilaya = wilaya,
             commune = commune,
             address = address.trim().ifBlank { commune },
@@ -309,9 +311,24 @@ fun BookingWizardScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        // Refined Header + Discreet Step Progress
+        val animatedCategoryAccent by animateColorAsState(
+            targetValue = applianceAccentColor(selectedCategory.id),
+            animationSpec = tween(durationMillis = if (animEnabled) 280 else 0, easing = FastOutSlowInEasing),
+            label = "booking_cat_accent"
+        )
+        // Refined Header with Dynamic Category Accent + Discreet Step Progress
         Surface(color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .background(
+                            androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                listOf(BrandBluePrimary, animatedCategoryAccent, BrandGold)
+                            )
+                        )
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -327,6 +344,23 @@ fun BookingWizardScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
                     }
+                    Surface(
+                        shape = CircleShape,
+                        color = animatedCategoryAccent.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, animatedCategoryAccent.copy(alpha = 0.4f)),
+                        modifier = Modifier.size(34.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = UiMappers.categoryImageRes(selectedCategory.id)),
+                            contentDescription = selectedCategory.titleAr,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(2.dp)
+                                .clip(CircleShape)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             stepTitles[step],
@@ -336,10 +370,12 @@ fun BookingWizardScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            AppStrings.tr(language, "الخطوة ${step + 1} من $totalSteps • تشخيص 0 دج", "Étape ${step + 1}/$totalSteps • Diag 0 DZD"),
+                            AppStrings.tr(language, "${selectedCategory.titleAr} • الخطوة ${step + 1} من $totalSteps • تشخيص 0 دج", "${selectedCategory.titleFr} • Étape ${step + 1}/$totalSteps • Diag 0 DZD"),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SuccessGreen,
-                            fontWeight = FontWeight.SemiBold
+                            color = animatedCategoryAccent,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -357,7 +393,7 @@ fun BookingWizardScreen(
                             text = lbl,
                             style = MaterialTheme.typography.labelSmall,
                             color = when {
-                                active -> BrandBluePrimary
+                                active -> animatedCategoryAccent
                                 done -> SuccessGreen
                                 else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
                             },
@@ -376,8 +412,8 @@ fun BookingWizardScreen(
                 )
                 LinearProgressIndicator(
                     progress = { animatedProgress },
-                    color = BrandBluePrimary,
-                    trackColor = BrandBlueSoft,
+                    color = animatedCategoryAccent,
+                    trackColor = animatedCategoryAccent.copy(alpha = 0.14f),
                     modifier = Modifier.fillMaxWidth().height(3.5.dp)
                 )
             }

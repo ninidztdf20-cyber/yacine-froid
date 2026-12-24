@@ -1117,8 +1117,20 @@ private fun InventoryCreateCard(onAdd: (InventoryPart) -> Unit) {
 @Composable
 private fun AppConfigEditorCard(appConfig: AppConfig?, onSave: (AppConfig) -> Unit) {
     var available by remember(appConfig) { mutableStateOf(appConfig?.technicianAvailable ?: true) }
+    var maintenance by remember(appConfig) { mutableStateOf(appConfig?.maintenanceMode ?: false) }
+    var maintenanceMsg by remember(appConfig) { mutableStateOf(appConfig?.maintenanceMessage.orEmpty()) }
+    var theme by remember(appConfig) { mutableStateOf(appConfig?.seasonalTheme?.ifBlank { "default" } ?: "default") }
+    var bannerTitle by remember(appConfig) { mutableStateOf(appConfig?.bannerTitleAr.orEmpty()) }
+    var bannerOffer by remember(appConfig) { mutableStateOf(appConfig?.bannerOfferAr.orEmpty()) }
+    var workingHours by remember(appConfig) { mutableStateOf(appConfig?.workingHoursAr.orEmpty()) }
     var notice by remember(appConfig) { mutableStateOf(appConfig?.ownerNotice.orEmpty()) }
     var fee by remember(appConfig) { mutableStateOf((appConfig?.inspectionFeeDzd ?: 0L).toString()) }
+    var laborMin by remember(appConfig) { mutableStateOf((appConfig?.laborMinDzd ?: 0L).toString()) }
+    var latestCode by remember(appConfig) { mutableStateOf((appConfig?.latestVersionCode ?: 1L).toString()) }
+    var latestName by remember(appConfig) { mutableStateOf(appConfig?.latestVersionName?.ifBlank { "1.0" } ?: "1.0") }
+    var minCode by remember(appConfig) { mutableStateOf((appConfig?.minSupportedVersionCode ?: 1L).toString()) }
+    var highlights by remember(appConfig) { mutableStateOf(appConfig?.updateHighlights.orEmpty()) }
+    var apkUrl by remember(appConfig) { mutableStateOf(appConfig?.apkDownloadUrl.orEmpty()) }
 
     Card(shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1130,8 +1142,45 @@ private fun AppConfigEditorCard(appConfig: AppConfig?, onSave: (AppConfig) -> Un
                 }
                 Switch(checked = available, onCheckedChange = { available = it })
             }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("وضع الصيانة (إغلاق مؤقت للعملاء)", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                Switch(checked = maintenance, onCheckedChange = { maintenance = it })
+            }
+            if (maintenance) {
+                OutlinedTextField(value = maintenanceMsg, onValueChange = { maintenanceMsg = it }, label = { Text("رسالة شاشة الصيانة") }, modifier = Modifier.fillMaxWidth())
+            }
+
+            Text("ثيم موسمي عن بُعد:", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("default" to "عادي", "ramadan" to "رمضان", "eid" to "العيد", "summer" to "صيف").forEach { (id, label) ->
+                    FilterChip(
+                        selected = theme == id,
+                        onClick = { theme = id },
+                        label = { Text(label) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            OutlinedTextField(value = bannerTitle, onValueChange = { bannerTitle = it }, label = { Text("عنوان البانر الرئيسي (عن بُعد)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = bannerOffer, onValueChange = { bannerOffer = it }, label = { Text("نص العرض الترويجي / الستوري") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = workingHours, onValueChange = { workingHours = it }, label = { Text("أوقات العمل (مثال: السبت-الخميس 08-19)") }, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(value = notice, onValueChange = { notice = it }, label = { Text("إعلان/تنبيه للزبائن بالرئيسية") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = fee, onValueChange = { fee = it }, label = { Text("رسم المعاينة (دج - 0 للمجاني)") }, modifier = Modifier.fillMaxWidth())
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = fee, onValueChange = { fee = it }, label = { Text("المعاينة (دج)") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = laborMin, onValueChange = { laborMin = it }, label = { Text("أدنى يد عاملة") }, modifier = Modifier.weight(1f))
+            }
+
+            androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            Text("إدارة التحديثات (عن بُعد)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(value = latestCode, onValueChange = { latestCode = it }, label = { Text("رقم الإصدار") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = latestName, onValueChange = { latestName = it }, label = { Text("اسم الإصدار") }, modifier = Modifier.weight(1f))
+                OutlinedTextField(value = minCode, onValueChange = { minCode = it }, label = { Text("أدنى مدعوم") }, modifier = Modifier.weight(1f))
+            }
+            OutlinedTextField(value = highlights, onValueChange = { highlights = it }, label = { Text("ما الجديد (سطر لكل ميزة)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(value = apkUrl, onValueChange = { apkUrl = it }, label = { Text("رابط APK الرسمي (HTTPS فقط)") }, modifier = Modifier.fillMaxWidth())
+
             Button(
                 onClick = {
                     onSave(
@@ -1139,12 +1188,24 @@ private fun AppConfigEditorCard(appConfig: AppConfig?, onSave: (AppConfig) -> Un
                             technicianAvailable = available,
                             ownerNotice = notice,
                             inspectionFeeDzd = fee.toLongOrNull() ?: 0L,
-                            laborMinDzd = 0L
+                            laborMinDzd = laborMin.toLongOrNull() ?: 0L,
+                            latestVersionCode = latestCode.toLongOrNull() ?: 1L,
+                            latestVersionName = latestName.ifBlank { "1.0" },
+                            minSupportedVersionCode = minCode.toLongOrNull() ?: 1L,
+                            updateHighlights = highlights,
+                            apkDownloadUrl = apkUrl,
+                            maintenanceMode = maintenance,
+                            maintenanceMessage = maintenanceMsg,
+                            seasonalTheme = theme,
+                            bannerTitleAr = bannerTitle,
+                            bannerOfferAr = bannerOffer,
+                            workingHoursAr = workingHours
                         )
                     )
                 },
-                shape = RoundedCornerShape(12.dp)
-            ) { Text("نشر الإعدادات", fontWeight = FontWeight.Bold) }
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("نشر التغييرات فوراً بدون تحديث التطبيق", fontWeight = FontWeight.Bold) }
         }
     }
 }

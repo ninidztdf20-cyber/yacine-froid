@@ -181,11 +181,13 @@ fun StatusBadge(
     )
     val icon = UiMappers.statusIcon(status)
     val label = UiMappers.statusLabel(status, language)
-    Surface(
-        shape = RoundedCornerShape(999.dp),
-        color = color.copy(alpha = 0.12f),
-        border = BorderStroke(0.75.dp, color.copy(alpha = 0.30f)),
-        modifier = modifier
+    Box(
+        modifier = modifier.glassSurface(
+            shape = RoundedCornerShape(999.dp),
+            tier = GlassTier.SUBTLE,
+            accentTint = color,
+            borderWidth = 0.85.dp
+        )
     ) {
         AnimatedContent(
             targetState = Triple(status, icon, label),
@@ -196,7 +198,7 @@ fun StatusBadge(
             label = "status_badge_content"
         ) { (_, curIcon, curLabel) ->
             Row(
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -364,15 +366,7 @@ fun EmptyStateCard(
                         .clip(RoundedCornerShape(16.dp))
                 )
             } else {
-                Surface(
-                    shape = CircleShape,
-                    color = BrandBlueSoft,
-                    modifier = Modifier.size(60.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(icon, contentDescription = null, tint = BrandBluePrimary, modifier = Modifier.size(28.dp))
-                    }
-                }
+                IllustratedStateArt(isError = false)
             }
             Text(
                 text = title,
@@ -446,8 +440,10 @@ fun LoadingPlaceholderList(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.fillMaxWidth()
+                border = BorderStroke(0.8.dp, BrandBluePrimary.copy(alpha = 0.08f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .depthLevel1(RoundedCornerShape(18.dp))
             ) {
                 Row(
                     modifier = Modifier.padding(14.dp),
@@ -513,16 +509,7 @@ fun ErrorStateCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Surface(shape = CircleShape, color = accent.copy(alpha = 0.12f), modifier = Modifier.size(48.dp)) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = if (isOffline) Icons.Default.CloudOff else Icons.Default.ErrorOutline,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-            }
+            IllustratedStateArt(isError = !isOffline)
             Text(message, style = MaterialTheme.typography.bodyMedium, color = accent, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium)
             if (!retryLabel.isNullOrBlank() && onRetry != null) {
                 TextButton(onClick = onRetry, modifier = Modifier.height(48.dp)) {
@@ -730,25 +717,42 @@ fun GoldAccentButton(
     leadingIcon: ImageVector? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        interactionSource = interactionSource,
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = BrandGold,
-            contentColor = BrandBlueDeep
-        ),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Box(
         modifier = modifier
             .height(48.dp)
-            .pressScale(interactionSource, pressedScale = 0.975f)
+            .pressScale(interactionSource, pressedScale = 0.96f)
+            .depthLevel2(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                if (enabled) GoldGradientBrush
+                else androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFCBD5E1), Color(0xFF94A3B8)))
+            )
+            .clickable(
+                enabled = enabled,
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(color = Color.White.copy(alpha = 0.35f))
+            ) {
+                haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center
     ) {
-        if (leadingIcon != null) {
-            Icon(leadingIcon, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (leadingIcon != null) {
+                Icon(leadingIcon, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(6.dp))
+            }
+            Text(
+                text,
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -778,42 +782,40 @@ fun CurvedBrandHeader(
         animationSpec = tween(durationMillis = if (animEnabled) 320 else 0, easing = FastOutSlowInEasing),
         label = "header_fade"
     )
-    val goldAccent = LoginGold
+    val goldAccent = BrandGold
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(BrandBlueDeep, BrandBluePrimary)
-                )
-            )
+            .background(BrandBluePrimary)
             .drawBehind {
                 val w = size.width
                 val h = size.height
-                // Restrained decorative geometry
-                drawCircle(
-                    color = goldAccent.copy(alpha = 0.14f),
-                    radius = h * 0.90f,
-                    center = Offset(w * 0.06f, h * 0.10f),
-                    style = Stroke(width = 1.6.dp.toPx())
-                )
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.055f),
-                    radius = h * 0.68f,
-                    center = Offset(w * 0.95f, h * 0.06f)
-                )
+                // Large smooth gold-orange wave sweeping across the top right
+                val wavePath = Path().apply {
+                    moveTo(w * 0.42f, 0f)
+                    cubicTo(
+                        w * 0.56f, h * 0.48f,
+                        w * 0.78f, h * 0.16f,
+                        w, h * 0.62f
+                    )
+                    lineTo(w, 0f)
+                    close()
+                }
+                drawPath(path = wavePath, color = goldAccent.copy(alpha = 0.92f))
+                val softWave = Path().apply {
+                    moveTo(w * 0.58f, 0f)
+                    cubicTo(
+                        w * 0.72f, h * 0.34f,
+                        w * 0.88f, h * 0.08f,
+                        w, h * 0.38f
+                    )
+                    lineTo(w, 0f)
+                    close()
+                }
+                drawPath(path = softWave, color = Color.White.copy(alpha = 0.14f))
                 if (showBottomCurve) {
                     val curveDepth = 16.dp.toPx()
-                    val goldBandPath = Path().apply {
-                        moveTo(0f, h - curveDepth - 2.5.dp.toPx())
-                        quadraticTo(w * 0.5f, h + 5.dp.toPx(), w, h - curveDepth - 2.5.dp.toPx())
-                    }
-                    drawPath(
-                        path = goldBandPath,
-                        color = goldAccent,
-                        style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
-                    )
                     val bottomCutPath = Path().apply {
                         moveTo(0f, h - curveDepth)
                         quadraticTo(w * 0.5f, h + 8.dp.toPx(), w, h - curveDepth)
@@ -847,20 +849,18 @@ fun CurvedBrandHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Surface(
+                    GlassIconBadge(
+                        size = 40.dp,
                         shape = RoundedCornerShape(12.dp),
-                        color = Color.White.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, goldAccent.copy(alpha = 0.7f)),
-                        modifier = Modifier.size(40.dp)
+                        tier = GlassTier.HERO_DARK,
+                        accentTint = goldAccent
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Image(
-                                painter = painterResource(id = logoRes),
-                                contentDescription = title,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier.size(30.dp)
-                            )
-                        }
+                        Image(
+                            painter = painterResource(id = logoRes),
+                            contentDescription = title,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(30.dp)
+                        )
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -910,14 +910,15 @@ fun CurvedBrandHeader(
             }
 
             if (!locationLabel.isNullOrBlank() && onLocationClick != null) {
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = Color.White.copy(alpha = 0.13f),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(end = 6.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .glassSurface(
+                            shape = RoundedCornerShape(14.dp),
+                            tier = GlassTier.HERO_DARK,
+                            accentTint = goldAccent
+                        )
                         .clickable(onClick = onLocationClick)
                 ) {
                     Row(

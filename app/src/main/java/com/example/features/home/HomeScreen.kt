@@ -113,10 +113,13 @@ import com.example.core.HardwareHelpers
 import com.example.core.UiMappers
 import com.example.core.ui.EmptyStateCard
 import com.example.core.ui.ErrorStateCard
+import com.example.core.ui.GlassAmbientBackdrop
+import com.example.core.ui.GlassTier
 import com.example.core.ui.LoadingPlaceholderList
 import com.example.core.ui.SectionHeaderRow
 import com.example.core.ui.StatusBadge
 import com.example.core.ui.SubtleEntranceBox
+import com.example.core.ui.glassSurface
 import com.example.core.ui.pressScale
 import com.example.core.ui.rememberAnimationsEnabled
 import com.example.data.remote.AladhanTimings
@@ -267,17 +270,18 @@ fun HomeScreen(
         orders.firstOrNull { it.status !in listOf("cancelled", "rejected") }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useTwoColumns = maxWidth >= 320.dp
+    GlassAmbientBackdrop(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val useTwoColumns = maxWidth >= 320.dp
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background),
-            // Extra bottom space ensures floating contact action never overlaps last cards
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Transparent),
+                // Extra bottom space ensures floating glass dock & contact action never overlap last cards
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 124.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
             // 1. Smart Rounded Search Bar with Rotating Hints & Real Voice Search
             item {
                 val searchElevation by animateDpAsState(
@@ -291,11 +295,15 @@ fun HomeScreen(
                     label = "search_border"
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        shadowElevation = searchElevation,
-                        color = MaterialTheme.colorScheme.surface,
-                        modifier = Modifier.fillMaxWidth()
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(
+                                shape = RoundedCornerShape(18.dp),
+                                tier = GlassTier.REGULAR,
+                                accentTint = if (searchFocused) BrandBluePrimary else null,
+                                elevation = searchElevation
+                            )
                     ) {
                         OutlinedTextField(
                             value = searchQuery,
@@ -368,10 +376,10 @@ fun HomeScreen(
                             singleLine = true,
                             shape = RoundedCornerShape(16.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                focusedBorderColor = searchBorder,
-                                unfocusedBorderColor = searchBorder
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedBorderColor = searchBorder.copy(alpha = 0.65f),
+                                unfocusedBorderColor = Color.Transparent
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -433,12 +441,13 @@ fun HomeScreen(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onBackground
                         )
-                        Surface(
-                            shape = RoundedCornerShape(999.dp),
-                            color = BrandBlueSoft,
-                            border = BorderStroke(1.dp, BrandBluePrimary.copy(alpha = 0.25f)),
+                        Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
+                                .glassSurface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    tier = GlassTier.SUBTLE,
+                                    accentTint = BrandBluePrimary
+                                )
                                 .clickable { onSelectServiceForBooking(ServiceCatalog.serviceCategories.first()) }
                                 .testTag("home_appointments_shortcut")
                         ) {
@@ -852,6 +861,7 @@ fun HomeScreen(
                 }
             }
         }
+    }
     }
 }
 
@@ -1292,15 +1302,18 @@ private fun IllustratedCategoryCard(
                         .align(Alignment.TopEnd)
                         .testTag("fav_service_${category.id}")
                 ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.94f),
-                        shadowElevation = 2.dp,
+                    Box(
                         modifier = Modifier
                             .size(30.dp)
                             .graphicsLayer { scaleX = favScale; scaleY = favScale }
+                            .glassSurface(
+                                shape = CircleShape,
+                                tier = GlassTier.PROMINENT,
+                                accentTint = if (isFavorite) EmergencyRed else null,
+                                elevation = 3.dp
+                            ),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
                             AnimatedContent(
                                 targetState = isFavorite,
                                 transitionSpec = {
@@ -1321,7 +1334,6 @@ private fun IllustratedCategoryCard(
                                 )
                             }
                         }
-                    }
                 }
             }
             Column(

@@ -22,6 +22,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -109,6 +112,8 @@ import com.example.core.HardwareHelpers
 import com.example.core.NotificationHelper
 import com.example.core.PdfInvoiceGenerator
 import com.example.core.configureAppCheck
+import com.example.core.ui.GlassTier
+import com.example.core.ui.glassSurface
 import com.example.data.local.PendingOrderEntity
 import com.example.domain.ServiceCatalog
 import com.example.domain.ServiceCategory
@@ -119,7 +124,7 @@ import com.example.domain.UiState
 import com.example.features.CloudSessionViewModel
 import com.example.features.MainViewModel
 import com.example.features.account.AccountScreen
-import com.example.features.auth.PremiumLoginScreen
+import com.example.features.auth.AuthFlowHost
 import com.example.features.auth.attemptAutoSignIn
 import com.example.features.auth.signOutUser
 import com.example.features.devices.AiDiagnosticSheet
@@ -128,9 +133,12 @@ import com.example.features.devices.NotificationsSheet
 import com.example.features.devices.RewardsAndBadgesSheet
 import com.example.features.devices.ToolsHubSheet
 import com.example.features.home.ConfettiOverlay
+import com.example.features.home.CurvedBottomBarWithRaisedGoldButton
 import com.example.features.home.EmergencySafetySheet
+import com.example.features.home.HomeDashboardV2
 import com.example.features.home.HomeScreen
 import com.example.features.home.QuickToolDestination
+import com.example.features.home.RadialContactFab
 import com.example.features.notifications.NotificationsScreen
 import com.example.features.onboarding.NativeSplashScreen
 import com.example.features.onboarding.OnboardingScreen
@@ -341,6 +349,11 @@ private fun MainAppShell(
     var showContactMenu by remember { mutableStateOf(false) }
     var activeToolSheet by remember { mutableStateOf<QuickToolDestination?>(null) }
     var showNotificationsSheet by remember { mutableStateOf(false) }
+    var showWhatsNewSheet by remember { mutableStateOf(false) }
+    var showUpdateDialogManually by remember { mutableStateOf(false) }
+    var dismissedUpdateVersion by remember {
+        mutableStateOf(com.example.features.updates.AppUpdateAndWidgetStore.getDismissedVersionCode(context))
+    }
     var showConfetti by remember { mutableStateOf(false) }
     var emergencyCoords by remember { mutableStateOf<Pair<Double, Double>?>(null) }
 
@@ -348,6 +361,7 @@ private fun MainAppShell(
     var bookingInitSub by remember { mutableStateOf<SubServiceItem?>(null) }
     var bookingPreselectedTech by remember { mutableStateOf<TechnicianProfile?>(null) }
     var warrantyParentOrderId by remember { mutableStateOf<String?>(null) }
+    var bookingInitDescription by remember { mutableStateOf("") }
     var isSubmittingOrder by remember { mutableStateOf(false) }
 
     var confirmedDraft by remember { mutableStateOf<PendingOrderEntity?>(null) }
@@ -375,12 +389,39 @@ private fun MainAppShell(
         }
     }
 
+    // Keep the Android Home Screen Widget synced with the user's real active order status
+    LaunchedEffect(myOrders, prefs.language) {
+        val activeOrder = myOrders.firstOrNull {
+            it.status in listOf("onway", "in_progress", "diagnosing", "accepted", "quote_pending", "pending")
+        }
+        com.example.features.updates.AppUpdateAndWidgetStore.saveWidgetOrderSummary(context, activeOrder, prefs.language)
+    }
+
+    // Fire a deduplicated system notification whenever a technician goes "onway"
+    LaunchedEffect(myOrders) {
+        myOrders.filter { it.status == "onway" }.forEach { order ->
+            if (com.example.features.updates.AppUpdateAndWidgetStore.shouldNotifyOnWay(context, order.id)) {
+                com.example.features.updates.AppUpdateAndWidgetStore.markOnWayNotified(context, order.id)
+                val etaPart = order.etaText?.takeIf { it.isNotBlank() }?.let { " • الوصول خلال $it" }.orEmpty()
+                val techName = order.assignedTechName.ifBlank { "الفني ياسين" }
+                NotificationHelper.showNotification(
+                    context = context,
+                    channelId = NotificationHelper.CHANNEL_ORDERS,
+                    title = "$techName في الطريق إليك!",
+                    body = "طلب ${order.deviceType} قيد التوجه إلى عنوانك بتندوف$etaPart",
+                    notificationId = order.id.hashCode() and 0x7FFFF
+                )
+            }
+        }
+    }
+
     val openBooking: (ServiceCategory?, SubServiceItem?, TechnicianProfile?, String?) -> Unit = { cat, sub, tech, warrantyId ->
         if (cat != null) mainVm.recordRecentService(cat.id)
         bookingInitCategory = cat
         bookingInitSub = sub
         bookingPreselectedTech = tech
         warrantyParentOrderId = warrantyId
+        bookingInitDescription = ""
         route = AppRoute.BOOKING
     }
 
@@ -421,12 +462,27 @@ private fun MainAppShell(
         AppStrings.navAccount.get(prefs.language) to Icons.Default.Person
     )
 
+    // Remote Maintenance Mode Gate (Admins always bypass so they can turn it off)
+    if (appConfig?.maintenanceMode == true && !isAdmin) {
+        com.example.features.updates.MaintenanceModeScreen(
+            language = prefs.language,
+            config = appConfig!!
+        )
+        return
+    }
+
+    com.example.ui.theme.YacineLdfProTheme(
+        themeMode = prefs.themeMode,
+        accentId = prefs.accentId,
+        useDynamicColor = prefs.useDynamicColor,
+        seasonalTheme = appConfig?.seasonalTheme ?: "default"
+    ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
-                if (route == AppRoute.MAIN_TABS) {
+                if (route == AppRoute.MAIN_TABS && selectedTab != 0) {
                     val currentLocationText = prefs.defaultAddress
                         .ifBlank { prefs.savedAddresses.firstOrNull().orEmpty() }
                         .ifBlank { AppStrings.tr(prefs.language, "تندوف، الجزائر", "Tindouf, Algérie") }
@@ -491,184 +547,40 @@ private fun MainAppShell(
             },
             bottomBar = {
                 if (route == AppRoute.MAIN_TABS) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surface,
-                        shadowElevation = 8.dp,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            androidx.compose.material3.HorizontalDivider(
-                                thickness = 0.6.dp,
-                                color = MaterialTheme.colorScheme.outline
-                            )
-                            NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 0.dp
-                            ) {
-                                navItems.forEachIndexed { idx, (label, icon) ->
-                                    val selected = selectedTab == idx
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = {
-                                            showContactMenu = false
-                                            selectedTab = idx
-                                        },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = BrandBluePrimary,
-                                            selectedTextColor = BrandBluePrimary,
-                                            indicatorColor = BrandBlueSoft,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        ),
-                                        icon = {
-                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                                // Restrained gold active indicator pill above selected destination
-                                                androidx.compose.animation.AnimatedVisibility(
-                                                    visible = selected,
-                                                    enter = androidx.compose.animation.scaleIn(tween(180)) + fadeIn(tween(160)),
-                                                    exit = androidx.compose.animation.scaleOut(tween(140)) + fadeOut(tween(120))
-                                                ) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .padding(bottom = 3.dp)
-                                                            .size(width = 18.dp, height = 2.5.dp)
-                                                            .clip(RoundedCornerShape(999.dp))
-                                                            .background(com.example.ui.theme.LoginGold)
-                                                    )
-                                                }
-                                                if (idx == 3 && unreadCount > 0) {
-                                                    BadgedBox(
-                                                        badge = {
-                                                            Badge(containerColor = BrandGold, contentColor = BrandBlueDeep) {
-                                                                Text(unreadCount.toString(), fontWeight = FontWeight.Bold)
-                                                            }
-                                                        }
-                                                    ) {
-                                                        Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
-                                                    }
-                                                } else {
-                                                    Icon(icon, contentDescription = label, modifier = Modifier.size(22.dp))
-                                                }
-                                            }
-                                        },
-                                        label = {
-                                            Text(
-                                                text = label,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
-                                            )
-                                        },
-                                        modifier = Modifier.testTag("bottom_nav_$idx")
-                                    )
-                                }
-                            }
+                    CurvedBottomBarWithRaisedGoldButton(
+                        language = prefs.language,
+                        selectedTab = selectedTab,
+                        unreadOrdersBadge = myOrders.count { it.status in listOf("accepted", "onway", "in_progress", "quote_pending") },
+                        onSelectTab = { idx ->
+                            showContactMenu = false
+                            selectedTab = idx
+                        },
+                        onNewOrderClick = {
+                            showContactMenu = false
+                            openBooking(ServiceCatalog.serviceCategories.first(), null, null, null)
                         }
-                    }
+                    )
                 }
             },
             floatingActionButton = {
                 if (route == AppRoute.MAIN_TABS && selectedTab == 0) {
-                    val animEnabled = com.example.core.ui.rememberAnimationsEnabled()
-                    val fabRotation by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (showContactMenu) 90f else 0f,
-                        animationSpec = tween(durationMillis = if (animEnabled) 220 else 0, easing = FastOutSlowInEasing),
-                        label = "contact_fab_rotate"
+                    RadialContactFab(
+                        language = prefs.language,
+                        expanded = showContactMenu,
+                        onToggle = { showContactMenu = !showContactMenu },
+                        onCall = {
+                            showContactMenu = false
+                            HardwareHelpers.dialYacine(context)
+                        },
+                        onWhatsApp = {
+                            showContactMenu = false
+                            HardwareHelpers.openWhatsApp(context, "السلام عليكم ياسين، أحتاج مساعدة في صيانة جهاز بتندوف.")
+                        },
+                        onEmergency = {
+                            showContactMenu = false
+                            showEmergencySheet = true
+                        }
                     )
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        AnimatedVisibility(
-                            visible = showContactMenu,
-                            enter = fadeIn(tween(180)) + androidx.compose.animation.slideInVertically(tween(220)) { it / 3 },
-                            exit = fadeOut(tween(140)) + androidx.compose.animation.slideOutVertically(tween(160)) { it / 3 }
-                        ) {
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                horizontalAlignment = Alignment.End
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(999.dp),
-                                    color = BrandBluePrimary,
-                                    shadowElevation = 6.dp,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .clickable {
-                                            showContactMenu = false
-                                            HardwareHelpers.dialYacine(context)
-                                        }
-                                        .testTag("fab_call_yacine")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Call,
-                                            contentDescription = AppStrings.tr(prefs.language, "اتصال مباشر", "Appeler"),
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = AppStrings.tr(prefs.language, "اتصال: 0669311364", "Appeler"),
-                                            color = Color.White,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(999.dp),
-                                    color = WhatsAppGreen,
-                                    shadowElevation = 6.dp,
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(999.dp))
-                                        .clickable {
-                                            showContactMenu = false
-                                            HardwareHelpers.openWhatsApp(context, "السلام عليكم ياسين، أحتاج مساعدة في صيانة جهاز بتندوف.")
-                                        }
-                                        .testTag("fab_whatsapp_yacine")
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Chat,
-                                            contentDescription = AppStrings.tr(prefs.language, "واتساب", "WhatsApp"),
-                                            tint = Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Text(
-                                            text = AppStrings.tr(prefs.language, "واتساب", "WhatsApp"),
-                                            color = Color.White,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        FloatingActionButton(
-                            onClick = { showContactMenu = !showContactMenu },
-                            containerColor = if (showContactMenu) BrandBlueDeep else BrandBluePrimary,
-                            contentColor = Color.White,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .border(1.dp, com.example.ui.theme.LoginGold.copy(alpha = 0.55f), CircleShape)
-                                .testTag("fab_contact_menu")
-                        ) {
-                            Icon(
-                                imageVector = if (showContactMenu) Icons.Default.Close else Icons.Default.SupportAgent,
-                                contentDescription = AppStrings.tr(prefs.language, "خيارات التواصل السريع", "Contacter"),
-                                modifier = Modifier.graphicsLayer { rotationZ = fabRotation }
-                            )
-                        }
-                    }
                 }
             }
         ) { innerPadding ->
@@ -707,7 +619,19 @@ private fun MainAppShell(
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Box(modifier = Modifier.fillMaxSize().widthIn(max = 600.dp)) {
-                        when (route) {
+                        AnimatedContent(
+                            targetState = route,
+                            transitionSpec = {
+                                if (animationsEnabled) {
+                                    (fadeIn(tween(220)) + androidx.compose.animation.scaleIn(initialScale = 0.93f, animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.82f, stiffness = 360f))) togetherWith
+                                        (fadeOut(tween(150)) + androidx.compose.animation.scaleOut(targetScale = 1.03f, animationSpec = tween(150)))
+                                } else {
+                                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                }
+                            },
+                            label = "route_morph_transition"
+                        ) { activeRoute ->
+                        when (activeRoute) {
                             AppRoute.MAIN_TABS -> AnimatedContent(
                                 targetState = selectedTab,
                                 transitionSpec = {
@@ -724,38 +648,53 @@ private fun MainAppShell(
                                 label = "main_tab_transition"
                             ) { activeTab ->
                                 when (activeTab) {
-                                0 -> HomeScreen(
+                                0 -> HomeDashboardV2(
                                     language = prefs.language,
+                                    greetName = (userProfile?.displayName ?: displayName).trim().substringBefore(" "),
+                                    unreadCount = unreadCount,
                                     currentAddress = prefs.defaultAddress.ifBlank { prefs.savedAddresses.firstOrNull().orEmpty().ifBlank { ServiceCatalog.tindoufCommunes.first() } },
-                                    favoriteServiceIds = prefs.favoriteServiceIds,
-                                    recentServiceIds = prefs.recentServiceIds,
+                                    isDarkMode = prefs.themeMode == ThemeMode.DARK,
                                     weatherState = weatherState,
                                     prayerState = prayerState,
-                                    appConfig = appConfig,
-                                    technicians = technicians,
                                     orders = myOrders,
-                                    reviews = reviews,
                                     isOrdersLoading = myOrdersUi is UiState.Loading,
                                     ordersErrorMessage = (myOrdersUi as? UiState.Error)?.message,
                                     onRetryOrders = { cloudVm?.syncOfflineNow() },
-                                    onChangeAddress = { showAddressPickerDialog = true },
-                                    onToggleFavorite = { mainVm.toggleFavoriteService(it) },
-                                    onOpenEmergency = { showEmergencySheet = true },
-                                    onSelectServiceForBooking = { cat -> openBooking(cat, null, null, null) },
-                                    onOpenTechniciansList = { route = AppRoute.TECHNICIANS_LIST },
-                                    onOpenTechnicianProfile = { tech ->
-                                        selectedTechProfile = tech
-                                        route = AppRoute.TECHNICIAN_PROFILE
+                                    onOpenNotifications = { selectedTab = 3 },
+                                    onToggleTheme = {
+                                        val next = if (prefs.themeMode == ThemeMode.DARK) ThemeMode.LIGHT else ThemeMode.DARK
+                                        mainVm.setThemeMode(next)
                                     },
+                                    onChangeAddress = { showAddressPickerDialog = true },
+                                    onSelectServiceForBooking = { cat -> openBooking(cat, null, null, null) },
                                     onOpenOrderTracking = { order ->
                                         trackingOrderId = order.id
                                         trackingOrderFallback = order
                                         route = AppRoute.TRACKING
                                     },
-                                    onOpenQuickTool = { activeToolSheet = it },
+                                    onCancelOrder = { cloudVm?.cancelOrder(it) },
+                                    onOpenInvoice = { invoiceTargetOrder = it },
+                                    onOpenTechniciansList = { route = AppRoute.TECHNICIANS_LIST },
                                     onSeeAllReviews = { route = AppRoute.REVIEWS },
-                                    onOpenAllServices = { selectedTab = 1 },
-                                    onOpenOrders = { selectedTab = 2 }
+                                    onOpenAccount = { selectedTab = 4 },
+                                    onShowFeedback = { msg -> scope.launch { snackbarHostState.showSnackbar(msg) } },
+                                    onAutoFillBooking = { cat, sub, desc ->
+                                        bookingInitCategory = cat
+                                        bookingInitSub = sub
+                                        bookingPreselectedTech = null
+                                        warrantyParentOrderId = null
+                                        bookingInitDescription = desc
+                                        route = AppRoute.BOOKING
+                                    },
+                                    onOpenMyDevices = { activeToolSheet = QuickToolDestination.MY_DEVICES },
+                                    onOpenAiDiagnostic = { activeToolSheet = QuickToolDestination.AI_DIAGNOSTIC },
+                                    onOpenRewards = { activeToolSheet = QuickToolDestination.REWARDS },
+                                    onOpenVideos = { activeToolSheet = QuickToolDestination.TIPS_VIDEOS },
+                                    onOpenEmergency = { showEmergencySheet = true },
+                                    onSelectLanguage = { mainVm.setLanguage(it) },
+                                    onToggleFamilyMode = { showAddressPickerDialog = true },
+                                    appConfig = appConfig,
+                                    onOpenWhatsNew = { showWhatsNewSheet = true }
                                 )
 
                                 1 -> ServicesScreen(
@@ -877,6 +816,7 @@ private fun MainAppShell(
                                 isOnline = isOnline,
                                 isSignedIn = isSignedIn,
                                 isSubmitting = isSubmittingOrder,
+                                initialDescription = bookingInitDescription,
                                 onOpenAiDiagnostic = { activeToolSheet = QuickToolDestination.AI_DIAGNOSTIC },
                                 onSubmitOrder = { draft, reqTech, openWhatsAppAfter ->
                                     isSubmittingOrder = true
@@ -1109,7 +1049,7 @@ private fun MainAppShell(
                                 onBack = { route = AppRoute.MAIN_TABS }
                             )
 
-                            AppRoute.LOGIN -> PremiumLoginScreen(
+                            AppRoute.LOGIN -> AuthFlowHost(
                                 language = prefs.language,
                                 onSignedIn = {
                                     route = previousRouteBeforeLogin
@@ -1119,6 +1059,7 @@ private fun MainAppShell(
                                 }
                             )
                         }
+                        } // end AnimatedContent route_morph_transition
                     }
                 }
             }
@@ -1263,6 +1204,49 @@ private fun MainAppShell(
             )
         }
 
+        if (showWhatsNewSheet) {
+            com.example.features.updates.WhatsNewHistorySheet(
+                language = prefs.language,
+                appConfig = appConfig,
+                onCheckUpdateNow = {
+                    showWhatsNewSheet = false
+                    val cfg = appConfig
+                    if (cfg != null && cfg.latestVersionCode > com.example.BuildConfig.VERSION_CODE.toLong()) {
+                        showUpdateDialogManually = true
+                    } else {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                AppStrings.tr(prefs.language, "أنت تستخدم أحدث إصدار (${com.example.BuildConfig.VERSION_NAME})", "Vous utilisez la dernière version")
+                            )
+                        }
+                    }
+                },
+                onDismiss = { showWhatsNewSheet = false }
+            )
+        }
+
+        // Launch & manual Rocket Update Dialog (optional "لاحقًا" vs critical forced update)
+        val remoteCfg = appConfig
+        val hasNewerVersion = remoteCfg != null && remoteCfg.latestVersionCode > com.example.BuildConfig.VERSION_CODE.toLong()
+        val isForcedUpdate = remoteCfg != null && com.example.BuildConfig.VERSION_CODE.toLong() < remoteCfg.minSupportedVersionCode
+        val shouldShowUpdateDialog = hasNewerVersion && (
+            isForcedUpdate ||
+                showUpdateDialogManually ||
+                remoteCfg!!.latestVersionCode > dismissedUpdateVersion
+            )
+        if (shouldShowUpdateDialog && remoteCfg != null) {
+            com.example.features.updates.UpdateRocketDialog(
+                language = prefs.language,
+                config = remoteCfg,
+                onDismissLater = {
+                    showUpdateDialogManually = false
+                    dismissedUpdateVersion = remoteCfg.latestVersionCode
+                    com.example.features.updates.AppUpdateAndWidgetStore.setDismissedVersionCode(context, remoteCfg.latestVersionCode)
+                }
+            )
+        }
+
         ConfettiOverlay(visible = showConfetti, onFinished = { showConfetti = false })
     }
+    } // end seasonal YacineLdfProTheme
 }

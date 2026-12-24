@@ -155,7 +155,8 @@ fun PremiumLoginScreen(
     language: String = "ar",
     initialRegisterMode: Boolean = false,
     onSignedIn: () -> Unit,
-    onBack: (() -> Unit)? = null
+    onBack: (() -> Unit)? = null,
+    onOpenDemoVerification: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -677,6 +678,9 @@ fun PremiumLoginScreen(
                                 },
                                 onOpenTerms = { showLegalDialog = LegalDocType.TERMS },
                                 onOpenPrivacy = { showLegalDialog = LegalDocType.PRIVACY },
+                                onOpenDemoVerification = onOpenDemoVerification?.let { open ->
+                                    { open(identifier) }
+                                },
                                 modifier = Modifier.graphicsLayer {
                                     alpha = footerAlpha
                                     translationY = footerOffsetY.toPx()
@@ -1156,6 +1160,7 @@ private fun AccountAndLegalLinks(
     onToggleMode: () -> Unit,
     onOpenTerms: () -> Unit,
     onOpenPrivacy: () -> Unit,
+    onOpenDemoVerification: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -1288,6 +1293,25 @@ private fun AccountAndLegalLinks(
                     .padding(horizontal = 6.dp, vertical = 12.dp)
                     .testTag("login_privacy_link")
             )
+        }
+
+        if (onOpenDemoVerification != null) {
+            TextButton(
+                onClick = onOpenDemoVerification,
+                enabled = !isBusy,
+                modifier = Modifier.testTag("login_demo_otp_preview_button")
+            ) {
+                Text(
+                    text = AppStrings.tr(
+                        language,
+                        "معاينة خطوات التحقق التجريبي (Demo)",
+                        "Aperçu vérification OTP (Démo)"
+                    ),
+                    color = LoginTextSecondary,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
         }
     }
 }

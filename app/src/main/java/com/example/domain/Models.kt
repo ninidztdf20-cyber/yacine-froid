@@ -171,6 +171,17 @@ data class AppConfig(
     val ownerNotice: String = "",
     val inspectionFeeDzd: Long = 0L,
     val laborMinDzd: Long = 0L,
+    val latestVersionCode: Long = 1L,
+    val latestVersionName: String = "1.0",
+    val minSupportedVersionCode: Long = 1L,
+    val updateHighlights: String = "",
+    val apkDownloadUrl: String = "",
+    val maintenanceMode: Boolean = false,
+    val maintenanceMessage: String = "",
+    val seasonalTheme: String = "default", // default | ramadan | eid | summer
+    val bannerTitleAr: String = "",
+    val bannerOfferAr: String = "",
+    val workingHoursAr: String = "",
     @ServerTimestamp val updatedAt: Timestamp? = null
 )
 
